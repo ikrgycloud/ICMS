@@ -152,11 +152,20 @@ export default function Curriculum() {
     setForm(initial);
   };
   async function submit() {
+    const code = form.code.trim().toUpperCase();
+    if (!code || !form.title.trim() || !form.dept_code || !form.program_id || !form.effective_term.trim() || !form.rationale.trim()) {
+      setError("Complete the subject code, title, department, programme, effective term, and academic rationale.");
+      return;
+    }
+    if ((courses || []).some(course => course.code.trim().toUpperCase() === code && course.id !== form.course_id)) {
+      setError(`Subject code '${code}' already exists. Choose a different code for a new subject.`);
+      return;
+    }
     setSaving(true);
     setError("");
     setMessage("");
     try {
-      const created = await api.createCurriculumProposal(form);
+      const created = await api.createCurriculumProposal({ ...form, code, title: form.title.trim(), effective_term: form.effective_term.trim(), rationale: form.rationale.trim() });
       const submitted = await api.submitCurriculumProposal(
         created.proposal.id,
         created.proposal.status_version,
@@ -217,7 +226,7 @@ export default function Curriculum() {
         right={
           <div className="curriculum-actions">
             {workflow?.can_propose && (
-              <button className="btn btn-crimson" onClick={() => setShow(true)}>
+              <button className="btn btn-crimson" onClick={() => { setError(""); setShow(true) }}>
                 <HiOutlinePlus /> New proposal
               </button>
             )}
@@ -517,6 +526,7 @@ export default function Curriculum() {
           form={form}
           setForm={setForm}
           workflow={workflow}
+          error={error}
           saving={saving}
           onClose={closeProposalForm}
           onSubmit={submit}
@@ -576,6 +586,7 @@ function ProposalForm({
   form,
   setForm,
   workflow,
+  error,
   saving,
   onClose,
   onSubmit,
@@ -606,8 +617,9 @@ function ProposalForm({
         </>
       }
     >
+      {error && <div className="calendar-banner warn" role="alert">{error}</div>}
       <p className="hint" style={{ marginTop: 0 }}>
-        Propose a new course or controlled change for a future academic term.
+        Use a unique subject code within this institute. A code already used by another department cannot create a new subject.
       </p>
       <div className="grid-2">
         <Field label="Course code">

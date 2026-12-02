@@ -7,7 +7,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy import desc
 
 from core import db, auth, uid, write_audit
-from database import TENANT
+from database import TENANT, SUPER_ADMIN_ROLE
+from tenancy_context import database_id
 from models import GovernanceDocument, GovernancePolicy, GovernanceNotification, ControlledAcademicRecord, TimetableExceptionWorkflow, User
 import domain_models as D
 from governance_engine import STATES, payload, policy_for, transition
@@ -17,7 +18,8 @@ LEADERSHIP = {6, 10, 17}
 
 
 def leadership(ctx):
-    if ctx.get("office_n") not in LEADERSHIP:
+    scoped_superadmin = bool(database_id.get() and ctx.get("office_n") == 28 and ctx.get("role") == SUPER_ADMIN_ROLE)
+    if ctx.get("office_n") not in LEADERSHIP and not scoped_superadmin:
         raise HTTPException(403, "Academic governance access denied")
 
 
@@ -375,9 +377,16 @@ def exception_transition(exception_id: str, body: ExceptionTransitionIn, ctx=Dep
 @router.post("/curriculum/versions")
 def create_curriculum_version(body: CurriculumVersionIn, ctx=Depends(auth), s=Depends(db)):
     leadership(ctx)
-    courses = s.query(D.Course).filter(D.Course.tenant_id == TENANT, D.Course.id.in_(body.course_ids)).all() if body.course_ids else []
+    from domain_api import require_academic_object
+    program = s.query(D.Program).filter_by(id=body.program_id, tenant_id=ctx['tenant_id']).first()
+    program = require_academic_object(s, ctx, program, 'create', 'Programme')
+    if not body.regulation.strip() or not body.effective_term.strip() or not body.course_ids:
+        raise HTTPException(422, 'Programme, regulation, term and curriculum courses are required')
+    courses = s.query(D.Course).filter(D.Course.tenant_id == ctx['tenant_id'], D.Course.id.in_(body.course_ids)).all()
     if len(courses) != len(set(body.course_ids)):
         raise HTTPException(404, "One or more curriculum courses were not found")
+    if any(course.program_id != program.id or course.dept_id != program.dept_id for course in courses):
+        raise HTTPException(422, 'Curriculum courses must belong to the selected programme and department')
     active = s.query(D.CurriculumVersion).filter(D.CurriculumVersion.tenant_id == TENANT, D.CurriculumVersion.program_id == (body.program_id or None), D.CurriculumVersion.effective_term == body.effective_term, D.CurriculumVersion.status == "effective").first()
     version = (active.version + 1) if active else 1
     snapshot = [{"id": c.id, "code": c.code, "title": c.title, "credits": c.credits, "semester": c.semester} for c in courses]
@@ -390,10 +399,38 @@ def create_curriculum_version(body: CurriculumVersionIn, ctx=Depends(auth), s=De
     return {"version": {"id": row.id, "version": row.version, "status": row.status, "course_count": len(snapshot), "checksum": checksum}}
 
 
+@router.post("/curriculum/versions/superadmin-publish")
+def superadmin_publish_curriculum(body: CurriculumVersionIn, ctx=Depends(auth), s=Depends(db)):
+    if not (database_id.get() and ctx.get("office_n") == 28 and ctx.get("role") == SUPER_ADMIN_ROLE):
+        raise HTTPException(403, "Only a Super Admin in an institute workspace can publish a curriculum directly")
+    program = s.query(D.Program).filter_by(id=body.program_id, tenant_id=ctx["tenant_id"]).with_for_update().first()
+    if not program: raise HTTPException(404, "Programme not found")
+    regulation, term = body.regulation.strip(), body.effective_term.strip()
+    course_ids = set(body.course_ids)
+    if not regulation or not term or not course_ids: raise HTTPException(422, "Regulation, term and at least one course are required")
+    courses = s.query(D.Course).filter(D.Course.tenant_id == ctx["tenant_id"], D.Course.id.in_(course_ids)).all()
+    if len(courses) != len(course_ids) or any(c.program_id != program.id or c.dept_id != program.dept_id for c in courses):
+        raise HTTPException(422, "Every course must belong to the selected programme and department")
+    versions = s.query(D.CurriculumVersion).filter_by(tenant_id=ctx["tenant_id"], program_id=program.id, effective_term=term).all()
+    number = max((v.version or 0 for v in versions), default=0) + 1
+    for old in versions:
+        if old.status == "effective": old.status = "archived"
+    snapshot = [{"id": c.id, "code": c.code, "title": c.title, "credits": c.credits, "semester": c.semester} for c in courses]
+    row = D.CurriculumVersion(id=uid(), tenant_id=ctx["tenant_id"], program_id=program.id, regulation=regulation, effective_term=term, version=number, status="effective", snapshot_json=json.dumps(snapshot), created_by=ctx["sub"], effective_at=datetime.utcnow())
+    s.add(row); s.flush()
+    checksum = hashlib.sha256(json.dumps(snapshot, sort_keys=True).encode()).hexdigest()
+    s.add(D.CurriculumSnapshot(id=uid(), tenant_id=ctx["tenant_id"], curriculum_version_id=row.id, course_set_json=json.dumps(snapshot), checksum=checksum))
+    audit_mutation(s, ctx, "governance.curriculum.version.publish", f"curriculum_version:{row.id}", "", "effective", "Super Admin published curriculum", number)
+    s.commit()
+    return {"version": {"id": row.id, "version": number, "status": "effective"}}
+
+
 @router.get("/curriculum/versions")
 def curriculum_versions(ctx=Depends(auth), s=Depends(db)):
     leadership(ctx)
-    rows = s.query(D.CurriculumVersion).filter(D.CurriculumVersion.tenant_id == TENANT).order_by(D.CurriculumVersion.effective_term.desc(), D.CurriculumVersion.version.desc()).all()
+    from domain_api import scoped_academic_query
+    programs = scoped_academic_query(s, D.Program, ctx).with_entities(D.Program.id)
+    rows = s.query(D.CurriculumVersion).filter(D.CurriculumVersion.tenant_id == ctx['tenant_id'], D.CurriculumVersion.program_id.in_(programs)).order_by(D.CurriculumVersion.effective_term.desc(), D.CurriculumVersion.version.desc()).all()
     return {"versions": [{"id": row.id, "program_id": row.program_id, "regulation": row.regulation, "effective_term": row.effective_term, "version": row.version, "status": row.status, "course_count": len(json.loads(row.snapshot_json or "[]")), "course_ids": [item.get("id") for item in json.loads(row.snapshot_json or "[]")]} for row in rows]}
 
 
@@ -403,6 +440,9 @@ def compare_curriculum_versions(version_id: str, other_id: str, ctx=Depends(auth
     rows = [s.query(D.CurriculumVersion).filter(D.CurriculumVersion.id == item, D.CurriculumVersion.tenant_id == TENANT).first() for item in (version_id, other_id)]
     if any(row is None for row in rows):
         raise HTTPException(404, "Curriculum version not found")
+    from domain_api import require_academic_object
+    for row in rows:
+        require_academic_object(s, ctx, row, 'read', 'Curriculum version')
     left, right = [set(item["id"] for item in json.loads(row.snapshot_json or "[]")) for row in rows]
     return {"from_version": version_id, "to_version": other_id, "added_course_ids": sorted(right - left), "removed_course_ids": sorted(left - right), "unchanged_course_ids": sorted(left & right)}
 
@@ -410,9 +450,18 @@ def compare_curriculum_versions(version_id: str, other_id: str, ctx=Depends(auth
 @router.post("/curriculum/versions/{version_id}/publish")
 def publish_curriculum_version(version_id: str, ctx=Depends(auth), s=Depends(db)):
     leadership(ctx)
+    if ctx.get('office_n') != 6:
+        raise HTTPException(403, 'Only the assigned Dean Academics may publish an approved curriculum')
     row = s.query(D.CurriculumVersion).filter(D.CurriculumVersion.id == version_id, D.CurriculumVersion.tenant_id == TENANT).with_for_update().first()
     if not row: raise HTTPException(404, "Curriculum version not found")
+    from domain_api import require_academic_object
+    require_academic_object(s, ctx, row, 'publish', 'Curriculum version')
     if row.status != "draft": raise HTTPException(409, "Only draft curriculum versions can be published")
+    proposal = s.query(D.AcademicProposal).filter_by(id=row.source_proposal_id, tenant_id=ctx['tenant_id'], proposal_type='curriculum').first() if row.source_proposal_id else None
+    if not proposal or proposal.state not in {'APPROVED', 'IMPLEMENTED'} or proposal.program_id != row.program_id:
+        raise HTTPException(409, 'An approved curriculum proposal for this programme is required')
+    if proposal.submitted_by == ctx['sub']:
+        raise HTTPException(403, 'The curriculum proposer cannot publish their own proposal')
     superseded = s.query(D.CurriculumVersion).filter(D.CurriculumVersion.tenant_id == TENANT, D.CurriculumVersion.program_id == row.program_id, D.CurriculumVersion.effective_term == row.effective_term, D.CurriculumVersion.status == "effective").all()
     for old in superseded: old.status = "archived"
     row.status = "effective"; row.effective_at = datetime.utcnow()

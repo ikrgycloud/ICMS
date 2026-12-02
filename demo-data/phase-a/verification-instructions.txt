@@ -1,0 +1,37 @@
+PHASE A REPRODUCTION — LOCAL DISPOSABLE DATA ONLY
+
+From backend, use a Python environment with requirements-dev.txt and pytest installed.
+
+SQLite backend regression:
+  python -W ignore::DeprecationWarning -m pytest tests -q --tb=short
+Tenant regression:
+  python -W ignore::DeprecationWarning -m unittest discover -s tenant_tests -v
+The test bootstrap overrides operational DATABASE_URL before app imports and disables inherited SMTP/payment credentials. Tests explicitly mock external provider delivery. Do not combine the independently seeded tenant suite with the broad API suite in one Python process.
+
+PostgreSQL:
+Set ICMS_INSTITUTE_TEST_POSTGRES_URL to a freshly created, empty, disposable management database on a disposable PostgreSQL server. The account must be able to CREATE DATABASE for the institute tests. Run:
+  python -W ignore::DeprecationWarning -m unittest discover -s tenant_tests -p test_institutes.py -v
+Do not reuse a populated management database for another run: fixtures deliberately use stable identity IDs and must start empty.
+
+Set ICMS_ACADEMIC_TEST_DATABASE_URL to a disposable PostgreSQL database to run academic deletion/audit tests. These generate separate schemas and remove those schemas after each test:
+  python -W ignore::DeprecationWarning -m unittest discover -s tenant_tests -p test_academic_deletion.py -v
+  python -W ignore::DeprecationWarning -m unittest discover -s tenant_tests -p test_audit_concurrency.py -v
+
+Browser:
+Start backend: python tenant_tests/test_institutes.py --serve
+Start frontend with VITE_API_PROXY=http://127.0.0.1:8934 and npm.cmd run dev -- --port 5194
+From frontend:
+  node tests/institute-management-e2e.cjs
+  node tests/market-audit-e2e.cjs
+The institute test supports ICMS_WEB_URL and PLAYWRIGHT_CHANNEL. On Windows the default browser is headless Edge. The market audit currently targets disposable ports 5194/8934 explicitly. Never redirect these creation/deactivation/delete scenarios to an operational application.
+
+Build/contracts from frontend:
+  npm.cmd run build
+  npm.cmd run test:rbac-matrix
+
+Source inventory from project root:
+  python backend/maintenance/audit_workflows.py
+This reads source/specification only. It never reads .env or opens an application database. Generated files document static coverage candidates; passing runtime tests must be recorded separately.
+
+Deployment note:
+Migration 0075_integration_state is additive and applied by the existing migration runner to management/institute databases. Follow existing backup/migration procedures when deployment is separately authorized. No production deployment was performed. Catalogue connectors remain configuration-only and their sync returns 501 until a real execution adapter is implemented.

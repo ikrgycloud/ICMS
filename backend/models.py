@@ -13,6 +13,17 @@ from sqlalchemy.orm import declarative_base, relationship
 Base = declarative_base()
 
 
+class IntegrationState(Base):
+    """Connector preferences belong to the selected physical institute DB."""
+    __tablename__ = 'integration_states'
+    tenant_id = Column(String, primary_key=True)
+    key = Column(String, primary_key=True)
+    enabled = Column(Boolean, nullable=False, default=False)
+    health = Column(String, nullable=False, default='unconfigured')
+    last_sync = Column(DateTime, nullable=True)
+    updated_at = Column(DateTime, default=datetime.utcnow)
+
+
 class Tenant(Base):
     __tablename__ = "tenants"
     id = Column(String, primary_key=True)
@@ -299,6 +310,27 @@ class NotificationDelivery(Base):
     delivered_at = Column(DateTime, nullable=True)
     next_attempt_at = Column(DateTime, default=datetime.utcnow)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class OutboundEmail(Base):
+    """Durable SMTP queue, stored in the database that owns the event."""
+    __tablename__ = "outbound_emails"
+    __table_args__ = (Index("ix_outbound_email_due", "status", "available_at"),)
+    id = Column(String, primary_key=True)
+    tenant_id = Column(String, index=True, nullable=False)
+    event_key = Column(String, unique=True, nullable=False)
+    notification_id = Column(String, nullable=True, index=True)
+    recipient = Column(String, nullable=False)
+    subject = Column(String, nullable=False)
+    body = Column(Text, nullable=False)
+    status = Column(String, nullable=False, default="queued")
+    attempts = Column(Integer, nullable=False, default=0)
+    available_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    locked_until = Column(DateTime, nullable=True)
+    lease_token = Column(String, nullable=True)
+    last_error = Column(String, default="")
+    sent_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
 
 
 class AuditLog(Base):

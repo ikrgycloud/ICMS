@@ -1,0 +1,12 @@
+{
+  "reason": "Demo browser verified unpaid leave 1795776127096",
+  "steps": [
+    "Professor submitted unpaid leave in portal",
+    "demo-hod approved the same request",
+    "demo-vice-principal approved the same request",
+    "demo-principal approved the same request",
+    "Employee sees final approved leave",
+    "HR regenerated November payroll and sees approved unpaid leave deductions",
+    "Accountant sees the same leave deduction and salary payable; no payout attempted"
+  ]
+}

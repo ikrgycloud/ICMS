@@ -6,6 +6,19 @@ from sqlalchemy import or_
 import domain_models as D
 
 
+def department_head_staff(s, department):
+    """Resolve both Super Admin person references and legacy staff references."""
+    if not department or not department.hod_person_id:
+        return None
+    from models import User
+    return (s.query(D.StaffMember).join(User, User.id == D.StaffMember.user_id)
+            .filter(D.StaffMember.tenant_id == department.tenant_id,
+                    D.StaffMember.dept_id == department.id,
+                    D.StaffMember.status == 'active', User.status == 'active', User.office_n == 10,
+                    or_(D.StaffMember.id == department.hod_person_id,
+                        User.person_id == department.hod_person_id)).first())
+
+
 ACTIVE_ALLOCATION_STATUSES = {"active"}
 
 

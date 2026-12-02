@@ -129,9 +129,10 @@ export default function AcademicCalendar({ user, caps }: { user: any; caps: any 
         .slice(0, 4),
     [data],
   );
-  const canEdit = user?.office_n === 17;
-  const canDelete = user?.office_n === 17;
-  const showCreate = user?.office_n === 17;
+  const isSuperAdmin = user?.role === 'Super Admin' && user?.institute_id;
+  const canEdit = [10, 17].includes(Number(user?.office_n)) || isSuperAdmin;
+  const canDelete = [10, 17].includes(Number(user?.office_n)) || isSuperAdmin;
+  const showCreate = [10, 17].includes(Number(user?.office_n)) || isSuperAdmin;
   const examConflicts = useMemo(() => {
     const exams = (data?.entries || []).filter((x: any) =>
       /exam/i.test(x.category),

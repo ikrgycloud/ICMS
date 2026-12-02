@@ -136,9 +136,6 @@ MODULE_ACTIONS = {
                           "reject_proposal": "reject"},
     "students":     {"view": "view", "add": "create", "edit": "edit"},
 
-    "academics":    {"view": "view", "create_section": "create", "create_course": "create", "edit": "edit",
-                     "assign_faculty": "assign"},
-
     "academics":    {"view": "view", "create_department": "create", "create_program": "create", "create_course": "create", "create_section": "create", "edit": "edit",
                      "assign_faculty": "assign", "manage_timetable": "edit",
                      "create_task": "create", "edit_task": "edit",
@@ -203,9 +200,9 @@ ACTION_OFFICE_ALLOW = {
     ("calendar", "create"): set(range(1, 36)) | {40},
     ("calendar", "edit"): set(range(1, 36)) | {40},
     ("calendar", "delete"): set(range(1, 36)) | {40},
-    ("academic_calendar", "create"): {17},
-    ("academic_calendar", "edit"): {17},
-    ("academic_calendar", "delete"): {17},
+    ("academic_calendar", "create"): {10, 17},
+    ("academic_calendar", "edit"): {10, 17},
+    ("academic_calendar", "delete"): {10, 17},
     ("academic_calendar", "approve_proposal"): {5, 6},
     ("academic_calendar", "reject_proposal"): {5, 6},
     ("students", "add"): {15},                        # Admissions owns student creation

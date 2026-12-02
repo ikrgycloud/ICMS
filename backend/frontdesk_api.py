@@ -3,7 +3,7 @@ import base64
 import io
 import os
 import qrcode
-import smtplib
+from email_notifications import send_message
 from html import escape
 from email.message import EmailMessage
 from fastapi import APIRouter, Depends, HTTPException
@@ -58,7 +58,7 @@ def qr_image(row):
     code.add_data(qr_payload(row)); code.make(fit=True)
     return code.make_image(fill_color="#172b4d",back_color="white")
 def email_qr(row):
-    host = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
+    host = os.getenv("SMTP_HOST", "").strip()
     if not host or not row.email: return False
     buf = io.BytesIO(); qr_image(row).save(buf, format="PNG"); image_data=buf.getvalue()
     msg = EmailMessage(); msg["From"] = os.getenv("SMTP_FROM", "frontdesk@example.edu"); msg["To"] = row.email; msg["Subject"] = "Your visitor pass - " + row.reference
@@ -67,11 +67,7 @@ def email_qr(row):
     msg.add_alternative(f"""<html><body style='margin:0;background:#f1f5f9;font-family:Arial,sans-serif;color:#172b4d'><div style='max-width:560px;margin:28px auto;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #dbe4ee'><div style='padding:28px 32px;background:#172b4d;color:#ffffff'><div style='font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#bfdbfe'>Front Desk</div><h1 style='margin:8px 0 0;font-size:26px'>Your visitor pass</h1></div><div style='padding:30px 32px'><p style='margin-top:0'>Hello {escape(row.name)},</p><p>Your registration is complete. Show this QR code at the Front Desk for scan-based entry and exit.</p><div style='text-align:center;margin:26px 0;padding:20px;background:#f8fafc;border:1px solid #dbe4ee;border-radius:14px'><img src='cid:visitor-qr' width='220' height='220' alt='Visitor QR code' style='display:block;margin:auto'/><div style='margin-top:12px;font-family:monospace;font-size:13px;color:#334155'>{escape(row.reference)}</div></div><table role='presentation' width='100%' cellspacing='0' cellpadding='0'>{details}</table><p style='margin:24px 0 0;color:#64748b;font-size:13px;line-height:1.5'>Keep this pass private. The first scan for a pre-registered visit checks you in; the next scan checks you out.</p></div></div></body></html>""", subtype="html")
     msg.get_payload()[-1].add_related(image_data, maintype="image", subtype="png", cid="visitor-qr")
     msg.add_attachment(image_data, maintype="image", subtype="png", filename=row.reference + "-visitor-pass.png")
-    with smtplib.SMTP(host, int(os.getenv("SMTP_PORT", "587")), timeout=10) as smtp:
-        if os.getenv("SMTP_TLS", "true").lower() == "true": smtp.starttls()
-        if os.getenv("SMTP_USERNAME"): smtp.login(os.getenv("SMTP_USERNAME"), os.getenv("SMTP_PASSWORD", ""))
-        smtp.send_message(msg)
-    return True
+    return send_message(msg)
 class VisitorIn(BaseModel):
     name:str; contact:str=""; email:str=""; category:str="General Visitor"; purpose:str=""; host_name:str=""; host_user_id:str=""; department:str=""; mode:str="walk_in"; expected_at:datetime|None=None
 class VisitorUpdateIn(BaseModel):

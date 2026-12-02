@@ -11,6 +11,7 @@ const AUDIENCES = [
   { value: 'operations', label: 'Operations teams' },
   { value: 'students,parents', label: 'Students and parents' },
   { value: 'staff,leadership', label: 'Staff and leadership' },
+  { value: 'role_1', label: 'Chairman' }, { value: 'role_2', label: 'Vice Chairman' }, { value: 'role_3', label: 'Campus Head' }, { value: 'role_4', label: 'Principal' }, { value: 'role_5', label: 'Vice Principal' }, { value: 'role_6', label: 'Dean Academics' }, { value: 'role_7', label: 'Dean Administration' }, { value: 'role_8', label: 'Dean Student Affairs' }, { value: 'role_9', label: 'Dean R&D / IQAC' }, { value: 'role_10', label: 'Department Head (HOD)' }, { value: 'role_11', label: 'Professor' }, { value: 'role_12', label: 'Associate Professor' }, { value: 'role_13', label: 'Assistant Professor' }, { value: 'role_14', label: 'Lecturer' }, { value: 'role_15', label: 'Admission Officer' }, { value: 'role_16', label: 'Examination Controller' }, { value: 'role_17', label: 'Academic Coordinator' }, { value: 'role_18', label: 'Placement Officer' }, { value: 'role_19', label: 'Library Officer' }, { value: 'role_20', label: 'Grievance Officer' }, { value: 'role_21', label: 'Discipline Officer' }, { value: 'role_22', label: 'Finance Manager' }, { value: 'role_23', label: 'Accounts Officer' }, { value: 'role_24', label: 'HR Manager' }, { value: 'role_25', label: 'HR Executive' }, { value: 'role_26', label: 'Admin Manager' }, { value: 'role_27', label: 'IT Manager' }, { value: 'role_28', label: 'System Administrator' }, { value: 'role_29', label: 'Maintenance Incharge' }, { value: 'role_30', label: 'Hostel Warden' }, { value: 'role_31', label: 'Transport Incharge' }, { value: 'role_32', label: 'Purchase Officer' }, { value: 'role_33', label: 'Store Keeper' }, { value: 'role_34', label: 'Security Officer' }, { value: 'role_35', label: 'Front Office / Receptionist' },
 ]
 
 const CATEGORIES = [
@@ -224,7 +225,7 @@ export default function Calendar({ user, caps }: { user: any; caps: any }) {
     <div className="fade-in">
       <PageHead
         title="Institution Calendar"
-        sub={`Live calendar for ${user.active_role}. This board blends shared events, academic milestones, and workflow-linked dates straight from the database.`}
+        sub={`Live calendar for ${user.active_role}. All institute roles can add their own operational events; Academic Coordinator creates governed academic-calendar drafts, reviewed by Dean Academics and Vice Principal. Super Admin can manage both for the selected institute.`}
         right={
           <div className="calendar-head-actions">
             <label className="calendar-jump-control">

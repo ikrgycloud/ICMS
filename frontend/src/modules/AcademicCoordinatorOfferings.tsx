@@ -3,7 +3,7 @@ import { FiEdit2, FiEye } from "react-icons/fi";
 import { api } from "../api";
 import { Empty, Modal, PageHead, Pill, Spinner } from "./kit";
 
-export default function AcademicCoordinatorOfferings() {
+export default function AcademicCoordinatorOfferings({ user }: { user?: any }) {
   const [rows, setRows] = useState<any[] | null>(null);
   const [selected, setSelected] = useState<any>(null);
   const [error, setError] = useState("");
@@ -33,6 +33,11 @@ export default function AcademicCoordinatorOfferings() {
   });
   const [creating, setCreating] = useState(false);
   const [savingEdit, setSavingEdit] = useState(false);
+  const [curriculumOpen, setCurriculumOpen] = useState(false);
+  const [regulation, setRegulation] = useState('R2026');
+  const [curriculumCourses, setCurriculumCourses] = useState<string[]>([]);
+  const [publishingCurriculum, setPublishingCurriculum] = useState(false);
+  const isSuperAdmin = user?.role === 'Super Admin' && user?.institute_id;
 
   const load = async () => {
     try {
@@ -50,15 +55,15 @@ export default function AcademicCoordinatorOfferings() {
 
   const loadCreateData = async () => {
     setError("");
-    if (createData.courses.length) return;
     const [courses, programs, curriculumVersions] = await Promise.all([
       api.courses(),
-      api.academicPrograms(),
+      api.academicProgrammes(),
       api.curriculumVersions(),
     ]);
     setCreateData({
       courses: courses.courses || [],
-      programs: programs.programs || [],
+      programs: programs.programmes || [],
+      departments: programs.departments || [],
       curriculumVersions: curriculumVersions.versions || [],
     });
   };
@@ -89,19 +94,19 @@ export default function AcademicCoordinatorOfferings() {
       setError(e.message || "Unable to load editing options");
     }
   };
+  const removeOffering = async (id: string) => {
+    if (!window.confirm('Delete this course offering? Delete its sections first if any exist.')) return;
+    try { await api.deleteCourseOffering(id); await load(); setSelected(null); } catch (e: any) { setError(e.message || 'Unable to delete offering'); }
+  };
 
   const createDepartments = Array.from(
-    new Set(createData.courses.map((x: any) => x.dept).filter(Boolean)),
+    new Set((createData.departments || []).map((x: any) => x.code).filter(Boolean)),
   ) as string[];
   const createPrograms = createData.programs.filter((program: any) =>
-    createData.courses.some(
-      (course: any) =>
-        course.program_id === program.id &&
-        (!createForm.department || course.dept === createForm.department),
-    ),
+    !createForm.department || (createData.departments || []).some((department: any) => department.code === createForm.department && department.id === program.department_id),
   );
   const effectiveCurricula = createData.curriculumVersions.filter((version: any) =>
-    version.status === "effective" && version.program_id === createForm.program_id && version.effective_term === createForm.term,
+    version.status === "effective" && version.program_id === createForm.program_id,
   );
   const availableCurriculaForProgram = createData.curriculumVersions.filter((version: any) =>
     version.status === "effective" && version.program_id === createForm.program_id,
@@ -115,14 +120,36 @@ export default function AcademicCoordinatorOfferings() {
       (!selectedCurriculum || (selectedCurriculum.course_ids || []).includes(course.id)),
   );
 
+  const publishCurriculum = async () => {
+    if (!createForm.program_id || !createForm.term.trim() || !regulation.trim() || !curriculumCourses.length) {
+      setError('Choose a branch, enter a term and regulation, and select at least one course.');
+      return;
+    }
+    if (effectiveCurricula.some((version: any) => version.effective_term === createForm.term.trim()) && !window.confirm('Publishing this version will replace the current effective curriculum for this branch and term. Existing offerings keep their original version. Continue?')) return;
+    setPublishingCurriculum(true);
+    setError('');
+    try {
+      const result = await api.publishSuperadminCurriculum({ program_id: createForm.program_id, regulation: regulation.trim(), effective_term: createForm.term.trim(), course_ids: curriculumCourses });
+      await loadCreateData();
+      setCreateForm((current: any) => ({ ...current, curriculum_version_id: result.version.id, course_id: '' }));
+      setCurriculumOpen(false);
+      setMessage('Curriculum version published successfully.');
+    } catch (e: any) { setError(e.message || 'Unable to publish curriculum'); }
+    finally { setPublishingCurriculum(false); }
+  };
+
   const submitCreate = async () => {
     setCreating(true);
     setError("");
     setMessage("");
     try {
-      if (!createForm.academic_year || !createForm.semester || !createForm.program_id || !createForm.curriculum_version_id || !createForm.course_id || !createForm.term) {
-        throw new Error("Academic year, semester, branch, effective curriculum, course, and term are required");
-      }
+      const missing = [
+        ["Academic year", createForm.academic_year.trim()], ["Semester", createForm.semester],
+        ["Department", createForm.department], ["Branch", createForm.program_id],
+        ["Term", createForm.term.trim()], ["Effective curriculum", createForm.curriculum_version_id],
+        ["Course", createForm.course_id],
+      ].filter(([, value]) => !value).map(([label]) => label);
+      if (missing.length) throw new Error(`Please fill in: ${missing.join(", ")}.`);
       const created = await api.createCourseOffering({
         course_id: createForm.course_id,
         program_id: createForm.program_id,
@@ -1118,6 +1145,7 @@ export default function AcademicCoordinatorOfferings() {
                       >
                         <FiEye aria-hidden="true" />
                       </button>
+                      {isSuperAdmin && <button className="btn btn-sm btn-out" type="button" onClick={() => removeOffering(x.id)}>Delete</button>}
                     </td>
                   </tr>
                 );
@@ -1309,19 +1337,28 @@ export default function AcademicCoordinatorOfferings() {
             </div>
           }
         >
+          {error && <div role="alert" className="calendar-banner" style={{ marginBottom: 12 }}>{error}</div>}
           <div className="curriculum-create-grid">
             <div className="form-row"><label>Academic year</label><input className="inp" value={createForm.academic_year} onChange={(e) => setCreateForm({ ...createForm, academic_year: e.target.value })} placeholder="e.g. 2026-27" /></div>
             <div className="form-row"><label>Semester</label><select className="select" value={createForm.semester} onChange={(e) => setCreateForm({ ...createForm, semester: e.target.value, course_id: "" })}><option value="">Select semester</option>{Array.from({ length: 8 }, (_, index) => index + 1).map((semester) => <option key={semester} value={semester}>{semester}</option>)}</select></div>
             <div className="form-row"><label>Department</label><select className="select" value={createForm.department} onChange={(e) => setCreateForm({ ...createForm, department: e.target.value, program_id: "", course_id: "" })}><option value="">Select department</option>{createDepartments.map((department) => <option key={department}>{department}</option>)}</select></div>
             <div className="form-row"><label>Branch</label><select className="select" value={createForm.program_id} onChange={(e) => setCreateForm({ ...createForm, program_id: e.target.value, curriculum_version_id: "", course_id: "" })}><option value="">Select branch</option>{createPrograms.map((program: any) => <option key={program.id} value={program.id}>{program.code} · {program.name}</option>)}</select></div>
-            <div className="form-row curriculum-create-full"><label>Effective curriculum version</label><select className="select" value={createForm.curriculum_version_id} onChange={(e) => setCreateForm({ ...createForm, curriculum_version_id: e.target.value, course_id: "" })}><option value="">Select the effective curriculum for this branch and term</option>{effectiveCurricula.map((version: any) => <option key={version.id} value={version.id}>{version.regulation} · v{version.version} · {version.course_count} courses</option>)}</select>{createForm.program_id && createForm.term && !effectiveCurricula.length && <small className="muted">No effective curriculum is available for this branch and term.{availableCurriculaForProgram.length ? ` Available for this branch: ${availableCurriculaForProgram.map((version: any) => `${version.regulation} v${version.version} (${version.effective_term})`).join(", ")}. Select its matching term, or ask the HOD to submit a curriculum version for ${createForm.term}.` : " Ask the HOD to submit a curriculum proposal for this branch and term."}</small>}</div>
+            <div className="form-row curriculum-create-full"><label>Effective curriculum version</label><select className="select" value={createForm.curriculum_version_id} onChange={(e) => { const version = effectiveCurricula.find((item: any) => item.id === e.target.value); setCreateForm({ ...createForm, curriculum_version_id: e.target.value, term: version?.effective_term || createForm.term, course_id: "" }); }}><option value="">Select a saved effective curriculum</option>{effectiveCurricula.map((version: any) => <option key={version.id} value={version.id}>{version.regulation} · v{version.version} · {version.course_count} courses</option>)}</select>{createForm.program_id && !effectiveCurricula.length && <small className="muted">No effective curriculum is available for this branch and term.{availableCurriculaForProgram.length ? ` Available for this branch: ${availableCurriculaForProgram.map((version: any) => `${version.regulation} v${version.version} (${version.effective_term})`).join(", ")}. Select its matching term, or ask the HOD to submit a curriculum version for ${createForm.term}.` : " Ask the HOD to submit a curriculum proposal for this branch and term."}</small>}</div>
             <div className="form-row curriculum-create-full"><label>Course</label><select className="select" value={createForm.course_id} onChange={(e) => setCreateForm({ ...createForm, course_id: e.target.value })}><option value="">Select course</option>{createCourses.map((course: any) => <option key={course.id} value={course.id}>{course.code} · {course.title}</option>)}</select></div>
             <div className="form-row"><label>Term</label><input className="inp" value={createForm.term} onChange={(e) => setCreateForm({ ...createForm, term: e.target.value, curriculum_version_id: "", course_id: "" })} placeholder="e.g. Odd Semester" /></div>
+            {isSuperAdmin && <div className="form-row curriculum-create-full"><button type="button" className="btn btn-out" onClick={() => { setError(''); setCurriculumCourses([]); setCurriculumOpen(true); }}>+ Create effective curriculum</button><small className="muted">Select a branch and enter its term before creating a curriculum.</small></div>}
             <div className="form-row"><label>Start date</label><input className="inp" type="date" value={createForm.course_start_date} onChange={(e) => setCreateForm({ ...createForm, course_start_date: e.target.value })} /></div>
             <div className="form-row"><label>End date</label><input className="inp" type="date" min={createForm.course_start_date || undefined} value={createForm.expected_completion_date} onChange={(e) => setCreateForm({ ...createForm, expected_completion_date: e.target.value })} /></div>
           </div>
         </Modal>
       )}
+
+      {curriculumOpen && <Modal title="Create effective curriculum" onClose={() => setCurriculumOpen(false)} footer={<><button type="button" className="btn btn-out" onClick={() => setCurriculumOpen(false)}>Cancel</button><button type="button" className="btn btn-crimson" disabled={publishingCurriculum} onClick={publishCurriculum}>{publishingCurriculum ? 'Publishing...' : 'Create and publish'}</button></>}>
+        {error && <div role="alert" className="calendar-banner warn">{error}</div>}
+        <p className="hint">Branch: {createPrograms.find((p: any) => p.id === createForm.program_id)?.name || 'Select a branch in the offering form'} · Term: {createForm.term || 'Enter a term in the offering form'}</p>
+        <div className="form-row"><label>Regulation</label><input className="inp" value={regulation} onChange={e => setRegulation(e.target.value)} placeholder="e.g. R2026" /></div>
+        <div className="form-row"><label>Courses in this curriculum</label>{createData.courses.filter((c: any) => c.program_id === createForm.program_id).map((course: any) => <label key={course.id} style={{ display: 'flex', gap: 10, padding: 10, alignItems: 'center' }}><input type="checkbox" checked={curriculumCourses.includes(course.id)} onChange={e => setCurriculumCourses(current => e.target.checked ? [...current, course.id] : current.filter(id => id !== course.id))} />{course.code} — {course.title} (Semester {course.semester})</label>)}{!createData.courses.some((c: any) => c.program_id === createForm.program_id) && <p className="hint">No courses are available for this branch. Add courses to the catalog first.</p>}</div>
+      </Modal>}
 
       {editOpen && editing && (
         <Modal

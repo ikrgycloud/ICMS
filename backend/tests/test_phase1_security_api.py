@@ -29,6 +29,11 @@ class Phase1SecurityApiTests(unittest.TestCase):
                 cls.tokens[username] = payload["token"]
         if "dean_academics" not in cls.tokens:
             raise unittest.SkipTest(f"ICMS API unavailable at {BASE}")
+        status, academic = cls.call('GET', '/api/academics/programmes', cls.tokens['hod'])
+        if status != 200:
+            raise AssertionError(f'Programme fixture unavailable: {academic}')
+        cse = next(d['id'] for d in academic['departments'] if d['code'] == 'CSE')
+        cls.program_id = next(p['id'] for p in academic['programmes'] if p['department_id'] == cse)
 
     @staticmethod
     def call(method, path, token=None, body=None):
@@ -106,7 +111,7 @@ class Phase1SecurityApiTests(unittest.TestCase):
         creator = self.tokens["hod"]
         status, created = self.call("POST", "/api/curriculum/proposals", creator, {
             "code": f"PH1-{uuid.uuid4().hex[:8].upper()}", "title": "Phase 1 concurrency fixture", "dept_code": "CSE",
-            "credits": 3, "semester": 1, "effective_term": "2026-Odd", "rationale": "test fixture",
+            "program_id": self.program_id, "credits": 3, "semester": 1, "effective_term": "2026-Odd", "rationale": "test fixture",
         })
         self.assertEqual(status, 200, created)
         submitted = created["proposal"]
@@ -127,7 +132,7 @@ class Phase1SecurityApiTests(unittest.TestCase):
         creator = self.tokens["hod"]
         status, created = self.call("POST", "/api/curriculum/proposals", creator, {
             "code": f"PH1-{uuid.uuid4().hex[:8].upper()}", "title": "Phase 1 duplicate fixture", "dept_code": "CSE",
-            "credits": 3, "semester": 1, "effective_term": "2026-Odd", "rationale": "test fixture",
+            "program_id": self.program_id, "credits": 3, "semester": 1, "effective_term": "2026-Odd", "rationale": "test fixture",
         })
         self.assertEqual(status, 200, created)
         proposal = created["proposal"]
@@ -143,6 +148,21 @@ class Phase1SecurityApiTests(unittest.TestCase):
             "expected_status_version": submitted["proposal"]["status_version"] + 1, "reason": "duplicate approval",
         })
         self.assertIn(status, (403, 409))
+
+    def test_coordinator_cannot_publish_curriculum_version_directly(self):
+        status, _ = self.call('POST', '/api/academic-governance/curriculum/versions/missing/publish', self.tokens['academic_coordinator'])
+        self.assertEqual(status, 403)
+
+    def test_curriculum_draft_requires_existing_scoped_programme(self):
+        status, _ = self.call('POST', '/api/academic-governance/curriculum/versions', self.tokens['academic_coordinator'], {
+            'program_id': 'missing-programme', 'regulation': 'R2026', 'effective_term': 'Odd Semester', 'course_ids': ['missing-course']})
+        self.assertEqual(status, 404)
+
+    def test_missing_offering_references_return_not_found(self):
+        status, _ = self.call('POST', '/api/academics/course-offerings', self.tokens['academic_coordinator'], {
+            'program_id': 'missing-programme', 'course_id': 'missing-course', 'curriculum_version_id': 'missing-version',
+            'academic_year': '2026-27', 'term': 'Odd Semester', 'semester': 1})
+        self.assertEqual(status, 404)
 
     def test_repeated_missing_or_stale_decisions_are_rejected(self):
         dean = self.tokens["dean_academics"]

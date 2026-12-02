@@ -22,8 +22,8 @@ from sqlalchemy import and_, case, desc, false, func, or_, select, text
 from sqlalchemy.exc import IntegrityError
 
 from core import db, auth, uid, write_audit, notify, active_delegation_for
-from database import office, TENANT, slug
-from authority import authorize, ALLOW, pwhash
+from database import office, TENANT, slug, SUPER_ADMIN_ROLE
+from authority import authorize, ALLOW, DENY, Decision, pwhash
 from matrices import rbac_for, scope_for, approval_limit_for, APPROVAL_LIMITS
 from capabilities import (modules_for_office, module_meta, MODULE_ACTIONS,
                           MODULES, action_allowed_for_office)
@@ -35,6 +35,12 @@ from teaching import (active_allocation_for_section, active_allocations_for_facu
 from models import User, Person, OrgScope, WorkflowInstance, Notification, Approval, AuditLog, AuthorityMembership
 
 router = APIRouter(prefix="/api")
+
+
+def is_operational_superadmin(ctx) -> bool:
+    """True only for a verified Super Admin session opened for one institute."""
+    from tenancy_context import database_id
+    return bool(database_id.get() and ctx.get("office_n") == 28 and ctx.get("role") == SUPER_ADMIN_ROLE)
 
 REPORTS = {
     "approval-aging": ("Approval aging", ["entity", "state", "updated_at"]),
@@ -478,6 +484,12 @@ def academic_report_file(report_type: str, file_format: str, ctx=Depends(auth), 
 
 def _ensure_student_portal_account(s, student):
     """Give an invoiced student a portal account, without duplicating existing users."""
+    if student.user_id and s.get(User, student.user_id):
+        return False
+    from tenancy_context import database_id
+    if database_id.get():
+        # Institute accounts are provisioned by Admissions, not by billing.
+        return False
     username = (student.roll_no or "").strip().lower()
     if not username:
         return False
@@ -545,6 +557,11 @@ def actor_department_id(s, ctx):
 def scoped_academic_query(s, model, ctx):
     """Build a database-scoped query for academic models (never frontend-filtered)."""
     q = s.query(model).filter(getattr(model, "tenant_id") == ctx.get("tenant_id", TENANT))
+    # A platform Super Admin only operates after selecting one institute. At
+    # that point the database itself is the tenant boundary, so applying its
+    # platform scope_ref would incorrectly hide department/section records.
+    if is_operational_superadmin(ctx):
+        return q
     if ctx.get("office_n") == 6:
         assignments = dean_scope_assignments(ctx, s)
         # Development compatibility is intentionally temporary: a local legacy
@@ -638,6 +655,8 @@ def scoped_academic_query(s, model, ctx):
 def require_academic_object(s, ctx, obj, action="read", label="academic object", allow_dean=True):
     if not obj:
         raise HTTPException(404, f"{label} not found")
+    if is_operational_superadmin(ctx):
+        return obj
     authorize_object(ctx, s, obj, action, allow_dean=allow_dean)
     return obj
 
@@ -645,19 +664,18 @@ def require_academic_object(s, ctx, obj, action="read", label="academic object",
 def gate(s, ctx, module: str, action: str, amount=None, governance: bool = False):
     """Return the Decision for (module, action); raise 403 if not ALLOW/ESCALATE."""
     verb = MODULE_ACTIONS.get(module, {}).get(action, "view")
+    if is_operational_superadmin(ctx):
+        return Decision(ALLOW, "Platform Super Admin access", "Allowed"), verb
     o = office(ctx["office_n"])
     if governance and ctx.get("office_n") not in ACADEMIC_GOVERNANCE_OFFICES:
-        from authority import Decision, DENY
         return Decision(DENY, "Only Dean Academics, HOD, Academic Coordinator, or Programme Coordinator may access academic governance", "Not Allowed"), "view"
     rbac = rbac_for(ctx["office_n"], o["level"], verb)
     # Front Office cleanup is enforced server-side. Hiding its sidebar alone
     # must never leave shared domain APIs reachable with a copied URL/token.
     if ctx["office_n"] == 35 and module not in modules_for_office(35):
-        from authority import Decision, DENY
         return Decision(DENY, f"{module} is not available to Front Office", rbac), verb
     # Office-level reservation of sensitive actions (Document §9 invariants, §10).
     if action != "view" and not action_allowed_for_office(module, action, ctx["office_n"]):
-        from authority import Decision, DENY
         return Decision(DENY, f"This office is not authorized to perform '{action}' in {module}", rbac), verb
     approval_limit = None
     escalate_to = None
@@ -676,6 +694,8 @@ def gate(s, ctx, module: str, action: str, amount=None, governance: bool = False
 
 
 def can(s, ctx, module: str, action: str) -> bool:
+    if is_operational_superadmin(ctx):
+        return True
     verb = MODULE_ACTIONS.get(module, {}).get(action, "view")
     o = office(ctx["office_n"])
     if ctx["office_n"] == 35 and module not in modules_for_office(35):
@@ -821,7 +841,11 @@ def academic_appointments(ctx=Depends(auth), s=Depends(db)):
             D.StaffMember.tenant_id == ctx["tenant_id"], D.StaffMember.status == "active",
             D.StaffMember.user_id.isnot(None),
         )
-        result["candidates"] = [{"id": f.id, "name": f.name, "designation": f.designation or "", "department_id": f.dept_id or ""} for f in candidate_query.order_by(D.StaffMember.name).all()]
+        candidate_query = candidate_query.filter(D.StaffMember.office_n.in_({10, 11, 12, 13, 14}))
+        if ctx["office_n"] == 6:
+            candidate_query = candidate_query.filter(or_(D.StaffMember.dept_id.in_(allowed), D.StaffMember.dept_id.is_(None), D.StaffMember.dept_id == ""))
+        departments = {d.id: d for d in department_query.all()}
+        result["candidates"] = [{"id": f.id, "name": f.name, "designation": f.designation or "", "department_id": f.dept_id or "", "department": departments[f.dept_id].name if f.dept_id in departments else "Unassigned"} for f in candidate_query.order_by(D.StaffMember.name).all()]
     return result
 
 
@@ -836,7 +860,11 @@ def request_hod_appointment(body: HODAppointmentIn, ctx=Depends(auth), s=Depends
     if not user or user.tenant_id != ctx["tenant_id"] or user.status != "active": raise HTTPException(422, "The proposed HOD needs an active application identity")
     if staff.office_n not in {10, 11, 12, 13, 14} and "professor" not in (staff.designation or "").lower():
         raise HTTPException(422, "Only an eligible teaching faculty member can be appointed as HOD")
-    if staff.dept_id and staff.dept_id != dept.id: raise HTTPException(409, "The proposed HOD belongs to another department; transfer them through HR before appointment")
+    if staff.status != "active": raise HTTPException(422, "The proposed HOD must be active")
+    if ctx["office_n"] == 6 and staff.dept_id and not scoped_academic_query(s, D.Department, ctx).filter(D.Department.id == staff.dept_id).first():
+        raise HTTPException(403, "The faculty member is outside the Dean's assigned scope")
+    if s.query(D.Department).filter(D.Department.tenant_id == ctx["tenant_id"], D.Department.hod_person_id == staff.id, D.Department.id != dept.id).first():
+        raise HTTPException(409, "The faculty member already heads another department; release that HOD assignment first")
     if dept.hod_person_id and dept.hod_person_id != staff.id:
         raise HTTPException(409, "This department already has a HOD; use a replacement appointment workflow")
     if s.query(D.DepartmentHODAppointment).filter(D.DepartmentHODAppointment.tenant_id == ctx["tenant_id"], D.DepartmentHODAppointment.department_id == dept.id, D.DepartmentHODAppointment.status == "SUBMITTED").first(): raise HTTPException(409, "This department already has a HOD appointment awaiting Principal decision")
@@ -855,6 +883,9 @@ def decide_hod_appointment(appointment_id: str, decision: str, body: HODAppointm
     if action != "approve" and not body.reason.strip(): raise HTTPException(422, "A return or rejection reason is required")
     previous=row.status; row.status={"approve":"APPROVED", "return":"RETURNED", "reject":"REJECTED"}[action]; row.status_version+=1; row.decided_by=ctx["sub"]; row.decided_at=datetime.utcnow(); row.decision_reason=body.reason.strip(); row.updated_at=datetime.utcnow(); dept,staff=s.get(D.Department,row.department_id),s.get(D.StaffMember,row.staff_id)
     if action == "approve":
+        if s.query(D.Department).filter(D.Department.tenant_id == ctx["tenant_id"], D.Department.hod_person_id == staff.id, D.Department.id != dept.id).first():
+            raise HTTPException(409, "The faculty member already heads another department; release that HOD assignment first")
+        if staff.status != "active": raise HTTPException(422, "The proposed HOD must be active")
         if dept.hod_person_id and dept.hod_person_id != staff.id: raise HTTPException(409, "Department already has a HOD; submit a replacement appointment instead")
         staff.dept_id=dept.id; staff.school_id=dept.school_id; staff.office_n=10; dept.hod_person_id=staff.id; user=s.get(User,staff.user_id); user.office_n=10; user.role="Head of Department"; user.scope_level="department"; user.scope_ref=dept.id; notify(s,user.id,"HOD appointment approved",f"You are now the HOD for {dept.name}.","action")
     write_audit(s, ctx["sub"], actor_name(s,ctx), ctx["office_n"], "academics.hod_appointment.decision", f"hod_appointment:{row.id}", previous, row.status, row.decision_reason, commit=False); s.commit(); return {"appointment": _hod_appointment_payload(s,row)}
@@ -904,6 +935,12 @@ def _session_or_404(s, session_id):
 
 
 def _checkin_window_open(session, now):
+    # Demo walkthroughs can run an assigned session outside its scheduled hour.
+    # Both check-in and attendance saving must apply the same demo policy.
+    from database import demo_data_enabled
+    if demo_data_enabled():
+        return True
+
     if not session.scheduled_start or not session.scheduled_end:
         return True
     return session.scheduled_start - timedelta(minutes=30) <= now <= session.scheduled_end + timedelta(minutes=30)
@@ -925,6 +962,8 @@ def _section_faculty_names(s):
 
 
 def _can_manage_section_for_timetable(s, ctx, section):
+    if is_operational_superadmin(ctx):
+        return True
     if ctx["office_n"] == 6:
         try:
             authorize_object(ctx, s, section, "edit")
@@ -948,6 +987,8 @@ def _can_manage_section_for_tasks(s, ctx, section):
 
 
 def _can_manage_section_for_assessments(s, ctx, section):
+    if is_operational_superadmin(ctx):
+        return bool(section and section.tenant_id == ctx.get('tenant_id'))
     staff = _staff_profile(s, ctx)
     if ctx["office_n"] == 16:
         return True
@@ -968,11 +1009,36 @@ def workspace(ctx=Depends(auth), s=Depends(db)):
     """Modules + per-module allowed actions for the signed-in office/role."""
     o = office(ctx["office_n"])
     mods = []
-    for key in modules_for_office(ctx["office_n"]):
+    from tenancy_context import database_id
+    user = s.get(User, ctx["sub"])
+    is_superadmin = (ctx["office_n"] == 28 and user and user.role == SUPER_ADMIN_ROLE
+                     and database_id.get() is None)
+    operational_superadmin = is_operational_superadmin(ctx)
+    if is_superadmin:
+        mods.extend([
+            {"key": "campus_groups", "label": "Campus & Colleges", "icon": "Office", "group": "Institute Management", "actions": {"view": True, "create": True}},
+            {"key": "institutes", "label": "Institutes", "icon": "Office", "group": "Institute Management", "actions": {"view": True, "create": True}},
+            {"key": "institute_departments", "label": "Departments", "icon": "Office", "group": "Institute Management", "actions": {"view": True, "create": True}},
+            {"key": "institute_add_employee", "label": "Add Employee", "icon": "Office", "group": "Institute Management", "actions": {"view": True, "create": True}},
+            {"key": "institute_employees", "label": "Employees", "icon": "Office", "group": "Institute Management", "actions": {"view": True, "create": True}},
+        ])
+    if ctx.get('office_n') == 3:
+        mods.append({'key': 'campus_groups', 'label': 'Campus & Colleges', 'icon': 'Office', 'group': 'Workspace', 'actions': {'view': True}})
+    if operational_superadmin:
+        # Combine the workspaces of all institution roles. The Super Admin
+        # deliberately receives this list only after choosing one institute.
+        keys = []
+        for office_n in list(range(1, 36)) + [39, 40, 44]:
+            for key in modules_for_office(office_n):
+                if key not in keys:
+                    keys.append(key)
+    else:
+        keys = [] if is_superadmin else modules_for_office(ctx["office_n"])
+    for key in keys:
         meta = module_meta(key)
         actions = {}
         for act in MODULE_ACTIONS.get(key, {}):
-            actions[act] = can(s, ctx, key, act)
+            actions[act] = True if operational_superadmin else can(s, ctx, key, act)
         mods.append({**meta, "actions": actions})
     staff = s.query(D.StaffMember).filter(D.StaffMember.user_id == ctx["sub"]).first()
     if staff and staff.status == "active":
@@ -1478,7 +1544,7 @@ def chairman_outstanding_fees(start: str = "", ctx=Depends(auth), s=Depends(db))
 # --------------------------------------------------------------------------- #
 #  CALENDAR HUB
 # --------------------------------------------------------------------------- #
-CALENDAR_ACADEMIC_EDITORS = {17}
+CALENDAR_ACADEMIC_EDITORS = {10, 17}
 # Calendar changes are operational requests. The Dean independently reviews
 # them and must never originate work that reaches their own approval queue.
 CALENDAR_PROPOSERS = {42}
@@ -1508,7 +1574,7 @@ def _parse_datetime_value(value: str = "", end=False):
 
 
 def _audiences_for_office(office_n: int) -> set:
-    audiences = {"all"}
+    audiences = {"all", f"role_{office_n}"}
     if 1 <= office_n <= 35 or office_n == 40:
         audiences.add("staff")
     if office_n in {1, 2, 3, 4, 5, 6, 8, 9, 22, 24, 40}:
@@ -1530,13 +1596,17 @@ def _audience_visible(audience: str, tokens: set) -> bool:
 def _calendar_event_editable(ctx, row) -> bool:
     if row.source_type != "manual" or row.status in ("deleted",):
         return False
+    if is_operational_superadmin(ctx):
+        return True
     if ctx["office_n"] in {1, 2, 40}:
         return True
     return row.owner_office_n == ctx["office_n"] or row.created_by == ctx["sub"]
 
 
 def _academic_entry_editable(ctx, row) -> bool:
-    return ctx["office_n"] == 17 and row.created_by == ctx["sub"] and row.status in {"draft", "Dean Returned", "VP Returned", "Approved"}
+    if is_operational_superadmin(ctx):
+        return row.status in {"draft", "Dean Returned", "VP Returned", "Approved"}
+    return ctx["office_n"] in CALENDAR_ACADEMIC_EDITORS and row.created_by == ctx["sub"] and row.status in {"draft", "Dean Returned", "VP Returned", "Approved"}
 
 
 def _calendar_entry_payload(row, ctx=None):
@@ -1908,6 +1978,16 @@ def create_calendar_event(body: CalendarEventIn, ctx=Depends(auth), s=Depends(db
         created_by=ctx["sub"], updated_by=ctx["sub"], created_at=now, updated_at=now
     )
     s.add(row)
+    # A calendar event is also a published announcement, so the selected
+    # audience can find it later in the Announcements workspace.
+    announcement = D.Announcement(
+        id=uid(), tenant_id=TENANT, title=f"Calendar: {row.title}",
+        body=(f"{row.category} event on {row.start_at.strftime('%d %b %Y %H:%M')}. "
+              f"{row.location}. {row.description}".strip()),
+        audience=row.audience, campus="", published_at=now, status="published",
+        created_by=actor_name(s, ctx), owner_office_n=ctx["office_n"],
+    )
+    s.add(announcement)
     s.commit()
     write_audit(s, ctx["sub"], actor_name(s, ctx), ctx["office_n"], "calendar.create",
                 f"calendar:{row.id}", "", row.status,
@@ -2132,7 +2212,9 @@ def academic_calendar(term: str = "", academic_year: str = "", program_id: str =
     # Published records are the only calendar data visible to downstream users.
     # Creators and the current reviewer additionally see just the work assigned
     # to them, never another team's in-progress draft.
-    if ctx["office_n"] == 17:
+    if is_operational_superadmin(ctx):
+        pass
+    elif ctx["office_n"] in CALENDAR_ACADEMIC_EDITORS:
         query = query.filter(or_(D.AcademicCalendarEntry.status == "Published", D.AcademicCalendarEntry.created_by == ctx["sub"]))
     elif ctx["office_n"] == 6:
         query = query.filter(or_(D.AcademicCalendarEntry.status == "Published", D.AcademicCalendarEntry.status == "Dean Review"))
@@ -2222,8 +2304,8 @@ def academic_calendar_review_queue(ctx=Depends(auth), s=Depends(db)):
 def create_academic_calendar_entry(body: AcademicCalendarIn, ctx=Depends(auth), s=Depends(db)):
     dec, _ = gate(s, ctx, "academic_calendar", "create")
     require(dec)
-    if ctx["office_n"] != 17:
-        raise HTTPException(403, "Only the Academic Coordinator may create an academic calendar draft")
+    if ctx["office_n"] not in CALENDAR_ACADEMIC_EDITORS and not is_operational_superadmin(ctx):
+        raise HTTPException(403, "Only the Academic Coordinator or Department Head may create an academic calendar draft")
     if not body.title.strip() or not body.term.strip() or not body.academic_year.strip():
         raise HTTPException(422, "Title, term, and academic year are required")
     start = date.fromisoformat(body.start_date)
@@ -2265,8 +2347,8 @@ def update_academic_calendar_entry(entry_id: str, body: AcademicCalendarIn, ctx=
         raise HTTPException(404, "Academic calendar entry not found")
     dec, _ = gate(s, ctx, "academic_calendar", "edit")
     require(dec)
-    if ctx["office_n"] != 17 or row.created_by != ctx["sub"]:
-        raise HTTPException(403, "Only the creating Academic Coordinator may edit this calendar")
+    if not is_operational_superadmin(ctx) and (ctx["office_n"] not in CALENDAR_ACADEMIC_EDITORS or row.created_by != ctx["sub"]):
+        raise HTTPException(403, "Only the creating Academic Coordinator or Department Head may edit this calendar")
     if row.status == "Published":
         raise HTTPException(409, "A published calendar cannot be edited directly; create a new calendar change")
     if row.status not in {"draft", "Dean Returned", "VP Returned", "Approved"}:
@@ -2308,7 +2390,7 @@ def update_academic_calendar_entry(entry_id: str, body: AcademicCalendarIn, ctx=
 def submit_academic_calendar_entry(entry_id: str, ctx=Depends(auth), s=Depends(db)):
     row = s.get(D.AcademicCalendarEntry, entry_id)
     if not row or row.status == "deleted": raise HTTPException(404, "Academic calendar entry not found")
-    if ctx["office_n"] != 17 or row.created_by != ctx["sub"]: raise HTTPException(403, "Only the creating Academic Coordinator may submit this calendar")
+    if not is_operational_superadmin(ctx) and (ctx["office_n"] not in CALENDAR_ACADEMIC_EDITORS or row.created_by != ctx["sub"]): raise HTTPException(403, "Only the creating Academic Coordinator or Department Head may submit this calendar")
     dec, _ = gate(s, ctx, "academic_calendar", "edit"); require(dec)
     if row.status not in {"draft", "Dean Returned", "VP Returned"}: raise HTTPException(409, "Only a draft or returned calendar can be submitted")
     previous = row.status
@@ -2329,7 +2411,7 @@ def decide_academic_calendar_entry(entry_id: str, body: AcademicCalendarDecision
     row = s.get(D.AcademicCalendarEntry, entry_id)
     if not row or row.status == "deleted":
         raise HTTPException(404, "Academic calendar entry not found")
-    if ctx["office_n"] not in {5, 6}:
+    if ctx["office_n"] not in {5, 6} and not is_operational_superadmin(ctx):
         raise HTTPException(403, "Only Dean Academics or Vice Principal may decide this calendar stage")
     decision_verb = "approve_proposal" if body.action.strip().lower() == "approve" else "reject_proposal"
     dec, _ = gate(s, ctx, "academic_calendar", decision_verb); require(dec)
@@ -2339,13 +2421,15 @@ def decide_academic_calendar_entry(entry_id: str, body: AcademicCalendarDecision
     if action in {"reject", "return"} and not body.reason.strip():
         raise HTTPException(400, "A reason is required when rejecting or requesting correction")
     expected_state = "Dean Review" if ctx["office_n"] == 6 else "VP Review"
-    if row.status != expected_state:
+    if not is_operational_superadmin(ctx) and row.status != expected_state:
         raise HTTPException(409, f"Calendar is not awaiting {'Dean' if ctx['office_n'] == 6 else 'VP'} review")
     if body.expected_version is not None and body.expected_version != row.version_no:
         raise HTTPException(409, "Calendar version is stale; refresh before deciding")
     previous = row.status
     if action == "approve":
-        if ctx["office_n"] == 6:
+        if is_operational_superadmin(ctx) and row.status == "VP Review":
+            row.vp_approved_by, row.vp_approved_at, row.status = ctx["sub"], datetime.utcnow(), "Approved"
+        elif ctx["office_n"] in {6, 28}:
             row.dean_approved_by, row.dean_approved_at = ctx["sub"], datetime.utcnow()
             row.status = "VP Review" if row.requires_vp else "Approved"
         else:
@@ -2371,12 +2455,12 @@ def decide_academic_calendar_entry(entry_id: str, body: AcademicCalendarDecision
 
 @router.post("/academic-calendar/{entry_id}/publish")
 def publish_academic_calendar_entry(entry_id: str, ctx=Depends(auth), s=Depends(db)):
-    if ctx["office_n"] != 17:
+    if ctx["office_n"] != 17 and not is_operational_superadmin(ctx):
         raise HTTPException(403, "Only the Academic Coordinator may publish an approved calendar")
     dec, _ = gate(s, ctx, "academic_calendar", "edit"); require(dec)
     row = s.get(D.AcademicCalendarEntry, entry_id)
     if not row or row.status == "deleted": raise HTTPException(404, "Academic calendar entry not found")
-    if row.created_by != ctx["sub"]: raise HTTPException(403, "Only the creating Academic Coordinator may publish this calendar")
+    if not is_operational_superadmin(ctx) and row.created_by != ctx["sub"]: raise HTTPException(403, "Only the creating Academic Coordinator may publish this calendar")
     if row.status != "Approved": raise HTTPException(409, "Only fully approved calendars can be published")
     previous = row.status; row.status, row.updated_by, row.updated_at = "Published", ctx["sub"], datetime.utcnow(); s.commit()
     write_audit(s, ctx["sub"], actor_name(s, ctx), ctx["office_n"], "academic_calendar.publish", f"academic_calendar:{row.id}", previous, row.status, "Academic calendar published")
@@ -2391,9 +2475,9 @@ def delete_academic_calendar_entry(entry_id: str, ctx=Depends(auth), s=Depends(d
         raise HTTPException(404, "Academic calendar entry not found")
     dec, _ = gate(s, ctx, "academic_calendar", "delete")
     require(dec)
-    if ctx["office_n"] not in CALENDAR_ACADEMIC_EDITORS or (ctx["office_n"] == 17 and row.owner_office_n != 17 and row.created_by != ctx["sub"]):
+    if not is_operational_superadmin(ctx) and (ctx["office_n"] not in CALENDAR_ACADEMIC_EDITORS or row.created_by != ctx["sub"]):
         raise HTTPException(403, "This office cannot manage the academic calendar")
-    if row.status not in {"draft", "Dean Returned", "VP Returned"}:
+    if not is_operational_superadmin(ctx) and row.status not in {"draft", "Dean Returned", "VP Returned"}:
         raise HTTPException(409, "Only draft or returned entries can be deleted")
     prev = row.status
     row.status = "deleted"
@@ -2926,6 +3010,11 @@ def create_allocation_proposal(body: FacultyAllocationProposalIn, ctx=Depends(au
     if not section or not faculty: raise HTTPException(404, "Section or faculty member not found")
     if faculty.dept_id != section.dept_id:
         raise HTTPException(403, "Faculty member is outside the section department scope")
+    if faculty.status != "active" or faculty.office_n not in {10, 11, 12, 13, 14}:
+        raise HTTPException(422, "Choose an active teaching faculty member")
+    if s.query(D.AcademicProposal).filter(D.AcademicProposal.tenant_id == ctx["tenant_id"], D.AcademicProposal.section_id == section.id,
+            D.AcademicProposal.proposal_type == "allocation", D.AcademicProposal.state.in_({"DRAFT", "SUBMITTED", "RESUBMITTED", "RETURNED"})).first():
+        raise HTTPException(409, "An allocation proposal is already pending for this subject class")
     payload = {"section_id": section.id, "faculty_person_id": faculty.id, "term": section.term, "course_id": section.course_id}
     course = s.get(D.Course, section.course_id)
     now = datetime.utcnow(); proposal = D.AcademicProposal(id=uid(), tenant_id=TENANT, proposal_type="allocation", title=f"Faculty allocation for {section.section_code}", scope_level="department", scope_ref=section.dept_id, school_id=section.school_id, dept_id=section.dept_id, program_id=getattr(course, "program_id", None), section_id=section.id, state="DRAFT", version_no=1, submitted_by=ctx["sub"], submitted_office_n=ctx["office_n"], assigned_to_office_n=6, due_at=now + timedelta(days=5), created_at=now, updated_at=now)
@@ -2961,7 +3050,11 @@ def decide_allocation_proposal(proposal_id: str, decision: str, body: AcademicPr
         if not section or not faculty: raise HTTPException(409, "Allocation target no longer exists")
         offering = s.get(D.CourseOffering, section.offering_id) if section.offering_id else None
         course = s.get(D.Course, section.course_id)
+        if faculty.status != "active" or faculty.dept_id != section.dept_id or faculty.office_n not in {10, 11, 12, 13, 14}:
+            raise HTTPException(409, "The proposed faculty member is no longer eligible for this department")
         section.faculty_person_id=faculty.id
+        for entry in s.query(D.TimetableEntry).filter_by(tenant_id=section.tenant_id, section_id=section.id, status="active").all():
+            _validate_existing_timetable_entry(s, entry, section)
         s.add(D.FacultyAllocation(id=uid(),tenant_id=TENANT,offering_id=section.offering_id,section_id=section.id,faculty_person_id=faculty.id,term=section.term,workload_units=1,status="APPROVED",proposal_id=proposal.id,created_by=proposal.submitted_by,approved_by=ctx["sub"],created_at=datetime.utcnow(),updated_at=datetime.utcnow()))
         # TeachingAllocation is the authoritative time-bound record consumed by
         # professor workspaces and session generation. Create it as part of the
@@ -3980,6 +4073,8 @@ def archive_department(department_id: str, body: DepartmentArchiveIn, ctx=Depend
 
 
 class ProgramIn(BaseModel):
+    effective_term: str = ""
+    rationale: str = ""
     department_id: str
     code: str
     name: str
@@ -3990,8 +4085,13 @@ class ProgramIn(BaseModel):
 @router.get("/academics/programmes")
 def list_programmes(ctx=Depends(auth), s=Depends(db)):
     require(gate(s, ctx, "academics", "view")[0])
-    departments = {row.id: row for row in s.query(D.Department).filter_by(tenant_id=ctx["tenant_id"]).all()}
-    programmes = s.query(D.Program).filter_by(tenant_id=ctx["tenant_id"]).order_by(D.Program.name).all()
+    department_query = s.query(D.Department).filter_by(tenant_id=ctx["tenant_id"])
+    program_query = s.query(D.Program).filter_by(tenant_id=ctx["tenant_id"])
+    if ctx["office_n"] in {6, 10, 17, 41}:
+        department_query = scoped_academic_query(s, D.Department, ctx)
+        program_query = scoped_academic_query(s, D.Program, ctx)
+    departments = {row.id: row for row in department_query.all()}
+    programmes = program_query.order_by(D.Program.name).all()
     return {"programmes": [{"id": row.id, "code": row.code, "name": row.name, "level": row.level,
              "duration_years": row.duration_years, "department_id": row.dept_id,
              "department": departments[row.dept_id].name if row.dept_id in departments else ""} for row in programmes],
@@ -4008,6 +4108,16 @@ def create_programme(body: ProgramIn, ctx=Depends(auth), s=Depends(db)):
     department = s.get(D.Department, body.department_id)
     if not department or department.tenant_id != ctx["tenant_id"]:
         raise HTTPException(404, "Department not found")
+    department = require_academic_object(s, ctx, department, "create", "Department")
+    if ctx["office_n"] in {10, 17}:
+        if not body.effective_term.strip() or not body.rationale.strip():
+            raise HTTPException(422, "An effective term and academic rationale are required for Dean approval")
+        result = create_program_proposal(ProgramProposalIn(code=code, name=name, dept_code=department.code,
+            level=level, duration_years=body.duration_years, effective_term=body.effective_term.strip(),
+            rationale=body.rationale.strip()), ctx, s)
+        proposal = submit_program_proposal(result["proposal"]["id"],
+            AcademicProposalTransitionIn(expected_status_version=result["proposal"]["status_version"]), ctx, s)["proposal"]
+        return {"proposal": proposal, "decision": {"outcome": "ALLOW", "reason": "Programme request submitted to Dean Academic. The programme becomes available after approval."}}
     if s.query(D.Program).filter(D.Program.tenant_id == ctx["tenant_id"], D.Program.code == code).first():
         raise HTTPException(409, "A programme with this code already exists")
     row = D.Program(id=uid(), tenant_id=ctx["tenant_id"], dept_id=department.id, code=code, name=name,
@@ -4016,6 +4126,34 @@ def create_programme(body: ProgramIn, ctx=Depends(auth), s=Depends(db)):
     write_audit(s, ctx["sub"], actor_name(s, ctx), ctx["office_n"], "academics.programme.create",
                 f"programme:{row.id}", "", "active", f"{row.code} - {row.name}")
     return {"id": row.id, "decision": {"outcome": "ALLOW", "reason": "Programme created successfully"}}
+
+
+@router.delete("/academics/programmes/{programme_id}")
+def delete_programme(programme_id: str, ctx=Depends(auth), s=Depends(db)):
+    if not is_operational_superadmin(ctx): raise HTTPException(403, "Only Super Admin can delete programmes")
+    from academic_deletion import delete_unused_academic_record
+    return delete_unused_academic_record(s, D.Program, programme_id, ctx, 'programme', actor_name(s, ctx))
+
+
+@router.delete("/academics/courses/{course_id}")
+def delete_course(course_id: str, ctx=Depends(auth), s=Depends(db)):
+    if not is_operational_superadmin(ctx): raise HTTPException(403, "Only Super Admin can delete course catalog entries")
+    from academic_deletion import delete_unused_academic_record
+    return delete_unused_academic_record(s, D.Course, course_id, ctx, 'course', actor_name(s, ctx))
+
+
+@router.delete("/academics/course-offerings/{offering_id}")
+def delete_course_offering(offering_id: str, ctx=Depends(auth), s=Depends(db)):
+    if not is_operational_superadmin(ctx): raise HTTPException(403, "Only Super Admin can delete course offerings")
+    from academic_deletion import delete_unused_academic_record
+    return delete_unused_academic_record(s, D.CourseOffering, offering_id, ctx, 'course_offering', actor_name(s, ctx))
+
+
+@router.delete("/academics/sections/{section_id}")
+def delete_section(section_id: str, ctx=Depends(auth), s=Depends(db)):
+    if not is_operational_superadmin(ctx): raise HTTPException(403, "Only Super Admin can delete sections")
+    from academic_deletion import delete_unused_academic_record
+    return delete_unused_academic_record(s, D.Section, section_id, ctx, 'section', actor_name(s, ctx))
 
 
 @router.get("/academics/courses")
@@ -4147,9 +4285,25 @@ def create_program_proposal(body: ProgramProposalIn, ctx=Depends(auth), s=Depend
     require(gate(s,ctx,"academics","view", governance=True)[0])
     if ctx["office_n"] not in {10,17,41}: raise HTTPException(403,"Only HOD, Academic Coordinator, or Program Coordinator can propose programmes")
     dept=require_academic_object(s, ctx, s.query(D.Department).filter(D.Department.tenant_id == ctx["tenant_id"], D.Department.code==body.dept_code).first(), "create", "Department")
+    code, name = body.code.strip().upper(), body.name.strip()
+    if not code or not name or not body.effective_term.strip() or not body.rationale.strip():
+        raise HTTPException(422, "Programme code, name, effective term, and rationale are required")
+    if body.level.upper() not in {"UG", "PG", "DIPLOMA", "PHD", "CERTIFICATE"}:
+        raise HTTPException(422, "Choose a valid programme level")
+    if body.program_id:
+        program = require_academic_object(s, ctx, s.get(D.Program, body.program_id), "create", "Program")
+        if program.dept_id != dept.id: raise HTTPException(422, "Programme and department must match")
+    if s.query(D.Program).filter(D.Program.tenant_id == ctx["tenant_id"], D.Program.code == code, D.Program.id != body.program_id).first():
+        raise HTTPException(409, "A programme with this code already exists")
+    for pending in s.query(D.AcademicProposal).filter(D.AcademicProposal.tenant_id == ctx["tenant_id"],
+            D.AcademicProposal.proposal_type == "program", D.AcademicProposal.state.in_({"DRAFT", "SUBMITTED", "RESUBMITTED", "RETURNED"})).all():
+        version = _proposal_version(s, pending)
+        if version and json.loads(version.payload_json or "{}").get("code", "").strip().upper() == code:
+            raise HTTPException(409, "A programme request with this code already exists; open Programme Proposals to continue it")
     staff=s.query(D.StaffMember).filter(D.StaffMember.dept_id==dept.id,D.StaffMember.status=="active").count(); courses=s.query(D.Course).filter(D.Course.dept_id==dept.id).count()
     # Programmes are established before their curriculum/course catalogue exists.
     payload=body.model_dump(); payload["dept_id"]=dept.id; payload["feasibility"]={"active_faculty":staff,"available_courses":courses,"ready":staff>=1}
+    payload.update(code=code, name=name, level=body.level.upper(), effective_term=body.effective_term.strip())
     now=datetime.utcnow(); p=D.AcademicProposal(id=uid(),tenant_id=TENANT,proposal_type="program",title=f"Programme proposal: {body.code.upper()} — {body.name}",scope_level="department",scope_ref=dept.id,school_id=dept.school_id,dept_id=dept.id,state="DRAFT",version_no=1,submitted_by=ctx["sub"],submitted_office_n=ctx["office_n"],assigned_to_office_n=6,due_at=now+timedelta(days=15),created_at=now,updated_at=now);s.add(p);s.flush();s.add(D.AcademicProposalVersion(id=uid(),tenant_id=TENANT,proposal_id=p.id,version_no=1,payload_json=json.dumps(payload),rationale=body.rationale,created_by=ctx["sub"]));_proposal_event(s,p,ctx,"","DRAFT",body.rationale);write_audit(s,ctx["sub"],actor_name(s,ctx),ctx["office_n"],"academic.program.proposal.create",f"academic_proposal:{p.id}","","DRAFT",body.rationale,commit=False);s.commit();return {"proposal":_proposal_payload(s,p)}
 
 
@@ -4157,7 +4311,11 @@ def create_program_proposal(body: ProgramProposalIn, ctx=Depends(auth), s=Depend
 def submit_program_proposal(proposal_id:str,body:AcademicProposalTransitionIn,ctx=Depends(auth),s=Depends(db)):
     p=require_academic_object(s, ctx, s.query(D.AcademicProposal).filter(D.AcademicProposal.id == proposal_id).with_for_update().first(), "submit", "Programme proposal")
     if not p or p.proposal_type!="program" or p.submitted_by!=ctx["sub"] or p.state not in {"DRAFT", "RETURNED"} or p.status_version!=body.expected_status_version: raise HTTPException(409,"Programme proposal cannot be submitted")
-    previous=p.state; p.state="RESUBMITTED" if previous == "RETURNED" else "SUBMITTED";p.status_version+=1;p.updated_at=datetime.utcnow();_proposal_event(s,p,ctx,previous,p.state,body.reason);write_audit(s,ctx["sub"],actor_name(s,ctx),ctx["office_n"],"academic.program.proposal.submit",f"academic_proposal:{p.id}",previous,p.state,body.reason,commit=False);s.commit();return {"proposal":_proposal_payload(s,p)}
+    previous=p.state; p.state="RESUBMITTED" if previous == "RETURNED" else "SUBMITTED";p.status_version+=1;p.updated_at=datetime.utcnow();_proposal_event(s,p,ctx,previous,p.state,body.reason);write_audit(s,ctx["sub"],actor_name(s,ctx),ctx["office_n"],"academic.program.proposal.submit",f"academic_proposal:{p.id}",previous,p.state,body.reason,commit=False)
+    for dean in s.query(User).filter_by(tenant_id=ctx["tenant_id"], office_n=6, status="active").all():
+        if scoped_academic_query(s, D.Department, {"sub": dean.id, "tenant_id": dean.tenant_id, "office_n": 6}).filter(D.Department.id == p.dept_id).first():
+            _proposal_notice(s, dean.id, "Programme proposal awaiting decision", f"{p.title}. Open Programs to review proposal {p.id}.", "action")
+    s.commit();return {"proposal":_proposal_payload(s,p)}
 
 
 @router.post("/programs/proposals/{proposal_id}/decision/{decision}")
@@ -4683,8 +4841,9 @@ def create_curriculum_proposal(body: CurriculumProposalIn, ctx=Depends(auth), s=
     existing = require_academic_object(s, ctx, s.get(D.Course, body.course_id), "create", "Course") if body.course_id else None
     if existing and existing.dept_id != dept.id: raise HTTPException(403, "Course is outside the selected department scope")
     code = body.code.strip().upper()
-    duplicate = s.query(D.Course).filter(D.Course.code == code).first()
-    if duplicate and (not existing or duplicate.id != existing.id): raise HTTPException(409, "Course code already exists")
+    duplicate = s.query(D.Course).filter(D.Course.tenant_id == ctx["tenant_id"], func.upper(D.Course.code) == code).first()
+    if duplicate and (not existing or duplicate.id != existing.id):
+        raise HTTPException(409, f"Subject code '{code}' already exists in this institute. Choose a different code for a new subject.")
     payload = body.model_dump()
     payload["code"] = code; payload["dept_id"] = dept.id
     title = f"{'Revise' if existing else 'Add'} {code} — {body.title.strip()}"
@@ -4797,7 +4956,8 @@ def materialize_approved_curriculum_proposal(proposal_id: str, body: CurriculumM
 
 @router.post("/academics/courses")
 def create_course(body: CourseIn, ctx=Depends(auth), s=Depends(db)):
-    raise HTTPException(410, "Curriculum changes must be submitted as governed proposals")
+    if not is_operational_superadmin(ctx):
+        raise HTTPException(410, "Curriculum changes must be submitted as governed proposals")
     dec, _ = gate(s, ctx, "academics", "create_course")
     require(dec)
     code = body.code.strip().upper()
@@ -4931,7 +5091,7 @@ def _course_offering_payload(s, row):
         {"key": "approved", "label": "Approved", "state": "completed" if plan_state in {"Approved", "Published", "Closed"} else "pending", "completed": plan_state in {"Approved", "Published", "Closed"}},
         {"key": "published", "label": "Published", "state": "completed" if plan_state in {"Published", "Closed"} else "pending", "completed": plan_state in {"Published", "Closed"}},
         {"key": "session_created", "label": "Session created", "state": "completed" if sessions else "pending", "completed": bool(sessions)},
-        {"key": "session_completed", "label": "Session completed", "state": "completed" if any(x.status == "Completed" for x in sessions) else "pending", "completed": any(x.status == "Completed" for x in sessions)},
+        {"key": "session_completed", "label": "Session completed", "state": "completed" if any((x.status or "").lower() == "completed" for x in sessions) else "pending", "completed": any((x.status or "").lower() == "completed" for x in sessions)},
     ]
     def staff_name(staff_id):
         if not staff_id:
@@ -4977,6 +5137,8 @@ def _hod_department_ids(s, ctx):
 
 
 def _offering_in_academic_scope(s, offering, ctx):
+    if is_operational_superadmin(ctx):
+        return True
     allowed = _hod_department_ids(s, ctx)
     if allowed is None:
         return True
@@ -4998,6 +5160,39 @@ class FacultyAllocationIn(BaseModel):
     section_id: str = ""
 
 
+@router.get("/academics/course-offerings/{offering_id}/superadmin-faculty")
+def superadmin_offering_faculty(offering_id: str, ctx=Depends(auth), s=Depends(db)):
+    if not is_operational_superadmin(ctx): raise HTTPException(403, "Super Admin access required")
+    offering = s.query(D.CourseOffering).filter_by(id=offering_id, tenant_id=ctx["tenant_id"]).first()
+    course = s.get(D.Course, offering.course_id) if offering else None
+    if not course: raise HTTPException(404, "Course offering not found")
+    staff = s.query(D.StaffMember).filter(D.StaffMember.tenant_id == ctx["tenant_id"], D.StaffMember.dept_id == course.dept_id, D.StaffMember.office_n.in_([11, 12, 13, 14]), D.StaffMember.status == "active").order_by(D.StaffMember.name).all()
+    return {"faculty": [{"id": member.id, "name": member.name, "employee_id": member.emp_id} for member in staff]}
+
+
+@router.post("/academics/course-offerings/{offering_id}/superadmin-faculty")
+def superadmin_assign_offering_faculty(offering_id: str, body: FacultyAllocationIn, ctx=Depends(auth), s=Depends(db)):
+    if not is_operational_superadmin(ctx): raise HTTPException(403, "Super Admin access required")
+    offering = s.query(D.CourseOffering).filter_by(id=offering_id, tenant_id=ctx["tenant_id"]).first()
+    section = s.query(D.Section).filter_by(id=body.section_id, offering_id=offering_id, tenant_id=ctx["tenant_id"]).with_for_update().first()
+    faculty = s.query(D.StaffMember).filter_by(id=body.faculty_id, tenant_id=ctx["tenant_id"], status="active").first()
+    if not offering or not section: raise HTTPException(404, "Section for this offering not found")
+    if not faculty or faculty.dept_id != section.dept_id or faculty.office_n not in {11, 12, 13, 14}:
+        raise HTTPException(422, "Choose an active teaching faculty member from this department")
+    course = s.get(D.Course, section.course_id)
+    now = datetime.utcnow()
+    for old in s.query(D.FacultyAllocation).filter_by(tenant_id=ctx["tenant_id"], section_id=section.id).filter(D.FacultyAllocation.status.in_(["ASSIGNED", "CONFIRMED", "APPROVED"])).all():
+        old.status, old.updated_at = "REPLACED", now
+    for old in s.query(D.TeachingAllocation).filter_by(tenant_id=ctx["tenant_id"], section_id=section.id, status="active").all():
+        old.status, old.updated_at = "inactive", now
+    section.faculty_person_id = faculty.id
+    s.add(D.FacultyAllocation(id=uid(), tenant_id=ctx["tenant_id"], offering_id=offering.id, section_id=section.id, faculty_person_id=faculty.id, term=section.term, workload_units=1, status="APPROVED", created_by=ctx["sub"], approved_by=ctx["sub"], created_at=now, updated_at=now))
+    s.add(D.TeachingAllocation(id=uid(), tenant_id=ctx["tenant_id"], faculty_id=faculty.id, course_id=section.course_id, section_id=section.id, academic_year=offering.academic_year, term=section.term, allocation_type="primary", lecture_hours=float(course.credits if course else 0), workload_units=float(course.credits if course else 1), assigned_by=ctx["sub"], effective_from=offering.course_start_date, effective_to=offering.expected_completion_date, status="active", created_at=now, updated_at=now))
+    write_audit(s, ctx["sub"], actor_name(s, ctx), ctx["office_n"], "academic.allocation.superadmin", f"section:{section.id}", "", "APPROVED", f"Assigned faculty {faculty.emp_id} to section {section.section_code}", commit=False)
+    s.commit()
+    return {"ok": True}
+
+
 @router.get("/academics/course-offerings/{offering_id}/hod-input")
 def get_hod_input(offering_id: str, ctx=Depends(auth), s=Depends(db)):
     require(gate(s, ctx, "academics", "view")[0]); offering = s.query(D.CourseOffering).filter_by(id=offering_id, tenant_id=TENANT).first()
@@ -5008,7 +5203,7 @@ def get_hod_input(offering_id: str, ctx=Depends(auth), s=Depends(db)):
 
 @router.put("/academics/course-offerings/{offering_id}/hod-input")
 def save_hod_input(offering_id: str, body: HODInputIn, ctx=Depends(auth), s=Depends(db)):
-    if ctx["office_n"] != 10: raise HTTPException(403, "Only the HOD office may maintain HOD input")
+    if ctx["office_n"] != 10 and not is_operational_superadmin(ctx): raise HTTPException(403, "Only the HOD office or institute Super Admin may maintain HOD input")
     dec, _ = gate(s, ctx, "academics", "edit"); require(dec); offering = s.query(D.CourseOffering).filter_by(id=offering_id).first()
     if not offering: raise HTTPException(404, "Course offering not found")
     if not _offering_in_academic_scope(s, offering, ctx): raise HTTPException(404, "Course offering not found")
@@ -5023,7 +5218,7 @@ def save_hod_input(offering_id: str, body: HODInputIn, ctx=Depends(auth), s=Depe
 
 @router.post("/academics/course-offerings/{offering_id}/hod-input/submit")
 def submit_hod_input(offering_id: str, ctx=Depends(auth), s=Depends(db)):
-    if ctx["office_n"] != 10: raise HTTPException(403, "HOD submission is restricted to the HOD office")
+    if ctx["office_n"] != 10 and not is_operational_superadmin(ctx): raise HTTPException(403, "HOD submission is restricted to the HOD office or institute Super Admin")
     dec, _ = gate(s, ctx, "academics", "edit"); require(dec); row = s.query(D.HODInput).filter_by(offering_id=offering_id).first()
     offering = s.query(D.CourseOffering).filter_by(id=offering_id, tenant_id=TENANT).first()
     if not offering or not _offering_in_academic_scope(s, offering, ctx): raise HTTPException(404, "Course offering not found")
@@ -5423,6 +5618,10 @@ def create_course_offering(body: CourseOfferingIn, ctx=Depends(auth), s=Depends(
     dec, _ = gate(s, ctx, "academics", "create_course")
     require(dec)
     course, program = s.get(D.Course, body.course_id), s.get(D.Program, body.program_id)
+    if not course or not program or course.tenant_id != ctx['tenant_id'] or program.tenant_id != ctx['tenant_id']:
+        raise HTTPException(404, 'Course or programme not found in this institute')
+    course = require_academic_object(s, ctx, course, 'create', 'Course')
+    program = require_academic_object(s, ctx, program, 'create', 'Programme')
     curriculum = s.get(D.CurriculumVersion, body.curriculum_version_id)
     if not curriculum or curriculum.tenant_id != ctx["tenant_id"] or curriculum.status != "effective": raise HTTPException(409, "An effective curriculum version is required")
     if curriculum.effective_term.strip() != body.term.strip(): raise HTTPException(400, "Curriculum version is not effective for the selected term")
@@ -5451,7 +5650,13 @@ def create_course_offering(body: CourseOfferingIn, ctx=Depends(auth), s=Depends(
     now, who = datetime.utcnow(), actor_name(s, ctx)
     row = D.CourseOffering(id=uid(), tenant_id=TENANT, course_id=course.id, program_id=program.id, curriculum_version_id=curriculum.id, academic_year=body.academic_year.strip(), term=body.term.strip(), semester=body.semester, course_start_date=start, expected_completion_date=expected, status="HOD Input Pending", created_by=who, updated_by=who, created_at=now, updated_at=now)
     s.add(row); s.commit(); write_audit(s, ctx["sub"], who, ctx["office_n"], "course_offering.create", f"course_offering:{row.id}", "", row.status, course.code)
-    _notify_timetable_office(s, 10, "Course offering requires HOD input", f"Offering {row.id} ({course.code}) requires department input.")
+    department = s.get(D.Department, program.dept_id or course.dept_id)
+    hod = (s.query(User).filter_by(tenant_id=ctx["tenant_id"], person_id=department.hod_person_id,
+                                  office_n=10, status="active").first()
+           if department and department.hod_person_id else None)
+    if hod:
+        notify(s, hod.id, "Course offering requires HOD input",
+               f"{course.code} — {course.title} ({program.code}, {row.academic_year}, {row.term}) awaits your review. Open Course Offerings to submit department requirements.", "action")
     return {"offering": _course_offering_payload(s, row), "decision": dec.as_dict()}
 
 
@@ -5577,9 +5782,10 @@ def list_sections_page(
 
     total = section_query.order_by(None).count()
     enrollment_counts = (s.query(D.Enrollment.section_id.label("section_id"),
-                                 func.count(D.Enrollment.id).label("enrolled"))
+                                 func.sum(case((D.Enrollment.status == "enrolled", 1), else_=0)).label("enrolled"),
+                                 func.sum(case((D.Enrollment.status == "provisional", 1), else_=0)).label("provisional"))
                          .filter(D.Enrollment.tenant_id == tenant_id,
-                                 D.Enrollment.status == "enrolled")
+                                 D.Enrollment.status.in_(("enrolled", "provisional")))
                          .group_by(D.Enrollment.section_id)
                          .subquery())
     rows = (section_query
@@ -5599,19 +5805,20 @@ def list_sections_page(
                 D.Program.id, D.Program.code, D.Program.name,
                 D.Department.id, D.Department.name, D.StaffMember.name,
                 func.coalesce(enrollment_counts.c.enrolled, 0),
+                func.coalesce(enrollment_counts.c.provisional, 0),
             )
             .order_by(D.Section.term.desc(), D.Section.section_code, D.Section.id)
             .offset(offset).limit(limit).all())
     sections = [{
-        "id": section.id, "offering_id": section.offering_id,
+        "id": section.id, "offering_id": section.offering_id, "student_section_id": section.student_section_id,
         "course_code": course_code or "", "course_title": course_title or "", "semester": semester,
         "program_id": program_id or "", "program_code": program_code or "", "program": program_name or "",
         "department_id": department_id or "", "department": department_name or "",
         "section": section.section_code, "term": section.term,
         "faculty": faculty_name or "—", "room": section.room, "schedule": section.schedule,
-        "enrolled": int(enrolled or 0), "capacity": section.capacity,
+        "enrolled": int(enrolled or 0), "provisional": int(provisional or 0), "capacity": section.capacity,
     } for (section, course_code, course_title, semester, program_id, program_code, program_name,
-           department_id, department_name, faculty_name, enrolled) in rows]
+           department_id, department_name, faculty_name, enrolled, provisional) in rows]
     # Timetable screens used to fetch this data once per section from the
     # browser.  Return it in one scoped query when explicitly requested.
     # Keeping this opt-in preserves the light-weight default list response.
@@ -5647,6 +5854,7 @@ class SectionIn(BaseModel):
     section_code: str = Field(default="A", min_length=1, max_length=12)
     faculty_id: str = ""
     room: str = ""
+    room_id: str | None = None
     schedule: str = "Mon/Wed 10:00"
     capacity: int = Field(default=60, ge=1, le=1000)
 
@@ -5667,15 +5875,20 @@ def create_section(body: SectionIn, ctx=Depends(auth), s=Depends(db)):
     existing = s.query(D.Section).filter_by(offering_id=offering.id, section_code=section_code).first()
     if existing: raise HTTPException(409, "This section already exists for the offering")
     hod_input = s.query(D.HODInput).filter_by(offering_id=offering.id).first()
-    if not hod_input or hod_input.status != "Submitted": raise HTTPException(409, "Submit HOD requirements before creating sections")
-    if hod_input.required_sections < 1: raise HTTPException(409, "HOD requirements must request at least one section")
-    if s.query(D.Section).filter_by(offering_id=offering.id).count() >= hod_input.required_sections:
-        raise HTTPException(409, "The required number of sections for this offering already exists")
+    if not is_operational_superadmin(ctx):
+        if not hod_input or hod_input.status != "Submitted": raise HTTPException(409, "Submit HOD requirements before creating sections")
+        if hod_input.required_sections < 1: raise HTTPException(409, "HOD requirements must request at least one section")
+        if s.query(D.Section).filter_by(offering_id=offering.id).count() >= hod_input.required_sections:
+            raise HTTPException(409, "The required number of sections for this offering already exists")
     c = require_academic_object(s, ctx, s.get(D.Course, body.course_id), "create", "Course")
+    room_name = body.room
+    if body.room_id:
+        from campus_rooms import resolve_section_room
+        room_name = resolve_section_room(s, ctx['tenant_id'], c.dept_id, body.room_id)
     sid = uid()
     s.add(D.Section(id=sid, tenant_id=TENANT, course_id=c.id, offering_id=offering.id, dept_id=c.dept_id,
                     term=offering.term, section_code=section_code,
-                    faculty_person_id=None, room=body.room,
+                    faculty_person_id=None, room=room_name, room_id=body.room_id or None,
                     schedule=body.schedule, capacity=body.capacity, scope_ref=c.dept_id))
     s.commit()
     write_audit(s, ctx["sub"], actor_name(s, ctx), ctx["office_n"], "section.create",
@@ -5946,7 +6159,12 @@ def academic_conflicts(academic_year: str = "", student_year: int | None = None,
                 kinds.append("faculty_overlap")
             if left.room and right.room and left.room.strip().lower() == right.room.strip().lower():
                 kinds.append("lab_conflict" if "lab" in left.room.lower() else "room_conflict")
-            if left_section.dept_id == right_section.dept_id and left_section.term == right_section.term:
+            same_group = left_section.student_section_id and left_section.student_section_id == right_section.student_section_id
+            legacy_group = (not left_section.student_section_id and not right_section.student_section_id
+                and left_section.dept_id == right_section.dept_id and left_section.term == right_section.term
+                and left_section.section_code == right_section.section_code and left_course and right_course
+                and left_course.semester == right_course.semester and left_course.program_id == right_course.program_id)
+            if same_group or legacy_group:
                 kinds.append("student_cohort_overlap")
             kinds = list(dict.fromkeys(kinds))
             for kind in kinds:
@@ -5963,10 +6181,6 @@ def academic_conflicts(academic_year: str = "", student_year: int | None = None,
                     "severity": saved.severity, "status": saved.status, "detected_at": (saved.detected_at or datetime.utcnow()).isoformat(),
                     "day_of_week": left.day_of_week, "start_time": max(left.start_time, right.start_time),
                     "end_time": min(left.end_time, right.end_time),
-                    "left": {"entry_id": left.id, "section_id": left.section_id,
-                              "section": left_section.section_code, "course": left_course.code if left_course else ""},
-                    "right": {"entry_id": right.id, "section_id": right.section_id,
-                               "section": right_section.section_code, "course": right_course.code if right_course else ""},
                     "resolution_note": saved.resolution_note, "resolved_by": saved.resolved_by, "resolved_at": saved.resolved_at.isoformat() if saved.resolved_at else "",
                     "academic_year": getattr(left_section, "academic_year", "") or left_section.term, "student_year": getattr(left_section, "year", None),
                     "program_id": getattr(left_section, "program_id", "") or (s.get(D.CourseOffering, left_section.offering_id).program_id if left_section.offering_id and s.get(D.CourseOffering, left_section.offering_id) else ""), "department_id": left_section.dept_id,
@@ -6054,12 +6268,22 @@ def _validate_timetable_slot(s, section, body, exclude_id=""):
     for row, other in rows:
         if row.id == exclude_id or row.start_time >= body.end_time or row.end_time <= body.start_time:
             continue
-        same_section = other.id == section.id
+        same_section = other.id == section.id or bool(section.student_section_id and other.student_section_id == section.student_section_id)
         same_room = room and (row.room or "").strip().lower() == room
         same_faculty = section.faculty_person_id and other.faculty_person_id == section.faculty_person_id
         if same_section or same_room or same_faculty:
             kind = "section" if same_section else ("room" if same_room else "faculty")
             raise HTTPException(409, f"Timetable conflict: overlapping {kind} slot")
+
+
+def _validate_existing_timetable_entry(s, entry, section):
+    from types import SimpleNamespace
+    _validate_timetable_slot(s, section, SimpleNamespace(
+        day_of_week=entry.day_of_week, start_time=entry.start_time,
+        end_time=entry.end_time, room=entry.room,
+        effective_from=entry.effective_from.isoformat() if entry.effective_from else "",
+        effective_to=entry.effective_to.isoformat() if entry.effective_to else "",
+    ), exclude_id=entry.id)
 
 
 @router.post("/academics/section/{section_id}/timetable")
@@ -6069,6 +6293,8 @@ def create_timetable_entry(section_id: str, body: TimetableEntryIn, ctx=Depends(
     section = require_academic_object(s, ctx, _section_or_404(s, section_id), "create", "Section")
     if not _can_manage_section_for_timetable(s, ctx, section):
         raise HTTPException(403, "You are not authorized to manage the timetable for this section")
+    if section.student_section_id and not section.faculty_person_id:
+        raise HTTPException(409, "Approve the subject teacher allocation before creating timetable slots")
     _validate_timetable_slot(s, section, body)
     who = actor_name(s, ctx)
     row = D.TimetableEntry(
@@ -6144,6 +6370,9 @@ def deactivate_timetable_entry(entry_id: str, ctx=Depends(auth), s=Depends(db)):
     section = require_academic_object(s, ctx, _section_or_404(s, row.section_id), "edit", "Section")
     if not _can_manage_section_for_timetable(s, ctx, section):
         raise HTTPException(403, "You are not authorized to manage the timetable for this section")
+    plan = s.query(D.TimetablePlanWorkflow).filter_by(timetable_entry_id=row.id).first()
+    if plan and plan.status not in {"Draft", "HOD Returned", "Dean Returned", "VP Returned"}:
+        raise HTTPException(409, "Only draft or returned timetable slots may be removed; use the timetable change workflow")
     prev_state = row.status
     row.status = "inactive"
     row.updated_by = actor_name(s, ctx)
@@ -6264,7 +6493,7 @@ def list_timetable_plans(ctx=Depends(auth), s=Depends(db)):
 @router.post("/academics/timetable-plans/submit")
 def submit_timetable_plan(body: dict, ctx=Depends(auth), s=Depends(db)):
     dec, _ = gate(s, ctx, "academics", "manage_timetable"); require(dec)
-    if ctx["office_n"] not in {17, 43}: raise HTTPException(403, "Only the Academic Coordinator or Timetable Officer may submit a timetable for review")
+    if ctx["office_n"] not in {17, 43} and not is_operational_superadmin(ctx): raise HTTPException(403, "Only the Academic Coordinator or Timetable Officer may submit a timetable for review")
     entry = s.get(D.TimetableEntry, body.get("timetable_entry_id")); section = s.get(D.Section, body.get("section_id"))
     if not entry or not section or entry.section_id != section.id:
         raise HTTPException(404, "The timetable entry does not belong to the selected section. Refresh the workspace and try again.")
@@ -6284,6 +6513,9 @@ def submit_timetable_plan(body: dict, ctx=Depends(auth), s=Depends(db)):
         raise HTTPException(422, f"Complete the timetable entry before review: {', '.join(missing)}.")
     offering_id = body.get("offering_id") or section.offering_id
     if not offering_id: raise HTTPException(400, "Timetable plan must belong to a course offering")
+    if offering_id != section.offering_id or section.tenant_id != ctx["tenant_id"] or entry.tenant_id != ctx["tenant_id"]: raise HTTPException(400, "Timetable must belong to the selected offering and institute")
+    if not _offering_in_academic_scope(s, s.get(D.CourseOffering, offering_id), ctx): raise HTTPException(404, "Course offering not found")
+    _validate_existing_timetable_entry(s, entry, section)
     # Existing conflict engine is authoritative; reject any active overlap involving this entry.
     others = s.query(D.TimetableEntry).filter(D.TimetableEntry.status == "active", D.TimetableEntry.day_of_week == entry.day_of_week, D.TimetableEntry.id != entry.id).all()
     for other in others:
@@ -6314,7 +6546,7 @@ def submit_timetable_plan(body: dict, ctx=Depends(auth), s=Depends(db)):
 
 @router.post("/academics/timetable-plans/{plan_id}/hod-decision")
 def timetable_hod_decision(plan_id: str, body: dict, ctx=Depends(auth), s=Depends(db)):
-    if ctx["office_n"] != 10: raise HTTPException(403, "Only the HOD office may review this stage")
+    if ctx["office_n"] != 10 and not is_operational_superadmin(ctx): raise HTTPException(403, "Only the HOD office may review this stage")
     dec, _ = gate(s, ctx, "approvals", "approve" if body.get("action") == "approve" else "reject"); require(dec)
     row = s.get(D.TimetablePlanWorkflow, plan_id)
     if not row or row.status != "HOD Review": raise HTTPException(409, "Plan is not awaiting HOD review")
@@ -6336,7 +6568,7 @@ def timetable_hod_decision(plan_id: str, body: dict, ctx=Depends(auth), s=Depend
 
 @router.post("/academics/timetable-plans/{plan_id}/dean-decision")
 def timetable_dean_decision(plan_id: str, body: dict, ctx=Depends(auth), s=Depends(db)):
-    if ctx["office_n"] != 6: raise HTTPException(403, "Only the Dean Academics office may review this stage")
+    if ctx["office_n"] != 6 and not is_operational_superadmin(ctx): raise HTTPException(403, "Only the Dean Academics office may review this stage")
     dec, _ = gate(s, ctx, "approvals", "approve" if body.get("action") == "approve" else "reject"); require(dec)
     row = s.get(D.TimetablePlanWorkflow, plan_id)
     if not row or row.status != "Dean Review": raise HTTPException(409, "Plan is not awaiting Dean review")
@@ -6358,7 +6590,7 @@ def timetable_dean_decision(plan_id: str, body: dict, ctx=Depends(auth), s=Depen
 
 @router.post("/academics/timetable-plans/{plan_id}/vp-decision")
 def timetable_vp_decision(plan_id: str, body: dict, ctx=Depends(auth), s=Depends(db)):
-    if ctx["office_n"] != 5: raise HTTPException(403, "Only the Vice Principal office may review this stage")
+    if ctx["office_n"] != 5 and not is_operational_superadmin(ctx): raise HTTPException(403, "Only the Vice Principal office may review this stage")
     dec, _ = gate(s, ctx, "approvals", "approve" if body.get("action") == "approve" else "reject"); require(dec)
     row = s.get(D.TimetablePlanWorkflow, plan_id)
     if not row or row.status != "VP Review": raise HTTPException(409, "Plan is not awaiting VP review")
@@ -6381,7 +6613,7 @@ def timetable_vp_decision(plan_id: str, body: dict, ctx=Depends(auth), s=Depends
 
 @router.post("/academics/timetable-plans/{plan_id}/publish")
 def publish_timetable_plan(plan_id: str, ctx=Depends(auth), s=Depends(db)):
-    if ctx["office_n"] != 17: raise HTTPException(403, "Only the Academic Coordinator may publish an approved timetable")
+    if ctx["office_n"] != 17 and not is_operational_superadmin(ctx): raise HTTPException(403, "Only the Academic Coordinator may publish an approved timetable")
     dec, _ = gate(s, ctx, "academics", "manage_timetable"); require(dec)
     row = s.get(D.TimetablePlanWorkflow, plan_id)
     if not row or row.status != "Approved": raise HTTPException(409, "Only approved plans can be published")
@@ -6449,27 +6681,30 @@ def get_class_session(session_id: str, ctx=Depends(auth), s=Depends(db)):
 @router.post("/academics/class-sessions/generate")
 def generate_class_sessions(body: dict, ctx=Depends(auth), s=Depends(db)):
     dec, _ = gate(s, ctx, "academics", "manage_timetable"); require(dec)
-    plan = s.query(D.TimetablePlanWorkflow).filter_by(id=body.get("timetable_plan_id"), status="Published").first()
+    plan = s.query(D.TimetablePlanWorkflow).filter_by(id=body.get("timetable_plan_id"), tenant_id=ctx["tenant_id"], status="Published").first()
     if not plan: raise HTTPException(409, "Only published timetable plans can generate class sessions")
-    entry, section = s.get(D.TimetableEntry, plan.timetable_entry_id), s.get(D.Section, plan.section_id); d = date.fromisoformat(body.get("session_date", ""))
+    entry, section = s.get(D.TimetableEntry, plan.timetable_entry_id), s.get(D.Section, plan.section_id)
     if not entry or not section: raise HTTPException(404, "Timetable section not found")
+    if not _can_manage_section_for_timetable(s, ctx, section): raise HTTPException(403, "You cannot manage this section")
+    try: d = date.fromisoformat(body.get("session_date", ""))
+    except ValueError: raise HTTPException(422, "Choose a valid session date")
+    if d.weekday() != entry.day_of_week: raise HTTPException(422, "Session date must match the timetable day")
+    if (entry.effective_from and d < entry.effective_from) or (entry.effective_to and d > entry.effective_to): raise HTTPException(422, "Session date must be within the timetable effective dates")
     existing = s.query(D.ClassSession).filter_by(timetable_entry_id=entry.id, session_date=d).first()
     if existing: return {"session": _session_payload(existing, s), "decision": dec.as_dict()}
-    scheduled_start = datetime.combine(d, datetime.strptime(entry.start_time, "%H:%M").time())
-    scheduled_end = datetime.combine(d, datetime.strptime(entry.end_time, "%H:%M").time())
-    x = D.ClassSession(id=uid(), tenant_id=TENANT, timetable_entry_id=entry.id,
-                       section_id=section.id, faculty_id=section.faculty_person_id,
-                       room=entry.room, session_date=d,
-                       scheduled_start=scheduled_start, scheduled_end=scheduled_end,
-                       status="Planned")
-    s.add(x); s.commit(); write_audit(s, ctx["sub"], actor_name(s, ctx), ctx["office_n"], "class_session.generate", f"class_session:{x.id}", "", x.status, "Generated from published timetable"); return {"session": _session_payload(x, s), "decision": dec.as_dict()}
+    allocation = active_allocation_for_section(s, section.id, d)
+    if not allocation: raise HTTPException(409, "An active faculty allocation is required on the session date")
+    x = class_session_for_timetable(s, entry, d, allocation)
+    s.commit(); write_audit(s, ctx["sub"], actor_name(s, ctx), ctx["office_n"], "class_session.generate", f"class_session:{x.id}", "", x.status, "Generated from published timetable"); return {"session": _session_payload(x, s), "decision": dec.as_dict()}
 
 
 @router.post("/academics/class-sessions/{session_id}/transition")
 def transition_class_session(session_id: str, body: dict, ctx=Depends(auth), s=Depends(db)):
     dec, _ = gate(s, ctx, "academics", "manage_timetable"); require(dec); x = s.query(D.ClassSession).get(session_id)
-    if not x: raise HTTPException(404, "Class session not found")
-    allowed = {"Planned": {"Open", "Cancelled"}, "Open": {"In Progress", "Cancelled"}, "In Progress": {"Completed", "Cancelled"}, "Completed": set(), "Cancelled": set()}
+    if not x or x.tenant_id != ctx["tenant_id"]: raise HTTPException(404, "Class session not found")
+    section = s.get(D.Section, x.section_id)
+    if not section or not _can_manage_section_for_timetable(s, ctx, section): raise HTTPException(403, "You cannot manage this session")
+    allowed = {"Planned": {"Open", "Cancelled"}, "Open": {"In Progress", "Cancelled"}, "In Progress": {"Completed", "Cancelled"}, "scheduled": {"Open", "Cancelled"}, "Completed": set(), "Cancelled": set()}
     if body.get("status") not in allowed.get(x.status, set()): raise HTTPException(409, "Invalid class session transition")
     previous=x.status; x.status=body["status"]; x.updated_by=ctx["sub"]; x.updated_at=datetime.utcnow(); s.commit(); write_audit(s,ctx["sub"],actor_name(s,ctx),ctx["office_n"],"class_session.status",f"class_session:{x.id}",previous,x.status,"Class session status changed"); return {"session": _session_payload(x, s), "decision": dec.as_dict()}
 
@@ -6584,6 +6819,12 @@ class AnnouncementIn(BaseModel):
     expires_at: str = ""
 
 
+class DirectMessageIn(BaseModel):
+    recipient_id: str
+    title: str = Field(min_length=2, max_length=200)
+    body: str = Field(min_length=1, max_length=2000)
+
+
 def _announcement_payload(s, row):
     department = s.get(D.Department, row.department_id) if row.department_id else None
     program = s.get(D.Program, row.program_id) if row.program_id else None
@@ -6600,15 +6841,74 @@ def _announcement_payload(s, row):
 
 @router.get("/academics/announcements")
 def list_academic_announcements(ctx=Depends(auth), s=Depends(db)):
-    rows = s.query(D.Announcement).filter_by(tenant_id=TENANT).order_by(desc(D.Announcement.created_at)).all()
-    return {"announcements": [_announcement_payload(s, row) for row in rows],
-            "can_publish": can(s, ctx, "academics", "publish_announcement")}
+    rows = (s.query(D.Announcement).filter(D.Announcement.tenant_id == TENANT,
+                                           D.Announcement.status != "deleted")
+            .order_by(desc(D.Announcement.created_at)).all())
+    can_manage = is_operational_superadmin(ctx) or "announcements" in modules_for_office(ctx["office_n"])
+    return {"announcements": [_announcement_payload(s, row) for row in rows], "can_publish": can_manage,
+            "can_delete": can_manage}
+
+
+@router.delete("/academics/announcements/{announcement_id}")
+def delete_announcement(announcement_id: str, ctx=Depends(auth), s=Depends(db)):
+    row = s.get(D.Announcement, announcement_id)
+    if not row or row.status == "deleted":
+        raise HTTPException(404, "Announcement not found")
+    if not is_operational_superadmin(ctx) and row.created_by != ctx["sub"]:
+        raise HTTPException(403, "You can delete only announcements you created")
+    row.status, row.updated_at = "deleted", datetime.utcnow()
+    s.commit()
+    write_audit(s, ctx["sub"], actor_name(s, ctx), ctx["office_n"], "announcement.delete", f"announcement:{row.id}", "published", "deleted", f"Deleted announcement '{row.title}'")
+    return {"ok": True}
+
+
+@router.get("/messages")
+def messages_workspace(ctx=Depends(auth), s=Depends(db)):
+    require(gate(s, ctx, "messages", "view")[0])
+    rows = s.query(Notification).filter(Notification.user_id == ctx["sub"]).order_by(desc(Notification.created_at)).limit(100).all()
+    recipients = [{"id": user.id, "name": person.name if person else user.username, "role": user.role}
+                  for user, person in s.query(User, Person).outerjoin(Person, Person.id == User.person_id)
+                  .filter(User.status == "active", User.id != ctx["sub"]).order_by(Person.name).all()]
+    return {"messages": [{"id": row.id, "title": row.title, "body": row.body, "created_at": row.created_at.isoformat() if row.created_at else ""} for row in rows],
+            "recipients": recipients,
+            "can_send": is_operational_superadmin(ctx) or "messages" in modules_for_office(ctx["office_n"])}
+
+
+@router.post("/messages")
+def send_direct_message(body: DirectMessageIn, ctx=Depends(auth), s=Depends(db)):
+    if not is_operational_superadmin(ctx) and "messages" not in modules_for_office(ctx["office_n"]):
+        raise HTTPException(403, "Messages are not available for this role")
+    recipient = s.get(User, body.recipient_id)
+    if not recipient or recipient.status != "active":
+        raise HTTPException(404, "Active recipient not found")
+    row = Notification(id=uid(), tenant_id=TENANT, user_id=recipient.id, severity="info", title=body.title.strip(), body=body.body.strip())
+    s.add(row); s.commit()
+    # Keep a sender-side copy so the creator can immediately see that the
+    # message was sent and can remove that copy from their own inbox.
+    recipient_name = s.get(Person, recipient.person_id)
+    s.add(Notification(id=uid(), tenant_id=TENANT, user_id=ctx["sub"], severity="info",
+                       title=f"Sent: {body.title.strip()}",
+                       body=f"To {recipient_name.name if recipient_name else recipient.username}: {body.body.strip()}"))
+    s.commit()
+    write_audit(s, ctx["sub"], actor_name(s, ctx), ctx["office_n"], "message.send", f"message:{row.id}", "", "sent", f"Sent message to {recipient.id}: {row.title}")
+    return {"message": "Message sent"}
+
+
+@router.delete("/messages/{message_id}")
+def delete_message(message_id: str, ctx=Depends(auth), s=Depends(db)):
+    row = s.get(Notification, message_id)
+    if not row:
+        raise HTTPException(404, "Message not found")
+    if row.user_id != ctx["sub"] and not is_operational_superadmin(ctx):
+        raise HTTPException(403, "You can delete only your own messages")
+    s.delete(row); s.commit()
+    return {"ok": True}
 
 
 @router.post("/academics/announcements")
 def create_announcement(body: AnnouncementIn, ctx=Depends(auth), s=Depends(db)):
-    dec, _ = gate(s, ctx, "academics", "publish_announcement")
-    require(dec)
+    if not is_operational_superadmin(ctx) and "announcements" not in modules_for_office(ctx["office_n"]):
+        raise HTTPException(403, "Announcements are not available for this role")
     who = actor_name(s, ctx)
     audience = (body.audience or "department").strip().lower()
     row = D.Announcement(
@@ -6616,14 +6916,14 @@ def create_announcement(body: AnnouncementIn, ctx=Depends(auth), s=Depends(db)):
         audience=audience, campus="", department_id=body.department_id, program_id=body.program_id,
         section_id=body.section_id, student_id=body.student_id, published_at=datetime.utcnow(),
         expires_at=datetime.fromisoformat(body.expires_at) if body.expires_at else None,
-        status="published", created_by=who, owner_office_n=ctx["office_n"],
+        status="published", created_by=ctx["sub"], owner_office_n=ctx["office_n"],
     )
     s.add(row)
     s.commit()
     write_audit(s, ctx["sub"], who, ctx["office_n"], "announcement.publish",
                 f"announcement:{row.id}", "", row.status,
                 f"Published announcement '{row.title}'")
-    return {"id": row.id, "decision": dec.as_dict()}
+    return {"id": row.id}
 
 
 # --------------------------------------------------------------------------- #
@@ -6782,6 +7082,8 @@ def _section_semester(s, section):
 
 
 def _can_view_exam_section(s, ctx, section):
+    if is_operational_superadmin(ctx):
+        return bool(section and section.tenant_id == ctx.get('tenant_id'))
     if ctx["office_n"] in {4, 5, 6, 16}:
         return True
     staff = _staff_profile(s, ctx)
@@ -8021,7 +8323,7 @@ def record_payment(body: RecordPaymentIn, ctx=Depends(auth), s=Depends(db)):
     s.flush()
     if not pending:
         from portal_api import _settle_payment
-        _settle_payment(s, payment, ctx["sub"])
+        _settle_payment(s, payment, ctx["sub"], ctx)
         if condonation_workflow and inv.status == "paid":
             previous = condonation_workflow.state
             condonation_workflow.current_stage = 4
@@ -8154,7 +8456,7 @@ def clear_payment(payment_id: str, body: ClearPaymentIn, ctx=Depends(auth), s=De
     if body.action in {"cleared", "verified"}:
         payment.status = "success"
         from portal_api import _settle_payment
-        _settle_payment(s, payment, ctx["sub"])
+        _settle_payment(s, payment, ctx["sub"], ctx)
     else:
         payment.status = "bounced" if body.action == "bounced" else "rejected"
     payment.remarks = body.remarks.strip()
@@ -8724,6 +9026,8 @@ def waive_fee(body: WaiveIn, ctx=Depends(auth), s=Depends(db)):
 #  FINANCE · Phase 1 fee setup (draft structures only)
 # --------------------------------------------------------------------------- #
 def _fee_setup_gate(s, ctx, action):
+    if is_operational_superadmin(ctx):
+        return
     if action == "view" and ctx["office_n"] in (3, 4, 22, 40):
         require(gate(s, ctx, "finance", "view")[0])
         return
@@ -8887,6 +9191,58 @@ def fee_reference_data(ctx=Depends(auth), s=Depends(db)):
             "student_types": [{"id": x.id, "name": x.name} for x in s.query(D.StudentType).filter(D.StudentType.is_active == True).all()]}
 
 
+@router.post("/fees/reference-data/sync")
+def sync_fee_reference_data(ctx=Depends(auth), s=Depends(db)):
+    """Add missing fee references from this institute's existing academic records."""
+    _fee_setup_gate(s, ctx, "edit")
+    tenant = ctx["tenant_id"]
+    years = {str(value).strip() for model in (D.AdmissionCycle, D.CourseOffering, D.AcademicCalendarEntry)
+             for (value,) in s.query(model.academic_year).filter(model.tenant_id == tenant).distinct().all()
+             if value and str(value).strip()}
+    students = s.query(D.Student).filter_by(tenant_id=tenant).all()
+    batches = {str(student.batch).strip() for student in students if student.batch and str(student.batch).strip()}
+    student_types = {str(student.student_type).strip() for student in students if student.student_type and str(student.student_type).strip()}
+    semester_numbers = {int(student.semester) for student in students if student.semester and 1 <= student.semester <= 20}
+    semester_numbers.update(int(value) for (value,) in s.query(D.Course.semester).filter(D.Course.tenant_id == tenant).distinct().all() if value and 1 <= value <= 20)
+    for _, value in s.query(D.CourseOffering.academic_year, D.CourseOffering.semester).filter(D.CourseOffering.tenant_id == tenant).distinct().all():
+        if value and 1 <= value <= 20:
+            semester_numbers.add(int(value))
+    added = 0
+    try:
+        for name in sorted(years):
+            year = s.query(D.AcademicYear).filter_by(tenant_id=tenant, name=name).first()
+            if not year:
+                year = D.AcademicYear(id=uid(), tenant_id=tenant, name=name, is_active=True)
+                s.add(year); s.flush(); added += 1
+            existing = {number for (number,) in s.query(D.Semester.sequence).filter_by(tenant_id=tenant, academic_year_id=year.id).all()}
+            for number in sorted(semester_numbers - existing):
+                s.add(D.Semester(id=uid(), tenant_id=tenant, academic_year_id=year.id,
+                                 name=f"Semester {number}", sequence=number, is_active=True)); added += 1
+        for model, names in ((D.Batch, batches), (D.StudentType, student_types)):
+            existing = {name for (name,) in s.query(model.name).filter_by(tenant_id=tenant).all()}
+            for name in sorted(names - existing):
+                s.add(model(id=uid(), tenant_id=tenant, name=name, is_active=True)); added += 1
+        # New institute databases start empty. Starter heads supply selectable
+        # categories without creating amounts, invoices, or mandatory charges.
+        if not s.query(D.FeeHead.id).filter_by(tenant_id=tenant).first():
+            starter_heads = (("TUITION", "Tuition"), ("EXAM", "Exam"), ("LIBRARY", "Library"),
+                             ("HOSTEL", "Hostel"), ("TRANSPORT", "Transport"), ("LAB", "Lab"),
+                             ("DEVELOPMENT", "Development"), ("ADMISSION", "Admission"), ("OTHER", "Other"))
+            for order, (code, name) in enumerate(starter_heads, 1):
+                s.add(D.FeeHead(id=uid(), tenant_id=tenant, code=code, name=name, category=code,
+                                is_mandatory=False, is_active=True, display_order=order,
+                                created_by=ctx["sub"], updated_by=ctx["sub"]))
+                added += 1
+        if added:
+            write_audit(s, ctx["sub"], ctx["sub"], ctx["office_n"], "fee.references.sync", "fee_references", "", "updated", f"Added {added} references from institute records")
+        else:
+            s.rollback()
+    except IntegrityError:
+        s.rollback()
+        raise HTTPException(409, "Fee reference data changed concurrently; refresh and try again")
+    return {"added": added}
+
+
 @router.get("/fees/heads")
 def list_fee_heads(include_inactive: bool = False, ctx=Depends(auth), s=Depends(db)):
     _fee_setup_gate(s, ctx, "view")
@@ -8990,7 +9346,7 @@ def _fee_structure_matching_students(s, row):
         D.Student.campus == campus.name,
         D.Student.student_type == student_type.name,
         D.Student.semester == semester.sequence,
-        D.Student.status == "active",
+        D.Student.status.in_(("active", "provisional")),
     ).all()
 
 
@@ -9125,31 +9481,34 @@ def publish_fee_structure(structure_id: str, ctx=Depends(auth), s=Depends(db)):
     Existing invoices linked to this structure are reused, so retries cannot create duplicates.
     """
     _fee_setup_gate(s, ctx, "edit")
-    row = s.get(D.FeeStructure, structure_id)
+    row = s.query(D.FeeStructure).filter_by(id=structure_id, tenant_id=ctx["tenant_id"]).with_for_update().first()
     if not row:
         raise HTTPException(404, "Fee structure not found")
-    if row.status == "DRAFT":
+    if row.status == "DRAFT" and not is_operational_superadmin(ctx):
         raise HTTPException(409, "Fee structure must be approved before publishing")
     if row.status == "PUBLISHED":
         lines = s.query(D.FeeStructureLine).filter(D.FeeStructureLine.fee_structure_id == row.id).all()
         students = _fee_structure_matching_students(s, row)
         created, accounts_created = _apply_fee_structure_to_students(s, row, lines, students)
         if created or accounts_created:
-            s.commit()
+            write_audit(s, ctx["sub"], actor_name(s, ctx), ctx["office_n"], "fee_structure.sync",
+                        f"fee_structure:{row.id}", "PUBLISHED", "PUBLISHED",
+                        f"Applied {created} invoices to {len(students)} matching students")
         return {"structure": _fee_structure_payload(s, row), "matched_students": len(students),
                 "invoices_created": created, "student_accounts_created": accounts_created}
-    if row.status != "APPROVED":
+    if row.status != "APPROVED" and not (row.status == "DRAFT" and is_operational_superadmin(ctx)):
         raise HTTPException(409, "Only APPROVED fee structures can be published")
     lines = s.query(D.FeeStructureLine).filter(D.FeeStructureLine.fee_structure_id == row.id).all()
     if not lines:
         raise HTTPException(422, "A fee structure must contain at least one fee line")
     students = _fee_structure_matching_students(s, row)
     created, accounts_created = _apply_fee_structure_to_students(s, row, lines, students)
+    previous_status = row.status
     row.status = "PUBLISHED"
     row.updated_by, row.updated_at = ctx["sub"], datetime.utcnow()
     s.commit()
     write_audit(s, ctx["sub"], actor_name(s, ctx), ctx["office_n"], "fee_structure.publish",
-                f"fee_structure:{row.id}", "DRAFT", "PUBLISHED",
+                f"fee_structure:{row.id}", previous_status, "PUBLISHED",
                 f"Applied fee structure to {len(students)} matching students")
     return {"structure": _fee_structure_payload(s, row), "matched_students": len(students),
             "invoices_created": created, "student_accounts_created": accounts_created}
@@ -9161,16 +9520,39 @@ def publish_fee_structure(structure_id: str, ctx=Depends(auth), s=Depends(db)):
 @router.get("/library/books")
 def list_books(q: str = "", ctx=Depends(auth), s=Depends(db)):
     require(gate(s, ctx, "library", "view")[0])
-    query = s.query(D.Book)
+    query = s.query(D.Book).filter_by(tenant_id=ctx["tenant_id"])
     if q:
         like = f"%{q}%"
         query = query.filter((D.Book.title.ilike(like)) | (D.Book.author.ilike(like)))
     rows = query.all()
-    return {"books": [{"id": b.id, "title": b.title, "author": b.author,
+    return {"books": [{"id": b.id, "isbn": b.isbn, "title": b.title, "author": b.author,
                        "category": b.category, "total": b.copies_total,
                        "available": b.copies_available} for b in rows],
             "can_issue": can(s, ctx, "library", "issue"),
             "can_add": can(s, ctx, "library", "add_book")}
+
+
+class BookCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    author: str = Field(min_length=1, max_length=200)
+    category: str = Field(default="", max_length=100)
+    isbn: str = Field(default="", max_length=30)
+    copies_total: int = Field(ge=1, le=10000)
+
+
+@router.post("/library/books", status_code=201)
+def create_book(body: BookCreate, ctx=Depends(auth), s=Depends(db)):
+    require(gate(s, ctx, "library", "add_book")[0])
+    title, author = body.title.strip(), body.author.strip()
+    if not title or not author:
+        raise HTTPException(422, "Title and author are required")
+    book = D.Book(id=uid(), tenant_id=ctx["tenant_id"], title=title, author=author,
+                  category=body.category.strip(), isbn=body.isbn.strip(),
+                  copies_total=body.copies_total, copies_available=body.copies_total)
+    s.add(book)
+    write_audit(s, ctx["sub"], ctx["sub"], ctx["office_n"], "library.add_book",
+                f"book:{book.id}", "", "available", title)
+    return {"id": book.id}
 
 
 @router.get("/library/loans")
@@ -9891,6 +10273,23 @@ def research(ctx=Depends(auth), s=Depends(db)):
 # --------------------------------------------------------------------------- #
 @router.get("/placements")
 def placements(ctx=Depends(auth), s=Depends(db)):
+    if ctx.get("office_n") == 36:
+        student = s.query(D.Student).filter_by(user_id=ctx["sub"], tenant_id=ctx["tenant_id"]).first()
+        if not student:
+            raise HTTPException(404, "No student linked to this login")
+        rows = (s.query(D.PlacementDrive)
+                .filter(D.PlacementDrive.tenant_id == ctx["tenant_id"],
+                        D.PlacementDrive.status == "scheduled",
+                        D.PlacementDrive.date >= date.today(),
+                        D.PlacementDrive.eligible_cgpa <= student.cgpa,
+                        or_(D.PlacementDrive.campus_scope_id.is_(None),
+                            D.PlacementDrive.campus_scope_id == student.campus_scope_id))
+                .order_by(D.PlacementDrive.date).all()) if student.cgpa is not None else []
+        return {"drives": [{"id": d.id, "company": d.company, "role": d.role, "ctc": d.ctc,
+                            "date": d.date.isoformat() if d.date else "", "eligible_cgpa": d.eligible_cgpa,
+                            "status": d.status, "offers": d.offers} for d in rows],
+                "summary": {"offers": 0, "top_ctc": max((d.ctc or 0 for d in rows), default=0), "drives": len(rows)},
+                "can_add": False, "student_view": True, "student_cgpa": student.cgpa, "data_status": "available"}
     require(gate(s, ctx, "placements", "view")[0])
     campus = _campus_head_scope(s, ctx) if ctx.get("office_n") == 3 else None
     query = s.query(D.PlacementDrive).filter(D.PlacementDrive.tenant_id == ctx["tenant_id"])
@@ -9908,6 +10307,30 @@ def placements(ctx=Depends(auth), s=Depends(db)):
             "summary": {"offers": placed, "top_ctc": top, "drives": len(rows)},
             "can_add": False if campus else can(s, ctx, "placements", "add_drive"),
             "campus_scope_id": campus.id if campus else None, "data_status": "available"}
+
+
+class PlacementDriveCreate(BaseModel):
+    company: str = Field(min_length=1, max_length=200)
+    role: str = Field(min_length=1, max_length=200)
+    ctc: float = Field(ge=0, le=10000, allow_inf_nan=False)
+    date: date
+    eligible_cgpa: float = Field(ge=0, le=10, allow_inf_nan=False)
+
+
+@router.post("/placements", status_code=201)
+def create_placement_drive(body: PlacementDriveCreate, ctx=Depends(auth), s=Depends(db)):
+    require(gate(s, ctx, "placements", "add_drive")[0])
+    company, role = body.company.strip(), body.role.strip()
+    if not company or not role:
+        raise HTTPException(422, "Company and role are required")
+    if body.date < date.today():
+        raise HTTPException(422, "Drive date cannot be in the past")
+    drive = D.PlacementDrive(id=uid(), tenant_id=ctx["tenant_id"], company=company, role=role,
+                             ctc=body.ctc, date=body.date, eligible_cgpa=body.eligible_cgpa,
+                             status="scheduled", offers=0)
+    s.add(drive)
+    write_audit(s, ctx["sub"], ctx["sub"], ctx["office_n"], "placement.create", f"placement:{drive.id}", "", "scheduled", company)
+    return {"id": drive.id}
 
 
 # --------------------------------------------------------------------------- #

@@ -74,7 +74,8 @@ class WorkflowStageAccessTests(unittest.TestCase):
         self.assertEqual(error.exception.status_code, 409)
 
     def test_return_transitions_without_advancing_stage(self):
-        result = decide_workflow(DecideWF(workflow_id="fee_request", action="return", expected_version=1), self.ctx, self.session)
+        result = decide_workflow(DecideWF(workflow_id="fee_request", action="return", expected_version=1,
+                                         reason="Please correct the fee structure"), self.ctx, self.session)
         self.assertEqual(result["workflow"]["state"], "returned")
         self.assertEqual(result["workflow"]["current_stage"], 1)
 

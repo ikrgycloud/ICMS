@@ -1,3 +1,4 @@
+from staff_attendance import local_today
 # -*- coding: utf-8 -*-
 """
 Portal API - persona-scoped views.
@@ -33,7 +34,12 @@ from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Space
 
 from core import auth, db, uid, write_audit
 from database import TENANT, office
+from tenancy_context import database_id
 import domain_models as D
+import payroll_gateway
+from payroll_service import can_pay, summary as payroll_summary, update_run as update_payroll_run
+from payroll_service import unpaid_leave, leave_snapshot, check_leave_current
+from payroll_service import record_receipt
 from models import User, Notification, Person
 
 router = APIRouter(prefix="/api/portal")
@@ -130,7 +136,7 @@ def _invoice_fee_category_details(s, invoice):
     return {"fee_category_id": None, "fee_category": primary, "categories": summaries}
 
 
-def _settle_payment(s, payment, actor=""):
+def _settle_payment(s, payment, actor="", ctx=None):
     """Idempotently allocate a confirmed payment and create its official receipt."""
     if payment.status not in {"success", "cleared"}:
         raise HTTPException(409, "Only successful or cleared payments can be allocated")
@@ -158,6 +164,9 @@ def _settle_payment(s, payment, actor=""):
             receipt_number=f"RCP-{datetime.utcnow():%Y}-{payment.id[:8].upper()}", payment_id=payment.id,
             invoice_id=payment.invoice_id, student_id=payment.student_id, challan_id=payment.challan_id)
         s.add(receipt)
+    if ctx:
+        from admissions_phase5_service import sync_settled_admission_payment
+        sync_settled_admission_payment(s, invoice, ctx)
     return invoice
 
 
@@ -441,7 +450,9 @@ def persona(s, ctx):
     """Resolve the signed-in persona used by all portal endpoints."""
     uid = ctx["sub"]
     office_n = ctx["office_n"]
-    student = s.query(D.Student).filter(D.Student.user_id == uid).first()
+    student = s.query(D.Student).filter(D.Student.user_id == uid, D.Student.tenant_id == ctx['tenant_id']).first()
+    if not student and office_n == 36 and ctx.get('scope_ref'):
+        student = s.query(D.Student).filter(D.Student.id == ctx['scope_ref'], D.Student.tenant_id == ctx['tenant_id']).first()
     if student:
         return {"kind": "student", "student": student}
     staff = s.query(D.StaffMember).filter(D.StaffMember.user_id == uid).first()
@@ -479,9 +490,9 @@ def whoami(ctx=Depends(auth), s=Depends(db)):
 
 
 def _student_or_404(s, ctx):
-    st = s.query(D.Student).filter(D.Student.user_id == ctx["sub"]).first()
+    st = s.query(D.Student).filter(D.Student.user_id == ctx["sub"], D.Student.tenant_id == ctx['tenant_id']).first()
     if not st and ctx.get("scope_ref"):
-        st = s.query(D.Student).get(ctx["scope_ref"])
+        st = s.query(D.Student).filter(D.Student.id == ctx['scope_ref'], D.Student.tenant_id == ctx['tenant_id']).first()
     if not st:
         raise HTTPException(404, "No student linked to this login")
     return st
@@ -540,7 +551,11 @@ def _student_attendance_query(s, st, section_id: str | None = None):
         s.query(D.AttendanceRecord)
         .filter(
             D.AttendanceRecord.student_id == st.id,
+            D.AttendanceRecord.tenant_id == st.tenant_id,
+            D.AttendanceRecord.on_date <= local_today(),
+            or_(D.AttendanceRecord.status.is_(None), D.AttendanceRecord.status != 'pending'),
             D.AttendanceRecord.section_id.in_(section_ids),
+            or_(D.AttendanceRecord.class_session_id.is_(None), and_(D.AttendanceRecord.finalized_at.is_not(None), D.AttendanceRecord.class_session_id.in_(s.query(D.ClassSession.id).filter(D.ClassSession.tenant_id == st.tenant_id, D.ClassSession.status.in_(['attendance_finalized', 'completed', 'Completed']))))),
         )
     )
     if section_id:
@@ -705,6 +720,17 @@ def _student_current_enrollments(s, st):
         if st.dept_id and section.dept_id and section.dept_id != st.dept_id:
             continue
         scoped.append(row)
+
+    # Explicit cohort membership is authoritative for current-program subjects.
+    # A legacy student.section label must not hide newly linked subject classes.
+    cohort_ids = {identifier for (identifier,) in s.query(D.StudentSection.id)
+        .join(D.StudentSectionMember, D.StudentSectionMember.student_section_id == D.StudentSection.id)
+        .filter(D.StudentSection.tenant_id == st.tenant_id,
+                D.StudentSection.program_id == st.program_id,
+                D.StudentSection.semester == st.semester,
+                D.StudentSectionMember.student_id == st.id).all()}
+    if cohort_ids:
+        return [row for row in scoped if sections[row.section_id].student_section_id in cohort_ids]
 
     target_section = (st.section or "").strip()
     same_section = [
@@ -2324,7 +2350,7 @@ def _student_academics_payload(s, st):
     )
 
     attendance_values = [row["attendance_pct"] for row in courses if row["attendance_pct"] is not None]
-    overall_attendance = round(sum(attendance_values) / len(attendance_values)) if attendance_values else None
+    overall_attendance = _student_attendance_pct(s, st)
     total_credits = sum(row["credits"] or 0 for row in courses)
     available_semesters = sorted({row["semester"] for row in courses if row.get("semester")}, reverse=True)
     official_cgpa = result_summary["cgpa"]
@@ -2600,7 +2626,7 @@ def student_attendance(ctx=Depends(auth), s=Depends(db)):
             }
         )
 
-    today = PORTAL_TODAY
+    today = local_today()
     today_records = {}
     for row in records:
         if row.on_date == today and row.section_id not in today_records:
@@ -2637,7 +2663,7 @@ def student_attendance(ctx=Depends(auth), s=Depends(db)):
     )
     last_synced_at = max(
         [_attendance_updated_at(row) for row in records],
-        default=PORTAL_NOW,
+        default=datetime.utcnow(),
     )
     return {
         "student": {
@@ -2792,7 +2818,7 @@ def verify_razorpay_payment(body: RazorpayVerifyIn, ctx=Depends(auth), s=Depends
     payment = D.Payment(id=uid(), tenant_id=TENANT, invoice_id=invoice.id, student_id=student.id,
                     amount=base_paid_amount, method="razorpay", reference=body.razorpay_payment_id, status="success")
     s.add(payment); s.flush()
-    _settle_payment(s, payment, ctx["sub"])
+    _settle_payment(s, payment, ctx["sub"], ctx)
     s.commit()
     write_audit(s, ctx["sub"], student.name, ctx["office_n"], "fee.payment.razorpay", f"invoice:{invoice.id}", "due", invoice.status, f"Razorpay payment {body.razorpay_payment_id}")
     return {"status": invoice.status, **_invoice_display_amounts(invoice, order.amount)}
@@ -3336,11 +3362,12 @@ def student_library_loans(ctx=Depends(auth), s=Depends(db)):
 
 @router.get("/payroll/runs")
 def payroll_runs(ctx=Depends(auth), s=Depends(db)):
-    if ctx.get("office_n") not in (23, 24, 25):
+    if ctx.get("office_n") not in (23, 24, 25) and not (database_id.get() and ctx.get("office_n") == 28 and ctx.get("role") == "Super Admin"):
         raise HTTPException(403, "Not allowed")
 
     runs = s.query(D.PayrollRun).order_by(desc(D.PayrollRun.created_at)).all()
     return {
+        "gateway_available": payroll_gateway.configured(),
         "runs": [
             {
                 "id": row.id,
@@ -3348,6 +3375,7 @@ def payroll_runs(ctx=Depends(auth), s=Depends(db)):
                 "run_name": row.run_name,
                 "status": row.status,
                 "payment_date": row.payment_date.isoformat() if row.payment_date else None,
+                **payroll_summary(s.query(D.PayrollEntry).filter_by(run_id=row.id).all()),
             }
             for row in runs
         ]
@@ -3355,7 +3383,9 @@ def payroll_runs(ctx=Depends(auth), s=Depends(db)):
 
 
 def _ensure_payroll_run_entries(s, run):
-    staff_rows = s.query(D.StaffMember).filter(D.StaffMember.status == "active").order_by(D.StaffMember.name).all()
+    # Demo seed accounts in the legacy management database may use sample
+    # payroll; an institute must only use HR-configured salary and bank data.
+    staff_rows = [] if database_id.get() else s.query(D.StaffMember).filter(D.StaffMember.status == "active").order_by(D.StaffMember.name).all()
     for index, staff in enumerate(staff_rows, start=1):
         payroll_emp = (
             s.query(D.PayrollEmployee)
@@ -3408,10 +3438,13 @@ def _ensure_payroll_run_entries(s, run):
         row.employee_id
         for row in s.query(D.PayrollEntry.employee_id).filter(D.PayrollEntry.run_id == run.id).all()
     }
-    employees = s.query(D.PayrollEmployee).filter(D.PayrollEmployee.status == "active").all()
+    employees = (s.query(D.PayrollEmployee).join(D.StaffMember, D.StaffMember.id == D.PayrollEmployee.staff_member_id)
+                 .filter(D.PayrollEmployee.tenant_id == run.tenant_id, D.PayrollEmployee.status == "active",
+                         D.StaffMember.tenant_id == run.tenant_id, D.StaffMember.status == "active").all())
     added = 0
     for emp in employees:
-        if emp.id in existing_employee_ids:
+        existing_entry = s.query(D.PayrollEntry).filter_by(run_id=run.id, employee_id=emp.id).with_for_update().first() if emp.id in existing_employee_ids else None
+        if existing_entry and (existing_entry.payment_status in {'paid', 'processing'} or s.query(D.PayrollPaymentPosting).filter_by(entry_id=existing_entry.id).first()):
             continue
         structure = (
             s.query(D.PayrollSalaryStructure)
@@ -3438,36 +3471,56 @@ def _ensure_payroll_run_entries(s, run):
             structure.advance_deduction,
             structure.other_deductions,
         ))
-        s.add(D.PayrollEntry(
-            id=uid(),
-            tenant_id=TENANT,
-            run_id=run.id,
-            employee_id=emp.id,
-            gross_salary=gross_salary,
-            total_earnings=gross_salary,
-            total_deductions=total_deductions,
-            net_salary=gross_salary - total_deductions,
-            payment_status="pending",
-        ))
-        added += 1
+        leave = unpaid_leave(s, emp, run, gross_salary)
+        # Never deduct more than the available salary after configured deductions.
+        leave['leave_deduction'] = round(min(leave['leave_deduction'], max(0, gross_salary - total_deductions)), 2)
+        leave['unpaid_leave_deduction'] = min(leave['unpaid_leave_deduction'], leave['leave_deduction'])
+        leave['absence_deduction'] = round(leave['leave_deduction'] - leave['unpaid_leave_deduction'], 2)
+        total_deductions = round(total_deductions + leave['leave_deduction'], 2)
+        item = existing_entry or D.PayrollEntry(id=uid(), tenant_id=run.tenant_id, run_id=run.id, employee_id=emp.id, payment_status='pending')
+        item.gross_salary = round(gross_salary, 2)
+        item.total_earnings = item.gross_salary
+        item.total_deductions = total_deductions
+        item.net_salary = round(max(0, item.gross_salary - total_deductions), 2)
+        # Exact half-day quantities are stored in the immutable payroll snapshot.
+        item.present_days = int(leave['present_work_days'])
+        item.leave_days = int(leave['loss_of_pay_days'])
+        item.paid_days = int(leave['paid_days'])
+        try:
+            notes = json.loads(item.notes or '{}')
+            if not isinstance(notes, dict): notes = {'previous_notes': item.notes}
+        except ValueError:
+            notes = {'previous_notes': item.notes}
+        notes['payroll_leave'] = leave
+        item.notes = json.dumps(notes)
+        if not existing_entry:
+            s.add(item)
+            added += 1
     return added
 
 
 @router.post("/payroll/runs")
 def create_payroll_run(body: dict, ctx=Depends(auth), s=Depends(db)):
-    if ctx.get("office_n") not in (24, 25):
+    if ctx.get("office_n") not in (24, 25) and not (database_id.get() and ctx.get("office_n") == 28 and ctx.get("role") == "Super Admin"):
         raise HTTPException(403, "Not allowed")
 
     payroll_month = body.get("payroll_month")
     run_name = body.get("run_name", f"{payroll_month} Payroll Run")
-    if not payroll_month:
-        raise HTTPException(400, "payroll_month is required")
+    try:
+        if datetime.strptime(str(payroll_month), '%Y-%m').strftime('%Y-%m') != payroll_month:
+            raise ValueError()
+    except (ValueError, TypeError):
+        raise HTTPException(422, "Choose a valid payroll month (YYYY-MM)")
 
     existing = s.query(D.PayrollRun).filter(D.PayrollRun.payroll_month == payroll_month).first()
     if existing:
         added = _ensure_payroll_run_entries(s, existing)
+        if added:
+            update_payroll_run(s, existing.id)
+            _notify_payroll_accounts(s, existing)
         s.commit()
-        return {"run_id": existing.id, "status": existing.status, "entries_added": added}
+        return {"run_id": existing.id, "status": existing.status, "entries_added": added,
+                **payroll_summary(s.query(D.PayrollEntry).filter_by(run_id=existing.id).all())}
 
     run = D.PayrollRun(
         id=uid(),
@@ -3481,14 +3534,29 @@ def create_payroll_run(body: dict, ctx=Depends(auth), s=Depends(db)):
     s.flush()
 
     _ensure_payroll_run_entries(s, run)
+    _notify_payroll_accounts(s, run)
 
     s.commit()
-    return {"run_id": run.id, "status": "generated"}
+    return {"run_id": run.id, "status": "generated",
+            **payroll_summary(s.query(D.PayrollEntry).filter_by(run_id=run.id).all())}
+
+
+def _notify_payroll_accounts(s, run):
+    s.flush()
+    totals = payroll_summary(s.query(D.PayrollEntry).filter_by(run_id=run.id).all())
+    if not totals['employee_count']:
+        return
+    recipients = s.query(User).filter(User.tenant_id == run.tenant_id, User.status == 'active',
+        or_(User.office_n == 23, and_(User.office_n == 28, User.role == 'Super Admin'))).all()
+    for recipient in recipients:
+        s.add(Notification(id=uid(), tenant_id=run.tenant_id, user_id=recipient.id, severity='action',
+            title=f'Salary payroll ready: {run.payroll_month}',
+            body=f"HR payroll for {totals['employee_count']} employees. Total payable: INR {totals['net_total']:,.2f}. Open Finance > Payroll payments to pay employee salaries."))
 
 
 @router.get("/payroll/runs/{run_id}")
 def payroll_run_details(run_id: str, ctx=Depends(auth), s=Depends(db)):
-    if ctx.get("office_n") not in (23, 24, 25):
+    if ctx.get("office_n") not in (23, 24, 25) and not (database_id.get() and ctx.get("office_n") == 28 and ctx.get("role") == "Super Admin"):
         raise HTTPException(403, "Not allowed")
 
     run = s.query(D.PayrollRun).get(run_id)
@@ -3500,6 +3568,8 @@ def payroll_run_details(run_id: str, ctx=Depends(auth), s=Depends(db)):
     for item in entries:
         emp = s.query(D.PayrollEmployee).get(item.employee_id)
         staff = s.query(D.StaffMember).get(emp.staff_member_id) if emp else None
+        posting = s.query(D.PayrollPaymentPosting).filter_by(entry_id=item.id).first()
+        registration = s.query(D.FacultyRegistration).filter_by(staff_id=emp.staff_member_id).first() if emp else None
         out_entries.append(
             {
                 "id": item.id,
@@ -3511,6 +3581,13 @@ def payroll_run_details(run_id: str, ctx=Depends(auth), s=Depends(db)):
                 "total_deductions": item.total_deductions,
                 "net_salary": item.net_salary,
                 "payment_status": item.payment_status,
+                "bank_account_masked": ('****' + emp.bank_account_no[-4:]) if emp and emp.bank_account_no else '',
+                "bank_ifsc": emp.bank_ifsc if emp else '',
+                "bank_test_only": bool(registration and json.loads(registration.details_json).get('bank_details_test_only')),
+                "payment_reference": posting.bank_ref_no if posting else '',
+                "gateway_payment": bool(posting and posting.payment_method == 'razorpayx'),
+                "gateway_status": posting.status if posting else '',
+                **leave_snapshot(item),
             }
         )
 
@@ -3522,22 +3599,34 @@ def payroll_run_details(run_id: str, ctx=Depends(auth), s=Depends(db)):
             "status": run.status,
         },
         "entries": out_entries,
+        "summary": payroll_summary(entries),
     }
 
 
 @router.post("/payroll/entries/{entry_id}/status")
 def update_payroll_entry_status(entry_id: str, body: dict, ctx=Depends(auth), s=Depends(db)):
-    if ctx.get("office_n") != 23:
-        raise HTTPException(403, "Only Accounts Office can post payroll payments")
+    if not can_pay(ctx):
+        raise HTTPException(403, "Only Accounts Office or institute Super Admin can post payroll payments")
 
-    entry = s.query(D.PayrollEntry).get(entry_id)
+    entry = s.query(D.PayrollEntry).filter_by(id=entry_id).with_for_update().first()
     if not entry:
         raise HTTPException(404, "Payroll entry not found")
+
+    if s.query(D.PayrollPaymentPosting).filter_by(entry_id=entry.id, payment_method='razorpayx').first():
+        raise HTTPException(409, "Use Check payment to reconcile the gateway payout")
 
     new_status = (body or {}).get("status", "paid")
     allowed = {"pending", "approved", "paid", "failed"}
     if new_status not in allowed:
         raise HTTPException(400, "Invalid payroll status")
+
+    if entry.payment_status == "paid" and new_status != "paid":
+        raise HTTPException(409, "A posted salary payment cannot be reversed here")
+    reference = str((body or {}).get("reference") or "").strip()
+    if new_status == 'paid' and entry.payment_status != 'paid':
+        check_leave_current(s, entry)
+    if new_status == "paid" and entry.payment_status != "paid" and not reference:
+        raise HTTPException(422, "Enter the actual bank transaction reference after payment")
 
     entry.payment_status = new_status
     entry.updated_at = datetime.utcnow()
@@ -3554,7 +3643,7 @@ def update_payroll_entry_status(entry_id: str, body: dict, ctx=Depends(auth), s=
                 tenant_id=TENANT,
                 entry_id=entry.id,
                 payment_method="bank_transfer",
-                bank_ref_no=f"PAY-{entry.id[:8]}",
+                bank_ref_no=reference,
                 posted_by=ctx["sub"],
                 posted_at=datetime.utcnow(),
                 status="posted",
@@ -3562,8 +3651,22 @@ def update_payroll_entry_status(entry_id: str, body: dict, ctx=Depends(auth), s=
             )
             s.add(posting)
 
+        record_receipt(s, entry, posting)
+    update_payroll_run(s, entry.run_id)
     s.commit()
     return {"status": entry.payment_status, "entry_id": entry.id}
+
+
+@router.post("/payroll/entries/{entry_id}/pay")
+def pay_salary(entry_id: str, ctx=Depends(auth), s=Depends(db)):
+    from payroll_gateway import pay
+    return pay(entry_id, ctx, s)
+
+
+@router.post("/payroll/entries/{entry_id}/reconcile")
+def reconcile_salary(entry_id: str, ctx=Depends(auth), s=Depends(db)):
+    from payroll_gateway import pay
+    return pay(entry_id, ctx, s, refresh=True)
 
 
 @router.get("/payroll/me")
@@ -3680,6 +3783,9 @@ def my_payroll(month: str = None, ctx=Depends(auth), s=Depends(db)):
             {"label": "Other deductions", "amount": structure.other_deductions or 0},
         ]
 
+    if entry and leave_snapshot(entry):
+        deductions.append({'label': 'Attendance absence and unpaid leave / loss of pay', 'amount': leave_snapshot(entry).get('leave_deduction', 0)})
+
     return {
         "payroll_configured": True,
         "profile": {
@@ -3712,12 +3818,15 @@ def my_payroll(month: str = None, ctx=Depends(auth), s=Depends(db)):
             "present_days": entry.present_days if entry else 0,
             "paid_days": entry.paid_days if entry else 0,
             "leave_days": entry.leave_days if entry else 0,
+            **leave_snapshot(entry),
         } if entry else None,
         "payment": {
             "payment_method": posting.payment_method if posting else payroll_emp.pay_mode,
             "bank_ref_no": posting.bank_ref_no if posting else "",
             "posted_at": posting.posted_at.isoformat() if posting and posting.posted_at else None,
             "status": posting.status if posting else "pending",
+            "amount_paid": entry.net_salary if entry and entry.payment_status == 'paid' else 0,
+            "amount_remaining": entry.net_salary if entry and entry.payment_status != 'paid' else 0,
         },
         "available_months": available_months,
         "last_paid_receipt": {
@@ -4344,6 +4453,15 @@ def faculty_schedule(
             "leave_requests": 0,
         },
     }
+@router.get('/faculty/schedule/download')
+def download_faculty_schedule(week_start: str = '', ctx=Depends(auth), s=Depends(db)):
+    from faculty_timetable_pdf import timetable_pdf
+    schedule = faculty_schedule(week_start, ctx, s)
+    return Response(timetable_pdf(schedule), media_type='application/pdf', headers={
+        'Content-Disposition': f'attachment; filename="faculty-timetable-{schedule["week_start"]}.pdf"',
+        'Cache-Control': 'no-store'})
+
+
 @router.get("/faculty/section/{section_id}/students")
 def faculty_section_students(section_id: str, ctx=Depends(auth), s=Depends(db)):
     stf = _staff_or_404(s, ctx)
@@ -4431,5 +4549,5 @@ def parent_verify_razorpay_payment(body: RazorpayVerifyIn, ctx=Depends(auth), s=
     if order.status == "paid": return {"status": "paid"}
     _, secret = _razorpay_configured(); expected = hmac.new(secret.encode(), f"{body.razorpay_order_id}|{body.razorpay_payment_id}".encode(), hashlib.sha256).hexdigest()
     if not hmac.compare_digest(expected, body.razorpay_signature): raise HTTPException(400, "Payment signature verification failed")
-    invoice = s.get(D.FeeInvoice, order.invoice_id); base_amount = min(round(float(order.amount or 0) / (1 + GST_RATE), 2), max(invoice.amount-invoice.paid, 0)); order.status = "paid"; order.razorpay_payment_id = body.razorpay_payment_id; order.paid_at = datetime.utcnow(); payment = D.Payment(id=uid(), tenant_id=TENANT, invoice_id=invoice.id, student_id=student.id, amount=base_amount, method="razorpay", reference=body.razorpay_payment_id, status="success"); s.add(payment); s.flush(); _settle_payment(s, payment, ctx["sub"]); s.commit()
+    invoice = s.get(D.FeeInvoice, order.invoice_id); base_amount = min(round(float(order.amount or 0) / (1 + GST_RATE), 2), max(invoice.amount-invoice.paid, 0)); order.status = "paid"; order.razorpay_payment_id = body.razorpay_payment_id; order.paid_at = datetime.utcnow(); payment = D.Payment(id=uid(), tenant_id=TENANT, invoice_id=invoice.id, student_id=student.id, amount=base_amount, method="razorpay", reference=body.razorpay_payment_id, status="success"); s.add(payment); s.flush(); _settle_payment(s, payment, ctx["sub"], ctx); s.commit()
     return {"status": invoice.status, **_invoice_display_amounts(invoice, order.amount)}

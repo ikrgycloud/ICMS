@@ -6,7 +6,7 @@ from fastapi import HTTPException
 from sqlalchemy import func
 
 import domain_models as D
-from admissions_service import transition_application
+from admissions_service import transition_application, local_admissions_actor
 from core import uid, write_audit
 from models import Approval, Person, User, WorkflowInstance
 
@@ -112,7 +112,7 @@ def record_assessment(session, ctx, application_id, body):
         raise HTTPException(422, "An assessment evidence reference is required")
     row = D.ApplicationAssessment(id=uid(), tenant_id=app.tenant_id, application_id=app.id,
         assessment_type=body.assessment_type, score=body.score, max_score=body.max_score,
-        percentile=body.percentile, source=body.source, status="VERIFIED", verified_by_user_id=ctx["sub"], verified_at=datetime.utcnow())
+        percentile=body.percentile, source=body.source, status="VERIFIED", verified_by_user_id=local_admissions_actor(session, ctx), verified_at=datetime.utcnow())
     session.add(row); session.commit()
     minimum = float(_settings(session, app).get("entrance_min_score", 0) or 0)
     if body.assessment_type == "ENTRANCE_EXAM" and (body.score is None or body.score < minimum):
@@ -126,7 +126,7 @@ def record_assessment(session, ctx, application_id, body):
 
 
 def calculate_merit(session, ctx, application_id):
-    app = session.get(D.Application, application_id)
+    app = session.query(D.Application).filter_by(id=application_id, tenant_id=ctx["tenant_id"]).with_for_update().first()
     if not app: raise HTTPException(404, "Application not found")
     _scope(session, app, ctx)
     if app.current_status not in {"ELIGIBLE", "ASSESSMENT_PENDING", "ASSESSMENT_QUALIFIED", "COUNSELLING_PENDING", "COUNSELLING_COMPLETED", "ALLOCATION_PENDING"}:
@@ -144,11 +144,12 @@ def calculate_merit(session, ctx, application_id):
                                       assessment_type="ACADEMIC_MERIT")
         session.add(row)
     row.score, row.merit_score, row.status = academic, score, "CALCULATED"
-    row.source, row.verified_by_user_id, row.verified_at = "phase4_merit", ctx["sub"], datetime.utcnow()
-    row.merit_context_json = json.dumps({"academic":academic,"entrance":entrance_value,"academic_weight":academic_weight,"entrance_weight":entrance_weight,"policy":merit})
+    row.source, row.verified_by_user_id, row.verified_at = "phase4_merit", local_admissions_actor(session, ctx), datetime.utcnow()
+    row.merit_context_json = json.dumps({"academic":academic,"entrance":entrance_value,"academic_weight":academic_weight,"entrance_weight":entrance_weight,"policy":merit,"actor_id":ctx["sub"]})
     session.flush()
     _rerank_merit(session, app)
-    session.commit(); write_audit(session, ctx["sub"], ctx["sub"], ctx["office_n"], "admission.merit.calculate", f"application:{app.id}", "", str(score), "Deterministic merit calculation")
+    write_audit(session, ctx["sub"], ctx["sub"], ctx["office_n"], "admission.merit.calculate", f"application:{app.id}", "", str(score), "Deterministic merit calculation", commit=False)
+    session.commit()
     return row
 
 

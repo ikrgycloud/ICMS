@@ -1,17 +1,52 @@
 import { useEffect, useState } from 'react'
-import { api } from '../api'
-import { DecisionToast, Empty, Spinner } from './kit'
+import { api, getUser } from '../api'
+import TeacherAttendanceRegister, { attendanceMonth } from './TeacherAttendanceRegister'
+import { Empty, Spinner } from './kit'
+import './payroll.css'
+import { appConfirm, appPrompt, appError } from '../ui/dialogs'
 
-export default function PayrollPanel() {
+export default function PayrollPanel({ refreshKey = 0, showAttendance = true }: { refreshKey?: number; showAttendance?: boolean }) {
   const [runs, setRuns] = useState<any>(null)
   const [detail, setDetail] = useState<any>(null)
   const [decision, setDecision] = useState<any>(null)
+  const [busy, setBusy] = useState(false)
+  const [salaryMonth, setSalaryMonth] = useState(attendanceMonth)
+  const viewer = getUser()
+  const canGenerate = [24, 25].includes(Number(viewer?.office_n)) || (viewer?.role === 'Super Admin' && Number(viewer?.office_n) === 28 && !!viewer?.institute_id)
 
   function load() {
-    api.payrollRuns().then(setRuns).catch(() => setRuns({ runs: [] }))
+    api.payrollRuns().then(setRuns).catch((error: any) => { setRuns({ runs: [] }); setDecision({ outcome: 'DENY', reason: error.message }) })
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => { load() }, [refreshKey])
+
+  async function transfer(entry: any, refresh = false) {
+    if (!runs?.gateway_available) {
+      const reason = 'Salary payment is unavailable: configure RAZORPAYX_KEY_ID, RAZORPAYX_KEY_SECRET, RAZORPAYX_ACCOUNT_NUMBER and RAZORPAYX_DATABASE_ID on the backend, then restart it. Student fee checkout keys alone do not enable salary payouts.'
+      setDecision({ outcome: 'DENY', reason })
+      await appError(reason, 'RazorpayX salary payment needs setup')
+      return
+    }
+    if (!refresh && (!entry.bank_account_masked || !entry.bank_ifsc)) {
+      const reason = 'HR must complete the employee bank account and IFSC before salary can be paid.'
+      setDecision({ outcome: 'DENY', reason })
+      await appError(reason, 'Employee bank details are missing')
+      return
+    }
+    if (!refresh && !(await appConfirm(`Pay INR ${Number(entry.net_salary).toLocaleString('en-IN')} to ${entry.employee_name}, account ${entry.bank_account_masked}, IFSC ${entry.bank_ifsc}?`, 'Confirm salary payment'))) return
+    setBusy(true)
+    try {
+      const result = await (refresh ? api.reconcileSalary(entry.id) : api.paySalary(entry.id))
+      setDecision({ outcome: 'ALLOW', reason: `Salary payment: ${result.gateway_status}. Reference: ${result.reference}` })
+    } catch (error: any) {
+      setDecision({ outcome: 'DENY', reason: error.message })
+      await appError(error.message, 'Salary payment could not be completed')
+    } finally {
+      await openRun(detail.run.id)
+      load()
+      setBusy(false)
+    }
+  }
 
   async function openRun(runId: string) {
     try {
@@ -22,38 +57,48 @@ export default function PayrollPanel() {
   }
 
   async function markPaid(entryId: string) {
+    const reference = (await appPrompt('Enter the bank transaction reference for the salary already paid:', 'Record completed bank transfer')).trim()
+    if (!reference) return
+    setBusy(true)
     try {
-      const result = await api.updatePayrollEntryStatus(entryId, 'paid')
+      const result = await api.updatePayrollEntryStatus(entryId, 'paid', reference)
       setDecision({ outcome: 'ALLOW', reason: `Payment posted: ${result.entry_id}` })
-      if (detail) {
-        setDetail({
-          ...detail,
-          entries: (detail.entries || []).map((entry: any) =>
-            entry.id === entryId ? { ...entry, payment_status: result.status } : entry,
-          ),
-        })
-      }
+      if (detail) await openRun(detail.run.id)
       load()
     } catch (error: any) {
       setDecision({ outcome: 'DENY', reason: error.message })
+    } finally {
+      setBusy(false)
     }
   }
 
   return (
-    <div className="card">
+    <div className="card payroll-panel">
+      {showAttendance && canGenerate && <><TeacherAttendanceRegister /><div className="row-actions" style={{marginBottom:16}}><label>Salary month<input aria-label="Salary month" className="inp" type="month" value={salaryMonth} onChange={e=>setSalaryMonth(e.target.value)} /></label><button type="button" className="btn btn-teal" disabled={busy||!salaryMonth} onClick={async()=>{setBusy(true);try{const result=await api.createPayrollRun({payroll_month:salaryMonth});load();await openRun(result.run_id);setDecision({outcome:'ALLOW',reason:'Payroll generated from current teacher attendance and approved leave.'})}catch(e:any){setDecision({outcome:'DENY',reason:e.message})}finally{setBusy(false)}}}>Generate / regenerate payroll</button></div></>}
+
       <div style={{ marginBottom: '16px' }}>
-        <h3 style={{ margin: 0 }}>Payroll payment processing</h3>
-        <span className="hint">Accounts reviews HR-generated payroll and posts bank payments.</span>
+        <h3 style={{ margin: 0 }}>Monthly salary payments</h3>
+        {busy && <p role="status">Checking salary payment with RazorpayX. Please wait…</p>}
+        {decision && <p role="alert" style={{ padding: 12, border: '1px solid var(--line)', borderRadius: 8, whiteSpace: 'pre-wrap' }}>{decision.reason}</p>}
+        <p className="hint">Payroll generated by HR is available here for the accountant and institute Super Admin.</p>
+        <p className="hint">Approved unpaid leave and scheduled-day absences are deducted before payment. Approved paid leave remains paid. Ask HR to regenerate the month after attendance or leave changes.</p>
+        <button className="btn btn-sm btn-primary" disabled={busy} onClick={() => { load(); if (detail) void openRun(detail.run.id) }}>Refresh payroll</button>
+        <span className="hint">Pay employee salaries through RazorpayX, or record a completed bank transfer with its transaction reference.</span>
+        {runs && !runs.gateway_available && <p role="status" className="hint">Online salary payouts require RazorpayX configuration for this institute. You can still record completed bank transfers.</p>}
       </div>
 
       {!runs ? <Spinner /> : !runs.runs?.length ? <Empty text="No payroll runs are available." /> : (
         <div className="tbl-scroll">
           <table className="tbl">
-            <thead><tr><th>Run</th><th>Month</th><th>Status</th><th>Payment date</th><th>Action</th></tr></thead>
+            <thead><tr><th>Run</th><th>Month</th><th>Employees</th><th>Total payable</th><th>Paid</th><th>Remaining</th><th>Status</th><th>Payment date</th><th>Action</th></tr></thead>
             <tbody>{runs.runs.map((run: any) => (
               <tr key={run.id}>
                 <td><b>{run.run_name}</b></td>
                 <td>{run.payroll_month}</td>
+                <td>{run.employee_count}</td>
+                <td>INR {Number(run.net_total || 0).toLocaleString('en-IN')}</td>
+                <td>INR {Number(run.paid_total || 0).toLocaleString('en-IN')}</td>
+                <td>INR {Number(run.outstanding_total || 0).toLocaleString('en-IN')}</td>
                 <td><span className={`pill s-${run.status}`}>{run.status}</span></td>
                 <td>{run.payment_date || '—'}</td>
                 <td><button className="btn btn-sm btn-primary" onClick={() => openRun(run.id)}>View</button></td>
@@ -66,24 +111,26 @@ export default function PayrollPanel() {
       {detail && (
         <div style={{ marginTop: '24px' }}>
           <h3 style={{ marginBottom: '12px' }}>Payroll details — {detail.run.run_name}</h3>
+          <dl className="payroll-summary" aria-label="Monthly payroll totals">
+            {([['Employees', detail.summary?.employee_count], ['Gross salary', detail.summary?.gross_total], ['Deductions', detail.summary?.deductions_total], ['Total payable', detail.summary?.net_total], ['Paid', detail.summary?.paid_total], ['Remaining', detail.summary?.outstanding_total]] as Array<[string, number]>).map(([label, value]) => <div className="payroll-summary-card" key={label}><dt>{label}</dt><dd>{label === 'Employees' ? Number(value || 0) : <><span className="payroll-currency">INR</span> {Number(value || 0).toLocaleString('en-IN')}</>}</dd></div>)}
+          </dl>
           <div className="tbl-scroll">
             <table className="tbl">
               <thead><tr><th>Employee</th><th>Gross</th><th>Deductions</th><th>Net</th><th>Status</th><th>Action</th></tr></thead>
               <tbody>{(detail.entries || []).map((entry: any) => (
                 <tr key={entry.id}>
-                  <td><div><b>{entry.employee_name}</b></div><small>{entry.employee_code || entry.employee_id}</small></td>
+                  <td><div><b>{entry.employee_name}</b></div><small>{entry.employee_code || entry.employee_id}<br />{entry.bank_account_masked || 'Bank details missing'} {entry.bank_ifsc}{entry.bank_test_only && <><br /><strong>Dummy beneficiary — test payouts only</strong></>}</small></td>
                   <td>₹{Number(entry.gross_salary || 0).toLocaleString('en-IN')}</td>
-                  <td>₹{Number(entry.total_deductions || 0).toLocaleString('en-IN')}</td>
+                  <td>₹{Number(entry.total_deductions || 0).toLocaleString('en-IN')}<small style={{ display: 'block' }}>{entry.unpaid_leave_days || 0} unpaid leave days / {entry.absence_days || 0} absent days / INR {Number(entry.leave_deduction || 0).toLocaleString('en-IN')} attendance and leave deduction</small></td>
                   <td>₹{Number(entry.net_salary || 0).toLocaleString('en-IN')}</td>
-                  <td><span className={`pill s-${entry.payment_status}`}>{entry.payment_status}</span></td>
-                  <td>{entry.payment_status === 'paid' ? <span className="hint">Posted</span> : <button className="btn btn-sm btn-teal" onClick={() => markPaid(entry.id)}>Mark paid</button>}</td>
+                  <td><span className={`pill s-${entry.payment_status}`}>{entry.payment_status}</span><small style={{ display: 'block' }}>{entry.gateway_status} {entry.payment_reference}</small></td>
+                  <td>{entry.gateway_payment ? <button disabled={busy} className="btn btn-sm btn-primary" onClick={() => transfer(entry, true)}>Check payment</button> : entry.payment_status === 'paid' ? <span className="hint">Posted</span> : Number(entry.net_salary) <= 0 ? <span className="hint">No salary payable</span> : <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button disabled={busy} className="btn btn-sm btn-teal" onClick={() => transfer(entry)}>Pay via RazorpayX</button><button disabled={busy} className="btn btn-sm btn-primary" onClick={() => markPaid(entry.id)}>Record bank transfer</button></div>}</td>
                 </tr>
               ))}</tbody>
             </table>
           </div>
         </div>
       )}
-      {decision && <DecisionToast decision={decision} onClose={() => setDecision(null)} />}
     </div>
   )
 }

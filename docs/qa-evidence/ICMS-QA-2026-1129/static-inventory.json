@@ -1,0 +1,7200 @@
+{
+  "scope": "Static declaration inventory only; dynamic rendered controls and mounted route prefixes require runtime inspection. No functional passes implied.",
+  "counts": {
+    "route_declarations": 688,
+    "table_declarations": 245,
+    "frontend_files_with_controls": 104,
+    "declared_controls": 2096
+  },
+  "routes": [
+    {
+      "source": "backend\\administration_api.py",
+      "line": 134,
+      "method": "POST",
+      "declared_path": "/administration/approval-policies",
+      "handler": "create_approval_policy"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 142,
+      "method": "POST",
+      "declared_path": "/administration/routing-rules",
+      "handler": "create_routing_rule"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 151,
+      "method": "POST",
+      "declared_path": "/administration/sla-policies",
+      "handler": "create_sla_policy"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 158,
+      "method": "POST",
+      "declared_path": "/administration/evidence-policies",
+      "handler": "create_evidence_policy"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 165,
+      "method": "POST",
+      "declared_path": "/administration/delegations",
+      "handler": "create_administration_delegation"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 206,
+      "method": "GET",
+      "declared_path": "/administrative-plans",
+      "handler": "list_plans"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 215,
+      "method": "POST",
+      "declared_path": "/administrative-plans",
+      "handler": "create_plan"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 221,
+      "method": "PATCH",
+      "declared_path": "/administrative-plans/{plan_id}",
+      "handler": "update_plan"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 232,
+      "method": "POST",
+      "declared_path": "/administrative-plans/{plan_id}/activities",
+      "handler": "add_activity"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 240,
+      "method": "POST",
+      "declared_path": "/administrative-plans/{plan_id}/submit",
+      "handler": "submit_plan"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 248,
+      "method": "GET",
+      "declared_path": "/administrative-plans/{plan_id}",
+      "handler": "get_plan"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 258,
+      "method": "POST",
+      "declared_path": "/administrative-plans/{plan_id}/withdraw",
+      "handler": "withdraw_plan"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 266,
+      "method": "GET",
+      "declared_path": "/administrative-plans/{plan_id}/history",
+      "handler": "plan_history"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 274,
+      "method": "GET",
+      "declared_path": "/administrative-requirements",
+      "handler": "list_requirements"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 288,
+      "method": "POST",
+      "declared_path": "/administrative-requirements",
+      "handler": "create_requirement"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 305,
+      "method": "GET",
+      "declared_path": "/administrative-requirements/{requirement_id}",
+      "handler": "get_requirement"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 311,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/submit",
+      "handler": "submit_requirement"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 326,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/validate",
+      "handler": "validate"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 328,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/return",
+      "handler": "return_requirement"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 330,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/reject",
+      "handler": "reject_requirement"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 333,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/categorize",
+      "handler": "categorize"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 343,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/resource-review",
+      "handler": "resource_review"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 347,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/budget-review",
+      "handler": "budget_review"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 370,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/approve",
+      "handler": "approve"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 390,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/approve-reject",
+      "handler": "reject_approval"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 403,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/reject-assignment",
+      "handler": "reject_assignment"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 415,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/assign",
+      "handler": "assign"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 415,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/reassign",
+      "handler": "assign"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 438,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/accept",
+      "handler": "accept"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 449,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/execution",
+      "handler": "update_execution"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 465,
+      "method": "GET",
+      "declared_path": "/administrative-requirements/{requirement_id}/finance",
+      "handler": "finance_detail"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 472,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/finance/reserve",
+      "handler": "reserve_finance"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 491,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/finance/commit",
+      "handler": "commit_finance"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 504,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/comments",
+      "handler": "comment"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 512,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/evidence",
+      "handler": "evidence"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 518,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/evidence/upload",
+      "handler": "upload_evidence"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 532,
+      "method": "GET",
+      "declared_path": "/administrative-requirements/{requirement_id}/evidence",
+      "handler": "list_evidence"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 540,
+      "method": "POST",
+      "declared_path": "/administrative-evidence/{evidence_id}/verify",
+      "handler": "verify_evidence"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 553,
+      "method": "POST",
+      "declared_path": "/administrative-evidence/{evidence_id}/reject",
+      "handler": "reject_evidence"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 567,
+      "method": "GET",
+      "declared_path": "/administrative-requirements/{requirement_id}/evidence-policy",
+      "handler": "evidence_policy"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 573,
+      "method": "GET",
+      "declared_path": "/administrative-evidence/{evidence_id}/download",
+      "handler": "download_evidence"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 585,
+      "method": "DELETE",
+      "declared_path": "/administrative-evidence/{evidence_id}",
+      "handler": "delete_evidence"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 606,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/ready-for-review",
+      "handler": "ready"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 618,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/complete",
+      "handler": "complete"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 621,
+      "method": "POST",
+      "declared_path": "/administrative-requirements/{requirement_id}/close",
+      "handler": "close"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 634,
+      "method": "GET",
+      "declared_path": "/administrative-requirements/{requirement_id}/timeline",
+      "handler": "timeline"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 668,
+      "method": "GET",
+      "declared_path": "/administration/alerts",
+      "handler": "administration_alerts"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 678,
+      "method": "GET",
+      "declared_path": "/administration/dashboard",
+      "handler": "dashboard"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 713,
+      "method": "GET",
+      "declared_path": "/administration/reports/{report_type}",
+      "handler": "administration_report"
+    },
+    {
+      "source": "backend\\administration_api.py",
+      "line": 725,
+      "method": "GET",
+      "declared_path": "/administration/reports/{report_type}/export.csv",
+      "handler": "administration_report_export"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 207,
+      "method": "GET",
+      "declared_path": "/admissions/cycles",
+      "handler": "list_cycles"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 218,
+      "method": "GET",
+      "declared_path": "/admissions/programmes",
+      "handler": "list_admission_programmes"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 227,
+      "method": "GET",
+      "declared_path": "/admissions/program-intake",
+      "handler": "admission_program_intake"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 252,
+      "method": "GET",
+      "declared_path": "/admissions/document-status",
+      "handler": "admission_document_status"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 264,
+      "method": "GET",
+      "declared_path": "/admissions/phase5-status",
+      "handler": "admission_phase5_status"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 275,
+      "method": "GET",
+      "declared_path": "/admissions/final-approvals",
+      "handler": "admission_final_approvals"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 303,
+      "method": "GET",
+      "declared_path": "/admissions/director-monitoring",
+      "handler": "admission_director_monitoring"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 323,
+      "method": "POST",
+      "declared_path": "/admissions/cycles",
+      "handler": "create_cycle"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 338,
+      "method": "PUT",
+      "declared_path": "/admissions/cycles/{cycle_id}",
+      "handler": "update_cycle"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 351,
+      "method": "POST",
+      "declared_path": "/admissions/cycles/{cycle_id}/publish",
+      "handler": "publish_cycle"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 367,
+      "method": "POST",
+      "declared_path": "/admissions/cycles/{cycle_id}/close",
+      "handler": "close_cycle"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 377,
+      "method": "POST",
+      "declared_path": "/admissions/cycles/{cycle_id}/programs",
+      "handler": "configure_cycle_program"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 409,
+      "method": "DELETE",
+      "declared_path": "/admissions/cycles/{cycle_id}/programs/{cycle_program_id}",
+      "handler": "remove_cycle_program"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 450,
+      "method": "GET",
+      "declared_path": "/admissions/open-programs",
+      "handler": "open_programs"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 463,
+      "method": "POST",
+      "declared_path": "/admissions/applicant/start",
+      "handler": "start_applicant_application"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 488,
+      "method": "POST",
+      "declared_path": "/admissions/superadmin/start-application",
+      "handler": "superadmin_start_application"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 516,
+      "method": "POST",
+      "declared_path": "/admissions/applicant/access",
+      "handler": "recover_applicant_access"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 534,
+      "method": "POST",
+      "declared_path": "/admissions/applicant/session",
+      "handler": "applicant_session"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 553,
+      "method": "GET",
+      "declared_path": "/admissions/applicant/{application_id}",
+      "handler": "applicant_detail"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 573,
+      "method": "POST",
+      "declared_path": "/admissions/applicant/{application_id}/access/revoke",
+      "handler": "revoke_applicant_access"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 586,
+      "method": "PUT",
+      "declared_path": "/admissions/applicant/{application_id}/profile",
+      "handler": "save_applicant_profile"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 598,
+      "method": "PUT",
+      "declared_path": "/admissions/applicant/{application_id}/joining-preferences",
+      "handler": "save_joining_preferences"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 615,
+      "method": "POST",
+      "declared_path": "/admissions/applicant/{application_id}/preferences",
+      "handler": "add_preference"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 632,
+      "method": "PUT",
+      "declared_path": "/admissions/applicant/{application_id}/preferences/order",
+      "handler": "reorder_preferences"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 646,
+      "method": "DELETE",
+      "declared_path": "/admissions/applicant/{application_id}/preferences/{preference_id}",
+      "handler": "remove_preference"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 660,
+      "method": "GET",
+      "declared_path": "/admissions/applicant/{application_id}/document-requirements",
+      "handler": "document_requirements"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 687,
+      "method": "POST",
+      "declared_path": "/admissions/applicant/{application_id}/documents",
+      "handler": "upload_document_metadata"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 723,
+      "method": "POST",
+      "declared_path": "/admissions/applicant/{application_id}/submit",
+      "handler": "applicant_submit"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 729,
+      "method": "GET",
+      "declared_path": "/admissions/review-queue",
+      "handler": "review_queue"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 759,
+      "method": "GET",
+      "declared_path": "/admissions/corrections",
+      "handler": "corrections_queue"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 792,
+      "method": "GET",
+      "declared_path": "/admissions/reports.pdf",
+      "handler": "admissions_report_pdf"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 827,
+      "method": "GET",
+      "declared_path": "/admissions/{application_id}/detail",
+      "handler": "staff_application_detail"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 842,
+      "method": "GET",
+      "declared_path": "/admissions/{application_id}/documents/{document_id}/content",
+      "handler": "view_application_document"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 864,
+      "method": "GET",
+      "declared_path": "/admissions/eligibility/rules",
+      "handler": "eligibility_rules"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 870,
+      "method": "POST",
+      "declared_path": "/admissions/eligibility/rules",
+      "handler": "create_eligibility_rule"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 879,
+      "method": "PUT",
+      "declared_path": "/admissions/eligibility/rules/{rule_id}",
+      "handler": "update_eligibility_rule"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 889,
+      "method": "GET",
+      "declared_path": "/admissions/eligibility/quotas",
+      "handler": "quotas"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 895,
+      "method": "POST",
+      "declared_path": "/admissions/eligibility/quotas",
+      "handler": "create_quota"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 902,
+      "method": "PUT",
+      "declared_path": "/admissions/eligibility/quotas/{quota_id}",
+      "handler": "update_quota"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 914,
+      "method": "POST",
+      "declared_path": "/admissions/{application_id}/eligibility/evaluate",
+      "handler": "evaluate_eligibility"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 922,
+      "method": "GET",
+      "declared_path": "/admissions/{application_id}/eligibility",
+      "handler": "eligibility_detail"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 963,
+      "method": "GET",
+      "declared_path": "/admissions/eligibility/queue",
+      "handler": "eligibility_queue"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 985,
+      "method": "GET",
+      "declared_path": "/admissions/applicant/{application_id}/eligibility-status",
+      "handler": "applicant_eligibility_status"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 992,
+      "method": "POST",
+      "declared_path": "/admissions/{application_id}/phase4/advance",
+      "handler": "phase4_advance"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 999,
+      "method": "GET",
+      "declared_path": "/admissions/assessments/queue",
+      "handler": "assessment_queue"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1026,
+      "method": "POST",
+      "declared_path": "/admissions/{application_id}/assessments",
+      "handler": "save_assessment"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1032,
+      "method": "POST",
+      "declared_path": "/admissions/{application_id}/merit",
+      "handler": "calculate_application_merit"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1038,
+      "method": "GET",
+      "declared_path": "/admissions/counselling/sessions",
+      "handler": "counselling_sessions"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1044,
+      "method": "GET",
+      "declared_path": "/admissions/counselling/queue",
+      "handler": "counselling_queue"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1058,
+      "method": "POST",
+      "declared_path": "/admissions/counselling/sessions",
+      "handler": "create_counselling_session"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1066,
+      "method": "POST",
+      "declared_path": "/admissions/{application_id}/counselling",
+      "handler": "record_counselling"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1086,
+      "method": "GET",
+      "declared_path": "/admissions/seat-pools",
+      "handler": "seat_pools"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1098,
+      "method": "GET",
+      "declared_path": "/admissions/{application_id}/seat-pool-readiness",
+      "handler": "admission_seat_pool_readiness"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1125,
+      "method": "POST",
+      "declared_path": "/admissions/seat-pools",
+      "handler": "configure_seat_pool"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1147,
+      "method": "POST",
+      "declared_path": "/admissions/{application_id}/allocate",
+      "handler": "allocate_application"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1152,
+      "method": "POST",
+      "declared_path": "/admissions/{application_id}/offer/recommend",
+      "handler": "recommend_application_offer"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1165,
+      "method": "POST",
+      "declared_path": "/admissions/{application_id}/offer/issue",
+      "handler": "issue_application_offer"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1169,
+      "method": "POST",
+      "declared_path": "/admissions/offers/expire",
+      "handler": "process_expired_offers"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1173,
+      "method": "GET",
+      "declared_path": "/admissions/waitlist",
+      "handler": "waitlist_queue"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1178,
+      "method": "GET",
+      "declared_path": "/admissions/offers",
+      "handler": "offers_queue"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1189,
+      "method": "GET",
+      "declared_path": "/admissions/applicant/{application_id}/offer",
+      "handler": "applicant_offer"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1197,
+      "method": "GET",
+      "declared_path": "/admissions/{application_id}/class-allocation-options",
+      "handler": "class_allocation_options"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1220,
+      "method": "POST",
+      "declared_path": "/admissions/{application_id}/class-allocation",
+      "handler": "complete_class_allocation"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1232,
+      "method": "POST",
+      "declared_path": "/admissions/applicant/{application_id}/offer/{response}",
+      "handler": "respond_to_offer"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1250,
+      "method": "POST",
+      "declared_path": "/admissions/{application_id}/fees/resolve",
+      "handler": "resolve_admission_fees"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1255,
+      "method": "POST",
+      "declared_path": "/admissions/{application_id}/invoice",
+      "handler": "issue_admission_invoice"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1260,
+      "method": "POST",
+      "declared_path": "/admissions/{application_id}/payments",
+      "handler": "record_admission_payment"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1265,
+      "method": "POST",
+      "declared_path": "/admissions/{application_id}/payments/{payment_id}/verify",
+      "handler": "verify_admission_payment"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1270,
+      "method": "POST",
+      "declared_path": "/admissions/{application_id}/finance/clear",
+      "handler": "clear_admission_finance"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1275,
+      "method": "POST",
+      "declared_path": "/admissions/{application_id}/final-approval",
+      "handler": "request_admission_final_approval"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1280,
+      "method": "POST",
+      "declared_path": "/admissions/{application_id}/final-approval/complete",
+      "handler": "complete_admission_final_approval"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1285,
+      "method": "GET",
+      "declared_path": "/admissions/{application_id}/ready-to-admit",
+      "handler": "admission_ready_to_admit"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1290,
+      "method": "POST",
+      "declared_path": "/admissions/{application_id}/convert",
+      "handler": "convert_admission_to_student"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1295,
+      "method": "GET",
+      "declared_path": "/admissions/applicant/{application_id}/finance",
+      "handler": "applicant_finance"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1301,
+      "method": "GET",
+      "declared_path": "/admissions",
+      "handler": "list_applications"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1315,
+      "method": "POST",
+      "declared_path": "/admissions/decide",
+      "handler": "decide_application"
+    },
+    {
+      "source": "backend\\admissions_api.py",
+      "line": 1323,
+      "method": "POST",
+      "declared_path": "/admissions/{application_id}/actions",
+      "handler": "apply_admission_action"
+    },
+    {
+      "source": "backend\\campus_api.py",
+      "line": 90,
+      "method": "GET",
+      "declared_path": "",
+      "handler": "campuses"
+    },
+    {
+      "source": "backend\\campus_api.py",
+      "line": 104,
+      "method": "POST",
+      "declared_path": "",
+      "handler": "create_campus"
+    },
+    {
+      "source": "backend\\campus_api.py",
+      "line": 114,
+      "method": "POST",
+      "declared_path": "/{campus_id}/colleges",
+      "handler": "associate_college"
+    },
+    {
+      "source": "backend\\campus_api.py",
+      "line": 130,
+      "method": "POST",
+      "declared_path": "/{campus_id}/leaders",
+      "handler": "grant_leadership"
+    },
+    {
+      "source": "backend\\campus_api.py",
+      "line": 152,
+      "method": "DELETE",
+      "declared_path": "/{campus_id}/leaders/{institute_id}/{user_id}",
+      "handler": "revoke_leadership"
+    },
+    {
+      "source": "backend\\campus_api.py",
+      "line": 184,
+      "method": "GET",
+      "declared_path": "/{campus_id}",
+      "handler": "campus_detail"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 59,
+      "method": "GET",
+      "declared_path": "/academics/dean-dashboard",
+      "handler": "dean_dashboard"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 409,
+      "method": "POST",
+      "declared_path": "/jobs",
+      "handler": "enqueue_job"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 422,
+      "method": "GET",
+      "declared_path": "/jobs",
+      "handler": "job_monitor"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 431,
+      "method": "GET",
+      "declared_path": "/academics/reports/{report_type}.csv",
+      "handler": "academic_report"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 458,
+      "method": "GET",
+      "declared_path": "/academics/reports/{report_type}.{file_format}",
+      "handler": "academic_report_file"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 781,
+      "method": "GET",
+      "declared_path": "/academics/dean-scope-assignments",
+      "handler": "list_dean_scope_assignments"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 806,
+      "method": "POST",
+      "declared_path": "/academics/dean-scope-assignments",
+      "handler": "create_dean_scope_assignment"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 826,
+      "method": "GET",
+      "declared_path": "/admin/academic-appointments",
+      "handler": "academic_appointments"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 853,
+      "method": "POST",
+      "declared_path": "/academics/hod-appointments",
+      "handler": "request_hod_appointment"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 878,
+      "method": "POST",
+      "declared_path": "/academics/hod-appointments/{appointment_id}/decision/{decision}",
+      "handler": "decide_hod_appointment"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 1000,
+      "method": "GET",
+      "declared_path": "/workspace",
+      "handler": "workspace"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 1059,
+      "method": "GET",
+      "declared_path": "/overview",
+      "handler": "overview"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 1135,
+      "method": "GET",
+      "declared_path": "/overview/principal",
+      "handler": "principal_overview"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 1282,
+      "method": "GET",
+      "declared_path": "/overview/chairman",
+      "handler": "chairman_overview"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 1467,
+      "method": "GET",
+      "declared_path": "/overview/chairman/outstanding-fees",
+      "handler": "chairman_outstanding_fees"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 1783,
+      "method": "GET",
+      "declared_path": "/calendar",
+      "handler": "calendar_view"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 1958,
+      "method": "POST",
+      "declared_path": "/calendar",
+      "handler": "create_calendar_event"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2002,
+      "method": "PUT",
+      "declared_path": "/calendar/{event_id}",
+      "handler": "update_calendar_event"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2044,
+      "method": "DELETE",
+      "declared_path": "/calendar/{event_id}",
+      "handler": "delete_calendar_event"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2074,
+      "method": "GET",
+      "declared_path": "/academic-calendar/proposals",
+      "handler": "academic_calendar_proposals"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2101,
+      "method": "GET",
+      "declared_path": "/academic-calendar/proposals/{proposal_id}",
+      "handler": "academic_calendar_proposal_detail"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2109,
+      "method": "POST",
+      "declared_path": "/academic-calendar/proposals",
+      "handler": "create_academic_calendar_proposal"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2143,
+      "method": "POST",
+      "declared_path": "/academic-calendar/proposals/{proposal_id}/submit",
+      "handler": "submit_academic_calendar_proposal"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2158,
+      "method": "POST",
+      "declared_path": "/academic-calendar/proposals/{proposal_id}/decision/{decision}",
+      "handler": "decide_academic_calendar_proposal"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2199,
+      "method": "GET",
+      "declared_path": "/academic-calendar",
+      "handler": "academic_calendar"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2283,
+      "method": "GET",
+      "declared_path": "/academic-calendar/review-queue",
+      "handler": "academic_calendar_review_queue"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2296,
+      "method": "POST",
+      "declared_path": "/academic-calendar",
+      "handler": "create_academic_calendar_entry"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2336,
+      "method": "PUT",
+      "declared_path": "/academic-calendar/{entry_id}",
+      "handler": "update_academic_calendar_entry"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2382,
+      "method": "POST",
+      "declared_path": "/academic-calendar/{entry_id}/submit",
+      "handler": "submit_academic_calendar_entry"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2402,
+      "method": "POST",
+      "declared_path": "/academic-calendar/{entry_id}/decision",
+      "handler": "decide_academic_calendar_entry"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2449,
+      "method": "POST",
+      "declared_path": "/academic-calendar/{entry_id}/publish",
+      "handler": "publish_academic_calendar_entry"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2464,
+      "method": "DELETE",
+      "declared_path": "/academic-calendar/{entry_id}",
+      "handler": "delete_academic_calendar_entry"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2534,
+      "method": "GET",
+      "declared_path": "/principal/at-risk-students",
+      "handler": "principal_at_risk_students"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2552,
+      "method": "GET",
+      "declared_path": "/principal/compliance-requirements",
+      "handler": "principal_compliance_requirements"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2560,
+      "method": "GET",
+      "declared_path": "/principal/escalations",
+      "handler": "principal_escalations"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2568,
+      "method": "GET",
+      "declared_path": "/approval-history",
+      "handler": "principal_approval_history"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2595,
+      "method": "GET",
+      "declared_path": "/escalations",
+      "handler": "principal_escalation_history"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2623,
+      "method": "GET",
+      "declared_path": "/compliance-requirements",
+      "handler": "principal_compliance_catalog"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2651,
+      "method": "GET",
+      "declared_path": "/compliance-requirements/{requirement_id}",
+      "handler": "principal_compliance_detail"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2670,
+      "method": "GET",
+      "declared_path": "/exams/sections/{section_id}/oversight",
+      "handler": "principal_exam_section_oversight"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2773,
+      "method": "GET",
+      "declared_path": "/students",
+      "handler": "list_students"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2896,
+      "method": "GET",
+      "declared_path": "/students/dashboard-summary",
+      "handler": "student_dashboard_summary"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2923,
+      "method": "GET",
+      "declared_path": "/students/{student_id}/profile",
+      "handler": "student_profile"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2951,
+      "method": "POST",
+      "declared_path": "/students",
+      "handler": "add_student"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2981,
+      "method": "GET",
+      "declared_path": "/academics/allocation/proposals",
+      "handler": "allocation_proposals"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2989,
+      "method": "GET",
+      "declared_path": "/academics/allocation/proposals/{proposal_id}",
+      "handler": "allocation_proposal_detail"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 2997,
+      "method": "POST",
+      "declared_path": "/academics/allocation/proposals",
+      "handler": "create_allocation_proposal"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3018,
+      "method": "POST",
+      "declared_path": "/academics/allocation/proposals/{proposal_id}/submit",
+      "handler": "submit_allocation_proposal"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3028,
+      "method": "POST",
+      "declared_path": "/academics/allocation/proposals/{proposal_id}/decision/{decision}",
+      "handler": "decide_allocation_proposal"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3092,
+      "method": "GET",
+      "declared_path": "/academics/timetable/readiness",
+      "handler": "timetable_readiness"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3148,
+      "method": "GET",
+      "declared_path": "/academics/quality/risks",
+      "handler": "academic_quality_risks"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3160,
+      "method": "GET",
+      "declared_path": "/campus/risks",
+      "handler": "campus_head_risks"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3194,
+      "method": "GET",
+      "declared_path": "/campus-leadership",
+      "handler": "campus_leadership"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3240,
+      "method": "GET",
+      "declared_path": "/risks/summary",
+      "handler": "campus_head_risk_summary"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3413,
+      "method": "POST",
+      "declared_path": "/escalations",
+      "handler": "create_campus_escalation"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3432,
+      "method": "POST",
+      "declared_path": "/escalations/{escalation_id}/resubmit",
+      "handler": "resubmit_campus_escalation"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3475,
+      "method": "GET",
+      "declared_path": "/risks",
+      "handler": "list_risks"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3486,
+      "method": "GET",
+      "declared_path": "/risks/owners",
+      "handler": "risk_owners"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3493,
+      "method": "GET",
+      "declared_path": "/risks/{risk_id}",
+      "handler": "get_risk"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3499,
+      "method": "POST",
+      "declared_path": "/risks",
+      "handler": "create_risk"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3509,
+      "method": "PATCH",
+      "declared_path": "/risks/{risk_id}",
+      "handler": "update_risk"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3522,
+      "method": "POST",
+      "declared_path": "/risks/{risk_id}/assign",
+      "handler": "assign_risk"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3532,
+      "method": "POST",
+      "declared_path": "/risks/{risk_id}/actions",
+      "handler": "create_risk_action"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3542,
+      "method": "POST",
+      "declared_path": "/risks/{risk_id}/actions/{action_id}/complete",
+      "handler": "complete_risk_action"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3551,
+      "method": "POST",
+      "declared_path": "/risks/{risk_id}/actions/{action_id}/verify",
+      "handler": "verify_risk_action"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3560,
+      "method": "POST",
+      "declared_path": "/risks/{risk_id}/resolve",
+      "handler": "resolve_risk"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3568,
+      "method": "POST",
+      "declared_path": "/risks/{risk_id}/close",
+      "handler": "close_risk"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3577,
+      "method": "POST",
+      "declared_path": "/risks/{risk_id}/escalate",
+      "handler": "escalate_risk"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3624,
+      "method": "GET",
+      "declared_path": "/campus-reports",
+      "handler": "list_campus_reports"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3632,
+      "method": "GET",
+      "declared_path": "/campus-reports/{report_id}",
+      "handler": "campus_report_detail"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3638,
+      "method": "GET",
+      "declared_path": "/vice-chairman/campus-reports",
+      "handler": "vc_campus_reports"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3650,
+      "method": "POST",
+      "declared_path": "/vice-chairman/campus-reports/{report_id}/decision",
+      "handler": "decide_campus_report"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3680,
+      "method": "POST",
+      "declared_path": "/campus-reports",
+      "handler": "create_campus_report"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3693,
+      "method": "PATCH",
+      "declared_path": "/campus-reports/{report_id}",
+      "handler": "update_campus_report"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3707,
+      "method": "POST",
+      "declared_path": "/campus-reports/{report_id}/submit",
+      "handler": "submit_campus_report"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3753,
+      "method": "GET",
+      "declared_path": "/academics/quality/reviews",
+      "handler": "quality_reviews"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3762,
+      "method": "POST",
+      "declared_path": "/academics/quality/reviews",
+      "handler": "create_quality_review"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3807,
+      "method": "POST",
+      "declared_path": "/academics/quality/reviews/{review_id}/effectiveness",
+      "handler": "record_effectiveness"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3816,
+      "method": "GET",
+      "declared_path": "/academics/quality/reviews/{review_id}/effectiveness",
+      "handler": "effectiveness_history"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3824,
+      "method": "POST",
+      "declared_path": "/academics/quality/reviews/{review_id}/transition",
+      "handler": "transition_quality_review"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3848,
+      "method": "POST",
+      "declared_path": "/academics/quality/reviews/{review_id}/actions",
+      "handler": "create_corrective_action"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3861,
+      "method": "GET",
+      "declared_path": "/academics/quality/actions",
+      "handler": "corrective_actions"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3882,
+      "method": "POST",
+      "declared_path": "/academics/quality/actions/{action_id}/submit",
+      "handler": "submit_corrective_action"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3889,
+      "method": "POST",
+      "declared_path": "/academics/quality/actions/{action_id}/verify",
+      "handler": "verify_corrective_action"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3942,
+      "method": "POST",
+      "declared_path": "/academics/schools",
+      "handler": "create_academic_unit"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3958,
+      "method": "GET",
+      "declared_path": "/academics/departments",
+      "handler": "list_departments_for_management"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 3982,
+      "method": "POST",
+      "declared_path": "/academics/departments",
+      "handler": "create_department"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4010,
+      "method": "PUT",
+      "declared_path": "/academics/departments/{department_id}",
+      "handler": "update_department"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4039,
+      "method": "DELETE",
+      "declared_path": "/academics/departments/{department_id}",
+      "handler": "archive_department"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4078,
+      "method": "GET",
+      "declared_path": "/academics/programmes",
+      "handler": "list_programmes"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4094,
+      "method": "POST",
+      "declared_path": "/academics/programmes",
+      "handler": "create_programme"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4124,
+      "method": "DELETE",
+      "declared_path": "/academics/programmes/{programme_id}",
+      "handler": "delete_programme"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4131,
+      "method": "DELETE",
+      "declared_path": "/academics/courses/{course_id}",
+      "handler": "delete_course"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4138,
+      "method": "DELETE",
+      "declared_path": "/academics/course-offerings/{offering_id}",
+      "handler": "delete_course_offering"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4145,
+      "method": "DELETE",
+      "declared_path": "/academics/sections/{section_id}",
+      "handler": "delete_section"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4152,
+      "method": "GET",
+      "declared_path": "/academics/courses",
+      "handler": "list_courses"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4187,
+      "method": "GET",
+      "declared_path": "/academics/programs",
+      "handler": "list_academic_programs"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4241,
+      "method": "GET",
+      "declared_path": "/programs/proposals",
+      "handler": "program_proposals"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4268,
+      "method": "GET",
+      "declared_path": "/programs/proposals/{proposal_id}",
+      "handler": "program_proposal_detail"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4276,
+      "method": "POST",
+      "declared_path": "/programs/proposals",
+      "handler": "create_program_proposal"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4303,
+      "method": "POST",
+      "declared_path": "/programs/proposals/{proposal_id}/submit",
+      "handler": "submit_program_proposal"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4314,
+      "method": "POST",
+      "declared_path": "/programs/proposals/{proposal_id}/decision/{decision}",
+      "handler": "decide_program_proposal"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4336,
+      "method": "GET",
+      "declared_path": "/academics/committees",
+      "handler": "committees"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4369,
+      "method": "POST",
+      "declared_path": "/academics/committees",
+      "handler": "create_committee"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4387,
+      "method": "PUT",
+      "declared_path": "/academics/committees/{committee_id}",
+      "handler": "update_committee"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4396,
+      "method": "POST",
+      "declared_path": "/academics/committees/meetings",
+      "handler": "create_meeting"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4404,
+      "method": "GET",
+      "declared_path": "/academics/committees/{committee_id}/meetings",
+      "handler": "committee_meetings"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4412,
+      "method": "POST",
+      "declared_path": "/academics/committees/meetings/{meeting_id}/transition",
+      "handler": "transition_meeting"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4435,
+      "method": "POST",
+      "declared_path": "/academics/committees/meetings/{meeting_id}/resolutions",
+      "handler": "create_resolution"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4447,
+      "method": "GET",
+      "declared_path": "/academics/committees/{committee_id}/resolutions",
+      "handler": "committee_resolutions"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4453,
+      "method": "POST",
+      "declared_path": "/academics/committees/resolutions/{resolution_id}/transition",
+      "handler": "transition_resolution"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4465,
+      "method": "POST",
+      "declared_path": "/academics/committees/{committee_id}/members",
+      "handler": "add_committee_member"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4476,
+      "method": "DELETE",
+      "declared_path": "/academics/committees/{committee_id}/members/{member_id}",
+      "handler": "remove_committee_member"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4485,
+      "method": "GET",
+      "declared_path": "/academics/committees/{committee_id}/members",
+      "handler": "committee_members"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4490,
+      "method": "POST",
+      "declared_path": "/academics/committees/resolutions/{resolution_id}/actions",
+      "handler": "committee_action"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4502,
+      "method": "GET",
+      "declared_path": "/academics/committees/action-items",
+      "handler": "committee_action_items"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4507,
+      "method": "POST",
+      "declared_path": "/academics/committees/action-items/{action_id}/verify",
+      "handler": "verify_committee_action"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4518,
+      "method": "GET",
+      "declared_path": "/academics/attainment",
+      "handler": "attainment"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4543,
+      "method": "GET",
+      "declared_path": "/academics/attainment/alerts",
+      "handler": "attainment_alerts"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4554,
+      "method": "POST",
+      "declared_path": "/academics/attainment/alerts/link-quality-reviews",
+      "handler": "link_attainment_alerts"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4565,
+      "method": "GET",
+      "declared_path": "/academics/attainment/aggregate",
+      "handler": "attainment_aggregate"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4588,
+      "method": "GET",
+      "declared_path": "/academics/attainment/validation",
+      "handler": "attainment_validation"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4599,
+      "method": "POST",
+      "declared_path": "/academics/timetable/readiness/{exception_id}/resolve",
+      "handler": "resolve_timetable_exception"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4606,
+      "method": "GET",
+      "declared_path": "/academics/outcomes",
+      "handler": "outcomes"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4614,
+      "method": "POST",
+      "declared_path": "/academics/outcomes/program",
+      "handler": "add_program_outcome"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4618,
+      "method": "POST",
+      "declared_path": "/academics/outcomes/course",
+      "handler": "add_course_outcome"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4622,
+      "method": "POST",
+      "declared_path": "/academics/outcomes/map",
+      "handler": "map_outcomes"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4629,
+      "method": "POST",
+      "declared_path": "/academics/outcomes/assessment-map",
+      "handler": "map_assessment_outcome"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4638,
+      "method": "POST",
+      "declared_path": "/academics/outcomes/targets",
+      "handler": "set_outcome_target"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4660,
+      "method": "POST",
+      "declared_path": "/academics/next-semester-plans",
+      "handler": "create_next_plan"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4665,
+      "method": "GET",
+      "declared_path": "/academics/next-semester-plans",
+      "handler": "next_plans"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4669,
+      "method": "GET",
+      "declared_path": "/academics/next-semester-plans/compare",
+      "handler": "compare_next_plans"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4675,
+      "method": "POST",
+      "declared_path": "/academics/next-semester-plans/{plan_id}/transition",
+      "handler": "transition_next_plan"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4798,
+      "method": "GET",
+      "declared_path": "/curriculum/proposals",
+      "handler": "curriculum_proposals"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4817,
+      "method": "GET",
+      "declared_path": "/curriculum/proposals/{proposal_id}",
+      "handler": "curriculum_proposal_detail"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4825,
+      "method": "POST",
+      "declared_path": "/curriculum/proposals",
+      "handler": "create_curriculum_proposal"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4855,
+      "method": "POST",
+      "declared_path": "/curriculum/proposals/{proposal_id}/submit",
+      "handler": "submit_curriculum_proposal"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4871,
+      "method": "POST",
+      "declared_path": "/curriculum/proposals/{proposal_id}/decision/{decision}",
+      "handler": "decide_curriculum_proposal"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4916,
+      "method": "POST",
+      "declared_path": "/curriculum/proposals/{proposal_id}/materialize",
+      "handler": "materialize_approved_curriculum_proposal"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 4950,
+      "method": "POST",
+      "declared_path": "/academics/courses",
+      "handler": "create_course"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5156,
+      "method": "GET",
+      "declared_path": "/academics/course-offerings/{offering_id}/superadmin-faculty",
+      "handler": "superadmin_offering_faculty"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5166,
+      "method": "POST",
+      "declared_path": "/academics/course-offerings/{offering_id}/superadmin-faculty",
+      "handler": "superadmin_assign_offering_faculty"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5189,
+      "method": "GET",
+      "declared_path": "/academics/course-offerings/{offering_id}/hod-input",
+      "handler": "get_hod_input"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5197,
+      "method": "PUT",
+      "declared_path": "/academics/course-offerings/{offering_id}/hod-input",
+      "handler": "save_hod_input"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5212,
+      "method": "POST",
+      "declared_path": "/academics/course-offerings/{offering_id}/hod-input/submit",
+      "handler": "submit_hod_input"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5235,
+      "method": "GET",
+      "declared_path": "/academics/course-offerings/{offering_id}/faculty-allocations",
+      "handler": "list_faculty_allocations"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5240,
+      "method": "POST",
+      "declared_path": "/academics/course-offerings/{offering_id}/faculty-allocations",
+      "handler": "create_faculty_allocation"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5263,
+      "method": "PUT",
+      "declared_path": "/academics/course-offerings/{offering_id}/faculty-allocations/{allocation_id}",
+      "handler": "update_faculty_allocation"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5288,
+      "method": "GET",
+      "declared_path": "/academics/course-offerings/{offering_id}/readiness",
+      "handler": "course_offering_readiness"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5371,
+      "method": "GET",
+      "declared_path": "/academics/curriculum-execution",
+      "handler": "curriculum_execution"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5421,
+      "method": "PUT",
+      "declared_path": "/academics/curriculum-execution/{offering_id}",
+      "handler": "update_curriculum_execution"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5455,
+      "method": "POST",
+      "declared_path": "/academics/curriculum-execution/issues",
+      "handler": "create_curriculum_execution_issue"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5475,
+      "method": "PUT",
+      "declared_path": "/academics/curriculum-execution/issues/{issue_id}",
+      "handler": "update_curriculum_execution_issue"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5576,
+      "method": "GET",
+      "declared_path": "/academics/course-offerings",
+      "handler": "list_course_offerings"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5593,
+      "method": "GET",
+      "declared_path": "/academics/course-offerings-summary",
+      "handler": "course_offerings_summary"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5600,
+      "method": "GET",
+      "declared_path": "/academics/course-offerings/{offering_id}",
+      "handler": "get_course_offering"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5609,
+      "method": "POST",
+      "declared_path": "/academics/course-offerings",
+      "handler": "create_course_offering"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5656,
+      "method": "PUT",
+      "declared_path": "/academics/course-offerings/{offering_id}",
+      "handler": "update_course_offering"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5681,
+      "method": "POST",
+      "declared_path": "/academics/course-offerings/{offering_id}/status",
+      "handler": "change_course_offering_status"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5742,
+      "method": "GET",
+      "declared_path": "/academics/sections",
+      "handler": "list_sections_page"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5854,
+      "method": "POST",
+      "declared_path": "/academics/sections",
+      "handler": "create_section"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5887,
+      "method": "GET",
+      "declared_path": "/student/registration/sections",
+      "handler": "student_registration_sections"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5904,
+      "method": "POST",
+      "declared_path": "/student/registration/sections/{section_id}/enroll",
+      "handler": "student_self_enroll"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5967,
+      "method": "GET",
+      "declared_path": "/academics/timetable-changes",
+      "handler": "list_timetable_changes"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 5978,
+      "method": "POST",
+      "declared_path": "/academics/timetable-changes",
+      "handler": "create_timetable_change"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6008,
+      "method": "POST",
+      "declared_path": "/academics/timetable-changes/{change_id}/{action}",
+      "handler": "transition_timetable_change"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6073,
+      "method": "GET",
+      "declared_path": "/academics/section/{section_id}/timetable",
+      "handler": "section_timetable"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6118,
+      "method": "GET",
+      "declared_path": "/academics/conflicts",
+      "handler": "academic_conflicts"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6200,
+      "method": "POST",
+      "declared_path": "/academics/conflicts/{conflict_id}/resolve",
+      "handler": "resolve_academic_conflict"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6277,
+      "method": "POST",
+      "declared_path": "/academics/section/{section_id}/timetable",
+      "handler": "create_timetable_entry"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6305,
+      "method": "PUT",
+      "declared_path": "/academics/timetable/{entry_id}",
+      "handler": "update_timetable_entry"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6351,
+      "method": "POST",
+      "declared_path": "/academics/timetable/{entry_id}/deactivate",
+      "handler": "deactivate_timetable_entry"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6439,
+      "method": "GET",
+      "declared_path": "/academics/timetable-plans",
+      "handler": "list_timetable_plans"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6481,
+      "method": "POST",
+      "declared_path": "/academics/timetable-plans/submit",
+      "handler": "submit_timetable_plan"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6535,
+      "method": "POST",
+      "declared_path": "/academics/timetable-plans/{plan_id}/hod-decision",
+      "handler": "timetable_hod_decision"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6557,
+      "method": "POST",
+      "declared_path": "/academics/timetable-plans/{plan_id}/dean-decision",
+      "handler": "timetable_dean_decision"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6579,
+      "method": "POST",
+      "declared_path": "/academics/timetable-plans/{plan_id}/vp-decision",
+      "handler": "timetable_vp_decision"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6602,
+      "method": "POST",
+      "declared_path": "/academics/timetable-plans/{plan_id}/publish",
+      "handler": "publish_timetable_plan"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6617,
+      "method": "POST",
+      "declared_path": "/academics/timetable-plans/{plan_id}/close",
+      "handler": "close_timetable_plan"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6657,
+      "method": "GET",
+      "declared_path": "/academics/class-sessions",
+      "handler": "list_class_sessions"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6662,
+      "method": "GET",
+      "declared_path": "/academics/class-sessions/{session_id}",
+      "handler": "get_class_session"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6669,
+      "method": "POST",
+      "declared_path": "/academics/class-sessions/generate",
+      "handler": "generate_class_sessions"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6689,
+      "method": "POST",
+      "declared_path": "/academics/class-sessions/{session_id}/transition",
+      "handler": "transition_class_session"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6700,
+      "method": "GET",
+      "declared_path": "/portal/faculty/class-sessions",
+      "handler": "faculty_class_sessions"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6708,
+      "method": "POST",
+      "declared_path": "/portal/faculty/class-sessions/{session_id}/check-in",
+      "handler": "faculty_check_in_session"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6717,
+      "method": "POST",
+      "declared_path": "/portal/faculty/class-sessions/{session_id}/complete",
+      "handler": "faculty_complete_session"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6725,
+      "method": "GET",
+      "declared_path": "/academics/section/{section_id}/assignments",
+      "handler": "section_assignments"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6750,
+      "method": "POST",
+      "declared_path": "/academics/section/{section_id}/assignments",
+      "handler": "create_assignment"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6774,
+      "method": "PUT",
+      "declared_path": "/academics/assignments/{assignment_id}",
+      "handler": "update_assignment"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6830,
+      "method": "GET",
+      "declared_path": "/academics/announcements",
+      "handler": "list_academic_announcements"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6840,
+      "method": "DELETE",
+      "declared_path": "/academics/announcements/{announcement_id}",
+      "handler": "delete_announcement"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6853,
+      "method": "GET",
+      "declared_path": "/messages",
+      "handler": "messages_workspace"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6865,
+      "method": "POST",
+      "declared_path": "/messages",
+      "handler": "send_direct_message"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6885,
+      "method": "DELETE",
+      "declared_path": "/messages/{message_id}",
+      "handler": "delete_message"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6896,
+      "method": "POST",
+      "declared_path": "/academics/announcements",
+      "handler": "create_announcement"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6920,
+      "method": "GET",
+      "declared_path": "/attendance/sections",
+      "handler": "attendance_sections"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6938,
+      "method": "GET",
+      "declared_path": "/attendance/roster/{section_id}",
+      "handler": "attendance_roster"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 6979,
+      "method": "POST",
+      "declared_path": "/attendance/mark",
+      "handler": "mark_attendance"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 7295,
+      "method": "GET",
+      "declared_path": "/exams/sections",
+      "handler": "exam_sections"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 7318,
+      "method": "GET",
+      "declared_path": "/exams/assessments/{section_id}",
+      "handler": "exam_assessments"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 7356,
+      "method": "POST",
+      "declared_path": "/exams/assessments",
+      "handler": "create_assessment"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 7388,
+      "method": "PUT",
+      "declared_path": "/exams/assessments/{assessment_id}",
+      "handler": "update_assessment"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 7425,
+      "method": "POST",
+      "declared_path": "/exams/marks",
+      "handler": "enter_marks"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 7475,
+      "method": "POST",
+      "declared_path": "/exams/marks/publish",
+      "handler": "publish_marks"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 7590,
+      "method": "GET",
+      "declared_path": "/academic-rollover/policy",
+      "handler": "get_progression_policy"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 7596,
+      "method": "PUT",
+      "declared_path": "/academic-rollover/policy",
+      "handler": "update_progression_policy"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 7608,
+      "method": "POST",
+      "declared_path": "/exams/publish",
+      "handler": "publish_result"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 7666,
+      "method": "GET",
+      "declared_path": "/exams/timetable/{section_id}",
+      "handler": "exam_timetable"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 7705,
+      "method": "POST",
+      "declared_path": "/exams/timetable",
+      "handler": "create_exam_timetable"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 7753,
+      "method": "PUT",
+      "declared_path": "/exams/timetable/{schedule_id}",
+      "handler": "update_exam_timetable"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 7874,
+      "method": "GET",
+      "declared_path": "/academic-rollover",
+      "handler": "academic_rollovers"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 7890,
+      "method": "GET",
+      "declared_path": "/academic-rollover/readiness",
+      "handler": "academic_rollover_readiness"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 7936,
+      "method": "POST",
+      "declared_path": "/academic-rollover",
+      "handler": "start_academic_rollover"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 7979,
+      "method": "POST",
+      "declared_path": "/academic-rollover/{rollover_id}/decision",
+      "handler": "decide_academic_rollover"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 7994,
+      "method": "POST",
+      "declared_path": "/academic-rollover/{rollover_id}/submit",
+      "handler": "submit_academic_rollover"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8017,
+      "method": "POST",
+      "declared_path": "/academic-rollover/{rollover_id}/action",
+      "handler": "action_academic_rollover"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8058,
+      "method": "POST",
+      "declared_path": "/academic-rollover/{rollover_id}/execute",
+      "handler": "execute_academic_rollover"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8171,
+      "method": "GET",
+      "declared_path": "/finance/invoices",
+      "handler": "list_invoices"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8237,
+      "method": "GET",
+      "declared_path": "/finance/budget",
+      "handler": "list_budget"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8267,
+      "method": "POST",
+      "declared_path": "/finance/payment",
+      "handler": "record_payment"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8339,
+      "method": "POST",
+      "declared_path": "/finance/condonation-invoice",
+      "handler": "create_condonation_invoice"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8392,
+      "method": "GET",
+      "declared_path": "/finance/invoices/{invoice_id}/receipt.pdf",
+      "handler": "finance_payment_receipt"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8413,
+      "method": "GET",
+      "declared_path": "/finance/payments/pending",
+      "handler": "pending_payment_verification"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8428,
+      "method": "POST",
+      "declared_path": "/finance/payments/{payment_id}/clear",
+      "handler": "clear_payment"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8509,
+      "method": "POST",
+      "declared_path": "/finance/invoices/{invoice_id}/review",
+      "handler": "review_invoice"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8530,
+      "method": "GET",
+      "declared_path": "/finance/adjustments",
+      "handler": "list_adjustments"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8549,
+      "method": "POST",
+      "declared_path": "/finance/adjustments",
+      "handler": "create_adjustment"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8571,
+      "method": "GET",
+      "declared_path": "/finance/reconciliations",
+      "handler": "list_reconciliations"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8590,
+      "method": "POST",
+      "declared_path": "/finance/reconciliations",
+      "handler": "create_reconciliation"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8610,
+      "method": "GET",
+      "declared_path": "/finance/refunds",
+      "handler": "list_refunds"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8697,
+      "method": "GET",
+      "declared_path": "/finance/waiver-requests",
+      "handler": "list_waiver_requests"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8704,
+      "method": "POST",
+      "declared_path": "/finance/waiver-requests",
+      "handler": "create_waiver_request"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8747,
+      "method": "POST",
+      "declared_path": "/finance/waiver-requests/{waiver_id}/execute",
+      "handler": "execute_waiver_request"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8775,
+      "method": "POST",
+      "declared_path": "/finance/waiver-requests/{waiver_id}/resubmit",
+      "handler": "resubmit_waiver_request"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8813,
+      "method": "POST",
+      "declared_path": "/finance/refunds",
+      "handler": "create_refund"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8833,
+      "method": "POST",
+      "declared_path": "/finance/refunds/{refund_id}/decision",
+      "handler": "decide_refund"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8855,
+      "method": "POST",
+      "declared_path": "/finance/refunds/{refund_id}/execute",
+      "handler": "execute_refund"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8880,
+      "method": "GET",
+      "declared_path": "/finance/vendor-payments",
+      "handler": "list_vendor_payments"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8901,
+      "method": "POST",
+      "declared_path": "/finance/vendor-payments",
+      "handler": "create_vendor_payment"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8914,
+      "method": "POST",
+      "declared_path": "/finance/vendor-payments/{vendor_payment_id}/approve",
+      "handler": "approve_vendor_payment"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8933,
+      "method": "POST",
+      "declared_path": "/finance/vendor-payments/{vendor_payment_id}/pay",
+      "handler": "pay_vendor_payment"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8951,
+      "method": "GET",
+      "declared_path": "/finance/day-closes",
+      "handler": "list_day_closes"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 8973,
+      "method": "POST",
+      "declared_path": "/finance/day-close",
+      "handler": "create_day_close"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9006,
+      "method": "POST",
+      "declared_path": "/finance/waive",
+      "handler": "waive_fee"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9169,
+      "method": "GET",
+      "declared_path": "/fees/reference-data",
+      "handler": "fee_reference_data"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9180,
+      "method": "POST",
+      "declared_path": "/fees/reference-data/sync",
+      "handler": "sync_fee_reference_data"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9232,
+      "method": "GET",
+      "declared_path": "/fees/heads",
+      "handler": "list_fee_heads"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9240,
+      "method": "POST",
+      "declared_path": "/fees/heads",
+      "handler": "create_fee_head"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9251,
+      "method": "PUT",
+      "declared_path": "/fees/heads/{head_id}",
+      "handler": "update_fee_head"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9263,
+      "method": "PATCH",
+      "declared_path": "/fees/heads/{head_id}/status",
+      "handler": "set_fee_head_status"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9272,
+      "method": "GET",
+      "declared_path": "/fee-structures",
+      "handler": "list_fee_structures"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9282,
+      "method": "GET",
+      "declared_path": "/fee-structures/{structure_id}",
+      "handler": "get_fee_structure"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9290,
+      "method": "GET",
+      "declared_path": "/fee-structures/{structure_id}/affected-students",
+      "handler": "fee_structure_affected_students"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9363,
+      "method": "GET",
+      "declared_path": "/fee-structures/{structure_id}/impact-preview",
+      "handler": "fee_structure_impact_preview"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9409,
+      "method": "POST",
+      "declared_path": "/fee-structures",
+      "handler": "create_fee_structure"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9420,
+      "method": "PUT",
+      "declared_path": "/fee-structures/{structure_id}",
+      "handler": "update_fee_structure"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9436,
+      "method": "POST",
+      "declared_path": "/fee-structures/{structure_id}/submit",
+      "handler": "submit_fee_structure"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9463,
+      "method": "POST",
+      "declared_path": "/fee-structures/{structure_id}/publish",
+      "handler": "publish_fee_structure"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9506,
+      "method": "GET",
+      "declared_path": "/library/books",
+      "handler": "list_books"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9529,
+      "method": "POST",
+      "declared_path": "/library/books",
+      "handler": "create_book"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9544,
+      "method": "GET",
+      "declared_path": "/library/loans",
+      "handler": "list_loans"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9566,
+      "method": "POST",
+      "declared_path": "/library/issue",
+      "handler": "issue_book"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9589,
+      "method": "POST",
+      "declared_path": "/library/return/{loan_id}",
+      "handler": "return_book"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9609,
+      "method": "GET",
+      "declared_path": "/hr/leave",
+      "handler": "list_leave"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9624,
+      "method": "GET",
+      "declared_path": "/hr/jobs",
+      "handler": "list_jobs"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9633,
+      "method": "GET",
+      "declared_path": "/faculty-staff",
+      "handler": "faculty_staff"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9663,
+      "method": "GET",
+      "declared_path": "/faculty-staff/{staff_id}",
+      "handler": "faculty_profile"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9680,
+      "method": "POST",
+      "declared_path": "/hr/leave/decide",
+      "handler": "decide_leave"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9699,
+      "method": "GET",
+      "declared_path": "/assets",
+      "handler": "list_assets"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9732,
+      "method": "GET",
+      "declared_path": "/procurement",
+      "handler": "procurement"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9756,
+      "method": "GET",
+      "declared_path": "/hostel",
+      "handler": "hostel"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9774,
+      "method": "POST",
+      "declared_path": "/hostel/allocate/{alloc_id}",
+      "handler": "allocate_hostel"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9884,
+      "method": "GET",
+      "declared_path": "/transport",
+      "handler": "transport"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9898,
+      "method": "POST",
+      "declared_path": "/transport/routes",
+      "handler": "create_transport_route"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9910,
+      "method": "POST",
+      "declared_path": "/transport/stops",
+      "handler": "create_transport_stop"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9917,
+      "method": "POST",
+      "declared_path": "/transport/vehicles",
+      "handler": "create_transport_vehicle"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9927,
+      "method": "POST",
+      "declared_path": "/transport/drivers",
+      "handler": "create_transport_driver"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9955,
+      "method": "POST",
+      "declared_path": "/transport/requests",
+      "handler": "create_transport_request"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9965,
+      "method": "POST",
+      "declared_path": "/transport/allocations",
+      "handler": "create_transport_allocation"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 9979,
+      "method": "POST",
+      "declared_path": "/transport/requests/{request_id}/approve",
+      "handler": "approve_transport_request"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10001,
+      "method": "POST",
+      "declared_path": "/transport/requests/{request_id}/reject",
+      "handler": "reject_transport_request"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10011,
+      "method": "PUT",
+      "declared_path": "/transport/allocations/{allocation_id}",
+      "handler": "update_transport_allocation"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10019,
+      "method": "DELETE",
+      "declared_path": "/transport/allocations/{allocation_id}",
+      "handler": "delete_transport_allocation"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10026,
+      "method": "DELETE",
+      "declared_path": "/transport/routes/{route_id}",
+      "handler": "delete_transport_route"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10044,
+      "method": "PUT",
+      "declared_path": "/transport/routes/{route_id}",
+      "handler": "update_transport_route"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10059,
+      "method": "PUT",
+      "declared_path": "/transport/stops/{stop_id}",
+      "handler": "update_transport_stop"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10067,
+      "method": "DELETE",
+      "declared_path": "/transport/stops/{stop_id}",
+      "handler": "delete_transport_stop"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10074,
+      "method": "PUT",
+      "declared_path": "/transport/vehicles/{vehicle_id}",
+      "handler": "update_transport_vehicle"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10084,
+      "method": "DELETE",
+      "declared_path": "/transport/vehicles/{vehicle_id}",
+      "handler": "delete_transport_vehicle"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10092,
+      "method": "PUT",
+      "declared_path": "/transport/drivers/{driver_id}",
+      "handler": "update_transport_driver"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10110,
+      "method": "DELETE",
+      "declared_path": "/transport/drivers/{driver_id}",
+      "handler": "delete_transport_driver"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10130,
+      "method": "POST",
+      "declared_path": "/transport/trips/start",
+      "handler": "start_transport_trip"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10137,
+      "method": "POST",
+      "declared_path": "/transport/trips/{trip_id}/end",
+      "handler": "end_transport_trip"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10144,
+      "method": "POST",
+      "declared_path": "/transport/locations",
+      "handler": "send_transport_location"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10150,
+      "method": "GET",
+      "declared_path": "/transport/live-location/{vehicle_id}",
+      "handler": "live_transport_location"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10156,
+      "method": "GET",
+      "declared_path": "/transport/my-allocation",
+      "handler": "my_transport_allocation"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10195,
+      "method": "GET",
+      "declared_path": "/transport/driver-dashboard",
+      "handler": "transport_driver_dashboard"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10245,
+      "method": "GET",
+      "declared_path": "/research",
+      "handler": "research"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10260,
+      "method": "GET",
+      "declared_path": "/placements",
+      "handler": "placements"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10306,
+      "method": "POST",
+      "declared_path": "/placements",
+      "handler": "create_placement_drive"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10325,
+      "method": "GET",
+      "declared_path": "/grievance",
+      "handler": "grievance"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10351,
+      "method": "POST",
+      "declared_path": "/grievance",
+      "handler": "raise_complaint"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10370,
+      "method": "POST",
+      "declared_path": "/discipline/{complaint_id}/submit",
+      "handler": "submit_serious_discipline"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10388,
+      "method": "POST",
+      "declared_path": "/grievance/resolve",
+      "handler": "resolve_complaint"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10612,
+      "method": "GET",
+      "declared_path": "/governance",
+      "handler": "governance"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10678,
+      "method": "PUT",
+      "declared_path": "/governance/{semester_key}",
+      "handler": "update_governance_dashboard"
+    },
+    {
+      "source": "backend\\domain_api.py",
+      "line": 10775,
+      "method": "GET",
+      "declared_path": "/admin/users",
+      "handler": "admin_users"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 178,
+      "method": "GET",
+      "declared_path": "/academics/teaching-allocations",
+      "handler": "list_teaching_allocations"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 192,
+      "method": "GET",
+      "declared_path": "/academics/teaching-allocation-candidates",
+      "handler": "teaching_allocation_candidates"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 207,
+      "method": "POST",
+      "declared_path": "/academics/teaching-allocations",
+      "handler": "create_teaching_allocation"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 236,
+      "method": "PUT",
+      "declared_path": "/academics/teaching-allocations/{allocation_id}",
+      "handler": "update_teaching_allocation"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 260,
+      "method": "POST",
+      "declared_path": "/academics/teaching-allocations/{allocation_id}/activate",
+      "handler": "activate_teaching_allocation"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 278,
+      "method": "POST",
+      "declared_path": "/academics/teaching-allocations/{allocation_id}/end",
+      "handler": "end_teaching_allocation"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 335,
+      "method": "GET",
+      "declared_path": "/faculty/assignments",
+      "handler": "faculty_assignments"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 344,
+      "method": "POST",
+      "declared_path": "/faculty/assignments",
+      "handler": "create_faculty_assignment"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 361,
+      "method": "PUT",
+      "declared_path": "/faculty/assignments/{assignment_id}",
+      "handler": "update_faculty_assignment"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 382,
+      "method": "GET",
+      "declared_path": "/faculty/assignments/{assignment_id}/submissions",
+      "handler": "faculty_assignment_submissions"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 397,
+      "method": "POST",
+      "declared_path": "/faculty/assignment-submissions/{submission_id}/evaluate",
+      "handler": "evaluate_assignment_submission"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 444,
+      "method": "GET",
+      "declared_path": "/faculty/class-sessions",
+      "handler": "faculty_class_sessions"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 460,
+      "method": "POST",
+      "declared_path": "/faculty/class-sessions/{session_id}/check-in",
+      "handler": "check_in_class_session"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 479,
+      "method": "POST",
+      "declared_path": "/faculty/class-sessions/{session_id}/finalize-attendance",
+      "handler": "finalize_class_session_attendance"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 571,
+      "method": "POST",
+      "declared_path": "/attendance/corrections",
+      "handler": "create_attendance_correction"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 596,
+      "method": "GET",
+      "declared_path": "/attendance/corrections",
+      "handler": "list_attendance_corrections"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 604,
+      "method": "PUT",
+      "declared_path": "/attendance/corrections/{correction_id}",
+      "handler": "update_returned_correction"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 617,
+      "method": "POST",
+      "declared_path": "/attendance/corrections/{correction_id}/resubmit",
+      "handler": "resubmit_attendance_correction"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 656,
+      "method": "POST",
+      "declared_path": "/attendance/condonation",
+      "handler": "create_attendance_condonation"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 719,
+      "method": "POST",
+      "declared_path": "/attendance/corrections/{correction_id}/decide",
+      "handler": "decide_attendance_correction"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 797,
+      "method": "POST",
+      "declared_path": "/exams/marks/submit",
+      "handler": "submit_marks_for_review"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 833,
+      "method": "GET",
+      "declared_path": "/exams/marks/submissions",
+      "handler": "marks_submissions"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 845,
+      "method": "POST",
+      "declared_path": "/exams/marks/submissions/{assessment_id}/decide",
+      "handler": "decide_marks_submission"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 989,
+      "method": "GET",
+      "declared_path": "/faculty/leave-requests",
+      "handler": "faculty_leave_requests"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 1003,
+      "method": "POST",
+      "declared_path": "/faculty/leave-requests",
+      "handler": "create_faculty_leave"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 1022,
+      "method": "PUT",
+      "declared_path": "/faculty/leave-requests/{leave_id}",
+      "handler": "update_faculty_leave"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 1044,
+      "method": "POST",
+      "declared_path": "/faculty/leave-requests/{leave_id}/cancel",
+      "handler": "cancel_faculty_leave"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 1061,
+      "method": "POST",
+      "declared_path": "/faculty/leave-requests/{leave_id}/decide",
+      "handler": "decide_faculty_leave"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 1162,
+      "method": "GET",
+      "declared_path": "/faculty/research/projects",
+      "handler": "faculty_research_projects"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 1169,
+      "method": "GET",
+      "declared_path": "/faculty/research/projects/{project_id}",
+      "handler": "faculty_research_project"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 1175,
+      "method": "POST",
+      "declared_path": "/faculty/research/projects",
+      "handler": "create_research_project"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 1186,
+      "method": "PUT",
+      "declared_path": "/faculty/research/projects/{project_id}",
+      "handler": "update_research_project"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 1198,
+      "method": "POST",
+      "declared_path": "/faculty/research/projects/{project_id}/start",
+      "handler": "start_research_project"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 1206,
+      "method": "POST",
+      "declared_path": "/faculty/research/projects/{project_id}/progress",
+      "handler": "add_research_progress"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 1216,
+      "method": "POST",
+      "declared_path": "/faculty/research/projects/{project_id}/milestones",
+      "handler": "add_research_milestone"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 1225,
+      "method": "POST",
+      "declared_path": "/faculty/research/projects/{project_id}/milestones/{milestone_id}/complete",
+      "handler": "complete_research_milestone"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 1235,
+      "method": "POST",
+      "declared_path": "/faculty/research/projects/{project_id}/complete",
+      "handler": "complete_research_project"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 1256,
+      "method": "GET",
+      "declared_path": "/faculty/research/publications",
+      "handler": "faculty_research_publications"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 1262,
+      "method": "POST",
+      "declared_path": "/faculty/research/publications",
+      "handler": "create_research_publication"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 1271,
+      "method": "PUT",
+      "declared_path": "/faculty/research/publications/{publication_id}",
+      "handler": "update_research_publication"
+    },
+    {
+      "source": "backend\\faculty_api.py",
+      "line": 1280,
+      "method": "POST",
+      "declared_path": "/faculty/research/publications/{publication_id}/publish",
+      "handler": "publish_research_publication"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 93,
+      "method": "GET",
+      "declared_path": "/faculty/self-check-in",
+      "handler": "faculty_self_check_in_status"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 107,
+      "method": "POST",
+      "declared_path": "/faculty/self-check-in",
+      "handler": "faculty_self_check_in"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 121,
+      "method": "GET",
+      "declared_path": "/faculty/digital-id",
+      "handler": "faculty_digital_id"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 151,
+      "method": "GET",
+      "declared_path": "/student/assignments",
+      "handler": "student_assignments"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 159,
+      "method": "GET",
+      "declared_path": "/student/assignments/{assignment_id}",
+      "handler": "student_assignment_detail"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 165,
+      "method": "POST",
+      "declared_path": "/student/assignments/{assignment_id}/submit",
+      "handler": "submit_student_assignment"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 187,
+      "method": "GET",
+      "declared_path": "/faculty/materials",
+      "handler": "faculty_materials"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 195,
+      "method": "GET",
+      "declared_path": "/faculty/assessment/{assessment_id}/marks",
+      "handler": "faculty_assessment_marks"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 229,
+      "method": "POST",
+      "declared_path": "/faculty/materials",
+      "handler": "create_faculty_material"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 240,
+      "method": "GET",
+      "declared_path": "/student/materials",
+      "handler": "student_materials"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 275,
+      "method": "GET",
+      "declared_path": "/faculty/mentees",
+      "handler": "faculty_mentees"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 285,
+      "method": "GET",
+      "declared_path": "/faculty/mentees/{student_id}",
+      "handler": "faculty_mentee_detail"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 389,
+      "method": "GET",
+      "declared_path": "/faculty/announcements",
+      "handler": "faculty_announcements"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 419,
+      "method": "GET",
+      "declared_path": "/faculty/mentoring-cases",
+      "handler": "faculty_mentoring_cases"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 436,
+      "method": "GET",
+      "declared_path": "/faculty/mentoring-cases/{case_id}",
+      "handler": "faculty_mentoring_case"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 450,
+      "method": "POST",
+      "declared_path": "/faculty/mentees/{student_id}/mentoring-cases",
+      "handler": "create_mentoring_case"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 466,
+      "method": "PUT",
+      "declared_path": "/faculty/mentoring-cases/{case_id}",
+      "handler": "update_mentoring_case"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 490,
+      "method": "POST",
+      "declared_path": "/faculty/mentoring-cases/{case_id}/notes",
+      "handler": "add_mentoring_note"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 501,
+      "method": "POST",
+      "declared_path": "/faculty/mentoring-cases/{case_id}/follow-ups",
+      "handler": "schedule_mentoring_follow_up"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 512,
+      "method": "POST",
+      "declared_path": "/faculty/mentoring-cases/{case_id}/follow-ups/{follow_up_id}/complete",
+      "handler": "complete_mentoring_follow_up"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 524,
+      "method": "POST",
+      "declared_path": "/faculty/mentoring-cases/{case_id}/refer",
+      "handler": "refer_mentoring_case"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 539,
+      "method": "POST",
+      "declared_path": "/faculty/mentoring-cases/{case_id}/close",
+      "handler": "close_mentoring_case"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 550,
+      "method": "GET",
+      "declared_path": "/faculty/academic-risk",
+      "handler": "faculty_academic_risk"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 560,
+      "method": "GET",
+      "declared_path": "/faculty/course-coordination",
+      "handler": "faculty_course_coordination"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 570,
+      "method": "GET",
+      "declared_path": "/faculty/course-registrations",
+      "handler": "faculty_course_registrations"
+    },
+    {
+      "source": "backend\\faculty_portal_api.py",
+      "line": 582,
+      "method": "POST",
+      "declared_path": "/faculty/course-registrations/{enrollment_id}/escalate",
+      "handler": "escalate_course_registration"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 83,
+      "method": "GET",
+      "declared_path": "/dashboard",
+      "handler": "dashboard"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 87,
+      "method": "GET",
+      "declared_path": "/visitors",
+      "handler": "visitors"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 90,
+      "method": "POST",
+      "declared_path": "/visitors",
+      "handler": "create_visitor"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 101,
+      "method": "PUT",
+      "declared_path": "/visitors/{id}",
+      "handler": "update_visitor"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 111,
+      "method": "POST",
+      "declared_path": "/visitors/{id}/status",
+      "handler": "visitor_status"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 122,
+      "method": "DELETE",
+      "declared_path": "/visitors/{id}",
+      "handler": "delete_visitor"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 129,
+      "method": "GET",
+      "declared_path": "/visitors/history",
+      "handler": "visitor_history"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 135,
+      "method": "POST",
+      "declared_path": "/visitors/{id}/host-decision",
+      "handler": "host_decision"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 143,
+      "method": "POST",
+      "declared_path": "/visitors/{id}/security",
+      "handler": "security_review"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 154,
+      "method": "GET",
+      "declared_path": "/passes/{pass_number}/validate",
+      "handler": "validate_pass"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 159,
+      "method": "POST",
+      "declared_path": "/passes/{pass_number}/scan",
+      "handler": "scan_pass"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 174,
+      "method": "GET",
+      "declared_path": "/reports",
+      "handler": "reports"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 178,
+      "method": "GET",
+      "declared_path": "/visitors/{id}/qr",
+      "handler": "visitor_qr"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 185,
+      "method": "GET",
+      "declared_path": "/appointments",
+      "handler": "appointments"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 188,
+      "method": "POST",
+      "declared_path": "/appointments",
+      "handler": "create_appointment"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 191,
+      "method": "POST",
+      "declared_path": "/appointments/{id}/status",
+      "handler": "appointment_status"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 196,
+      "method": "GET",
+      "declared_path": "/tickets",
+      "handler": "tickets"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 199,
+      "method": "POST",
+      "declared_path": "/tickets",
+      "handler": "create_ticket"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 205,
+      "method": "POST",
+      "declared_path": "/tickets/{id}/update",
+      "handler": "update_ticket"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 214,
+      "method": "GET",
+      "declared_path": "/calls",
+      "handler": "calls"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 216,
+      "method": "POST",
+      "declared_path": "/calls",
+      "handler": "create_call"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 220,
+      "method": "GET",
+      "declared_path": "/directory",
+      "handler": "directory"
+    },
+    {
+      "source": "backend\\frontdesk_api.py",
+      "line": 225,
+      "method": "GET",
+      "declared_path": "/employees",
+      "handler": "employees"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 153,
+      "method": "GET",
+      "declared_path": "/policies",
+      "handler": "policies"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 160,
+      "method": "GET",
+      "declared_path": "/inbox",
+      "handler": "decision_inbox"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 195,
+      "method": "GET",
+      "declared_path": "/my-requests",
+      "handler": "my_requests"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 233,
+      "method": "POST",
+      "declared_path": "/my-requests/{proposal_id}/transition",
+      "handler": "transition_my_request"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 249,
+      "method": "POST",
+      "declared_path": "/proposals/{proposal_id}/reviewer",
+      "handler": "assign_reviewer"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 263,
+      "method": "POST",
+      "declared_path": "/proposals/{proposal_id}/transition",
+      "handler": "proposal_transition"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 277,
+      "method": "POST",
+      "declared_path": "/documents",
+      "handler": "upload_document"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 292,
+      "method": "GET",
+      "declared_path": "/documents/{entity_type}/{entity_id}",
+      "handler": "documents"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 299,
+      "method": "GET",
+      "declared_path": "/notifications/outcomes",
+      "handler": "notification_outcomes"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 306,
+      "method": "POST",
+      "declared_path": "/records",
+      "handler": "create_controlled_record"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 322,
+      "method": "GET",
+      "declared_path": "/records/{record_type}/{entity_ref}",
+      "handler": "controlled_records"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 329,
+      "method": "GET",
+      "declared_path": "/exceptions",
+      "handler": "exception_workflows"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 336,
+      "method": "POST",
+      "declared_path": "/exceptions/{exception_id}/transition",
+      "handler": "exception_transition"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 378,
+      "method": "POST",
+      "declared_path": "/curriculum/versions",
+      "handler": "create_curriculum_version"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 403,
+      "method": "POST",
+      "declared_path": "/curriculum/versions/superadmin-publish",
+      "handler": "superadmin_publish_curriculum"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 429,
+      "method": "GET",
+      "declared_path": "/curriculum/versions",
+      "handler": "curriculum_versions"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 438,
+      "method": "GET",
+      "declared_path": "/curriculum/versions/{version_id}/compare/{other_id}",
+      "handler": "compare_curriculum_versions"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 451,
+      "method": "POST",
+      "declared_path": "/curriculum/versions/{version_id}/publish",
+      "handler": "publish_curriculum_version"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 474,
+      "method": "POST",
+      "declared_path": "/calendar/versions",
+      "handler": "create_calendar_version"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 486,
+      "method": "GET",
+      "declared_path": "/calendar/versions",
+      "handler": "calendar_versions"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 493,
+      "method": "POST",
+      "declared_path": "/calendar/versions/{version_id}/publish",
+      "handler": "publish_calendar_version"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 506,
+      "method": "POST",
+      "declared_path": "/calendar/versions/{version_id}/acknowledge/{downstream}",
+      "handler": "acknowledge_calendar_impact"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 516,
+      "method": "POST",
+      "declared_path": "/program/assessments",
+      "handler": "assess_program"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 529,
+      "method": "GET",
+      "declared_path": "/program/assessments/{proposal_id}",
+      "handler": "program_assessment"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 542,
+      "method": "POST",
+      "declared_path": "/faculty/availability",
+      "handler": "set_faculty_availability"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 554,
+      "method": "POST",
+      "declared_path": "/faculty/workload-rules",
+      "handler": "set_workload_rule"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 565,
+      "method": "GET",
+      "declared_path": "/faculty/workload",
+      "handler": "faculty_workload"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 565,
+      "method": "GET",
+      "declared_path": "/faculty/workload/{term}",
+      "handler": "faculty_workload"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 581,
+      "method": "POST",
+      "declared_path": "/faculty/conflicts",
+      "handler": "create_faculty_conflict"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 592,
+      "method": "GET",
+      "declared_path": "/faculty/conflicts",
+      "handler": "faculty_conflicts"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 599,
+      "method": "POST",
+      "declared_path": "/faculty/conflicts/{exception_id}/approve",
+      "handler": "approve_faculty_conflict"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 611,
+      "method": "GET",
+      "declared_path": "/timetable/conflicts",
+      "handler": "timetable_conflicts"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 641,
+      "method": "POST",
+      "declared_path": "/delivery/plans",
+      "handler": "create_teaching_plan"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 651,
+      "method": "POST",
+      "declared_path": "/delivery/plans/{plan_id}/progress",
+      "handler": "add_syllabus_progress"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 660,
+      "method": "POST",
+      "declared_path": "/delivery/milestones",
+      "handler": "create_milestone"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 668,
+      "method": "POST",
+      "declared_path": "/delivery/completions",
+      "handler": "update_course_completion"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 680,
+      "method": "POST",
+      "declared_path": "/delivery/exceptions",
+      "handler": "create_delivery_exception"
+    },
+    {
+      "source": "backend\\governance_api.py",
+      "line": 688,
+      "method": "GET",
+      "declared_path": "/delivery/monitoring",
+      "handler": "delivery_monitoring"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 327,
+      "method": "GET",
+      "declared_path": "",
+      "handler": "list_institutes"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 336,
+      "method": "GET",
+      "declared_path": "/workspace-options",
+      "handler": "workspace_options"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 345,
+      "method": "POST",
+      "declared_path": "/workspace-options/{institute_id}/switch",
+      "handler": "switch_institute_workspace"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 359,
+      "method": "GET",
+      "declared_path": "/email-status",
+      "handler": "email_status"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 393,
+      "method": "POST",
+      "declared_path": "",
+      "handler": "create_institute"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 406,
+      "method": "POST",
+      "declared_path": "/{institute_id}/retry",
+      "handler": "retry_provisioning"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 420,
+      "method": "POST",
+      "declared_path": "/{institute_id}/open-workspace",
+      "handler": "open_institute_workspace"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 439,
+      "method": "GET",
+      "declared_path": "/{institute_id}/employees",
+      "handler": "list_employees"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 455,
+      "method": "GET",
+      "declared_path": "/{institute_id}/departments",
+      "handler": "list_departments"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 467,
+      "method": "POST",
+      "declared_path": "/{institute_id}/departments",
+      "handler": "create_department"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 485,
+      "method": "PUT",
+      "declared_path": "/{institute_id}/departments/{department_id}",
+      "handler": "update_department"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 503,
+      "method": "DELETE",
+      "declared_path": "/{institute_id}/departments/{department_id}",
+      "handler": "deactivate_department"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 550,
+      "method": "POST",
+      "declared_path": "/{institute_id}/departments/{department_id}/reassign-hod",
+      "handler": "reassign_hod"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 587,
+      "method": "POST",
+      "declared_path": "/{institute_id}/retry-email",
+      "handler": "retry_email"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 609,
+      "method": "POST",
+      "declared_path": "/{institute_id}/employees",
+      "handler": "create_employee"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 724,
+      "method": "GET",
+      "declared_path": "/faculty-onboarding/options",
+      "handler": "faculty_onboarding_options"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 734,
+      "method": "POST",
+      "declared_path": "/faculty-onboarding",
+      "handler": "faculty_onboarding"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 783,
+      "method": "GET",
+      "declared_path": "/faculty-onboarding/{employee_id}",
+      "handler": "faculty_registration_details"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 798,
+      "method": "GET",
+      "declared_path": "/faculty-onboarding/{employee_id}/documents/{document_id}",
+      "handler": "faculty_registration_document"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 813,
+      "method": "PUT",
+      "declared_path": "/{institute_id}/employees/{employee_id}",
+      "handler": "update_employee"
+    },
+    {
+      "source": "backend\\institutes.py",
+      "line": 838,
+      "method": "DELETE",
+      "declared_path": "/{institute_id}/employees/{employee_id}",
+      "handler": "deactivate_employee"
+    },
+    {
+      "source": "backend\\integrations_api.py",
+      "line": 95,
+      "method": "GET",
+      "declared_path": "",
+      "handler": "list_integrations"
+    },
+    {
+      "source": "backend\\integrations_api.py",
+      "line": 115,
+      "method": "POST",
+      "declared_path": "/toggle",
+      "handler": "toggle_integration"
+    },
+    {
+      "source": "backend\\integrations_api.py",
+      "line": 148,
+      "method": "POST",
+      "declared_path": "/sync",
+      "handler": "sync_integration"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 754,
+      "method": "POST",
+      "declared_path": "/api/auth/login",
+      "handler": "login"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 927,
+      "method": "GET",
+      "declared_path": "/api/me",
+      "handler": "me"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 955,
+      "method": "POST",
+      "declared_path": "/api/auth/switch-role",
+      "handler": "switch_role"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 982,
+      "method": "GET",
+      "declared_path": "/api/catalog",
+      "handler": "catalog"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 987,
+      "method": "GET",
+      "declared_path": "/api/directory/offices",
+      "handler": "offices"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 998,
+      "method": "GET",
+      "declared_path": "/api/directory/office/{n}",
+      "handler": "office_detail"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 1020,
+      "method": "GET",
+      "declared_path": "/api/directory/roles",
+      "handler": "all_roles"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 1027,
+      "method": "GET",
+      "declared_path": "/api/stats",
+      "handler": "stats"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 1042,
+      "method": "GET",
+      "declared_path": "/api/matrices/rbac",
+      "handler": "rbac_matrix"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 1053,
+      "method": "GET",
+      "declared_path": "/api/matrices/approval",
+      "handler": "approval_matrix"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 1058,
+      "method": "GET",
+      "declared_path": "/api/matrices/scope",
+      "handler": "scope_matrix"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 1090,
+      "method": "GET",
+      "declared_path": "/api/workflows/processes",
+      "handler": "workflow_processes"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 1566,
+      "method": "GET",
+      "declared_path": "/api/bop",
+      "handler": "list_bops"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 1579,
+      "method": "POST",
+      "declared_path": "/api/bop",
+      "handler": "create_bop"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 1597,
+      "method": "PUT",
+      "declared_path": "/api/bop/{plan_id}",
+      "handler": "update_bop"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 1631,
+      "method": "POST",
+      "declared_path": "/api/bop/{plan_id}/submit",
+      "handler": "submit_bop"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 1636,
+      "method": "POST",
+      "declared_path": "/api/bop/{plan_id}/resubmit",
+      "handler": "resubmit_bop"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 1649,
+      "method": "POST",
+      "declared_path": "/api/workflows/start",
+      "handler": "start_workflow"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 1738,
+      "method": "POST",
+      "declared_path": "/api/workflows/decide",
+      "handler": "decide_workflow"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 2072,
+      "method": "GET",
+      "declared_path": "/api/workflows",
+      "handler": "list_workflows"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 2136,
+      "method": "GET",
+      "declared_path": "/api/workflows/{wid}",
+      "handler": "get_workflow"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 2156,
+      "method": "GET",
+      "declared_path": "/api/approvals/chairman",
+      "handler": "chairman_approvals"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 2311,
+      "method": "POST",
+      "declared_path": "/api/approvals/chairman/initiate",
+      "handler": "initiate_chairman_request"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 2340,
+      "method": "POST",
+      "declared_path": "/api/delegations",
+      "handler": "create_delegation"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 2366,
+      "method": "GET",
+      "declared_path": "/api/delegations",
+      "handler": "list_delegations"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 2374,
+      "method": "POST",
+      "declared_path": "/api/delegations/{did}/revoke",
+      "handler": "revoke_delegation"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 2480,
+      "method": "GET",
+      "declared_path": "/api/delegations/chairman",
+      "handler": "chairman_delegations"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 2597,
+      "method": "GET",
+      "declared_path": "/api/frontdesk/delegations",
+      "handler": "frontdesk_delegations"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 2612,
+      "method": "POST",
+      "declared_path": "/api/delegations/chairman",
+      "handler": "create_chairman_delegation"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 2777,
+      "method": "POST",
+      "declared_path": "/api/authz/check",
+      "handler": "authz_check"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 2798,
+      "method": "GET",
+      "declared_path": "/api/authz/my-permissions",
+      "handler": "my_permissions"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 2816,
+      "method": "GET",
+      "declared_path": "/api/notifications",
+      "handler": "get_notifications"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 2837,
+      "method": "POST",
+      "declared_path": "/api/notifications/{nid}/read",
+      "handler": "read_notification"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 2849,
+      "method": "GET",
+      "declared_path": "/api/audit",
+      "handler": "get_audit"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 2864,
+      "method": "GET",
+      "declared_path": "/api/audit/verify",
+      "handler": "verify_audit"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 2886,
+      "method": "GET",
+      "declared_path": "/api/dashboard",
+      "handler": "dashboard"
+    },
+    {
+      "source": "backend\\main.py",
+      "line": 2928,
+      "method": "GET",
+      "declared_path": "/api/health",
+      "handler": "health"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 358,
+      "method": "POST",
+      "declared_path": "/student/fees/challans",
+      "handler": "create_student_challan"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 389,
+      "method": "GET",
+      "declared_path": "/student/fees/challans/{challan_id}/pdf",
+      "handler": "student_challan_pdf"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 401,
+      "method": "GET",
+      "declared_path": "/student/fees/challans",
+      "handler": "student_challans"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 421,
+      "method": "POST",
+      "declared_path": "/student/fees/offline-proofs",
+      "handler": "submit_offline_proof"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 469,
+      "method": "GET",
+      "declared_path": "/whoami",
+      "handler": "whoami"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 2387,
+      "method": "GET",
+      "declared_path": "/student/home",
+      "handler": "student_home"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 2451,
+      "method": "GET",
+      "declared_path": "/student/courses",
+      "handler": "student_courses"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 2457,
+      "method": "GET",
+      "declared_path": "/student/curriculum-execution",
+      "handler": "student_curriculum_execution"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 2488,
+      "method": "PUT",
+      "declared_path": "/student/courses/{section_id}/view",
+      "handler": "update_student_course_view"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 2532,
+      "method": "GET",
+      "declared_path": "/student/attendance",
+      "handler": "student_attendance"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 2695,
+      "method": "GET",
+      "declared_path": "/student/results",
+      "handler": "student_results"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 2717,
+      "method": "GET",
+      "declared_path": "/student/examinations",
+      "handler": "student_examinations"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 2738,
+      "method": "GET",
+      "declared_path": "/student/scores",
+      "handler": "student_scores"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 2770,
+      "method": "POST",
+      "declared_path": "/student/fees/razorpay/order",
+      "handler": "create_razorpay_order"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 2795,
+      "method": "POST",
+      "declared_path": "/student/fees/razorpay/verify",
+      "handler": "verify_razorpay_payment"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 2823,
+      "method": "GET",
+      "declared_path": "/student/fees/invoices/{invoice_id}/receipt.pdf",
+      "handler": "student_fee_receipt"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 2828,
+      "method": "GET",
+      "declared_path": "/student/fees",
+      "handler": "student_fees"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 2882,
+      "method": "GET",
+      "declared_path": "/student/digital-id",
+      "handler": "student_digital_id"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 2887,
+      "method": "GET",
+      "declared_path": "/student/today-classes",
+      "handler": "student_today_classes"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 2892,
+      "method": "GET",
+      "declared_path": "/student/tasks",
+      "handler": "student_tasks"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 2897,
+      "method": "GET",
+      "declared_path": "/student/upcoming-assessments",
+      "handler": "student_upcoming_assessments"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 2903,
+      "method": "GET",
+      "declared_path": "/student/announcements",
+      "handler": "student_announcements"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 2908,
+      "method": "GET",
+      "declared_path": "/student/calendar",
+      "handler": "student_calendar"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 3256,
+      "method": "POST",
+      "declared_path": "/student/calendar/personal",
+      "handler": "create_student_calendar_personal_event"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 3284,
+      "method": "PUT",
+      "declared_path": "/student/calendar/personal/{event_id}",
+      "handler": "update_student_calendar_personal_event"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 3318,
+      "method": "DELETE",
+      "declared_path": "/student/calendar/personal/{event_id}",
+      "handler": "delete_student_calendar_personal_event"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 3340,
+      "method": "GET",
+      "declared_path": "/student/library-loans",
+      "handler": "student_library_loans"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 3359,
+      "method": "GET",
+      "declared_path": "/payroll/runs",
+      "handler": "payroll_runs"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 3495,
+      "method": "POST",
+      "declared_path": "/payroll/runs",
+      "handler": "create_payroll_run"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 3550,
+      "method": "GET",
+      "declared_path": "/payroll/runs/{run_id}",
+      "handler": "payroll_run_details"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 3599,
+      "method": "POST",
+      "declared_path": "/payroll/entries/{entry_id}/status",
+      "handler": "update_payroll_entry_status"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 3653,
+      "method": "POST",
+      "declared_path": "/payroll/entries/{entry_id}/pay",
+      "handler": "pay_salary"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 3659,
+      "method": "POST",
+      "declared_path": "/payroll/entries/{entry_id}/reconcile",
+      "handler": "reconcile_salary"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 3665,
+      "method": "GET",
+      "declared_path": "/payroll/me",
+      "handler": "my_payroll"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 3842,
+      "method": "GET",
+      "declared_path": "/faculty/home",
+      "handler": "faculty_home"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 4071,
+      "method": "GET",
+      "declared_path": "/faculty/sections",
+      "handler": "faculty_sections"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 4165,
+      "method": "GET",
+      "declared_path": "/faculty/profile",
+      "handler": "faculty_self_profile"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 4172,
+      "method": "PUT",
+      "declared_path": "/faculty/profile",
+      "handler": "update_faculty_self_profile"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 4191,
+      "method": "GET",
+      "declared_path": "/faculty/schedule",
+      "handler": "faculty_schedule"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 4449,
+      "method": "GET",
+      "declared_path": "/faculty/schedule/download",
+      "handler": "download_faculty_schedule"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 4458,
+      "method": "GET",
+      "declared_path": "/faculty/section/{section_id}/students",
+      "handler": "faculty_section_students"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 4485,
+      "method": "GET",
+      "declared_path": "/parent/home",
+      "handler": "parent_home"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 4513,
+      "method": "GET",
+      "declared_path": "/parent/fees/invoices/{invoice_id}/receipt.pdf",
+      "handler": "parent_fee_receipt"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 4521,
+      "method": "POST",
+      "declared_path": "/parent/fees/razorpay/order",
+      "handler": "parent_create_razorpay_order"
+    },
+    {
+      "source": "backend\\portal_api.py",
+      "line": 4537,
+      "method": "POST",
+      "declared_path": "/parent/fees/razorpay/verify",
+      "handler": "parent_verify_razorpay_payment"
+    },
+    {
+      "source": "backend\\sms_api.py",
+      "line": 78,
+      "method": "POST",
+      "declared_path": "/send",
+      "handler": "send_sms"
+    },
+    {
+      "source": "backend\\specialist_api.py",
+      "line": 43,
+      "method": "GET",
+      "declared_path": "/queue",
+      "handler": "queue"
+    },
+    {
+      "source": "backend\\specialist_api.py",
+      "line": 51,
+      "method": "GET",
+      "declared_path": "/{requirement_id}",
+      "handler": "specialist_detail"
+    },
+    {
+      "source": "backend\\specialist_api.py",
+      "line": 60,
+      "method": "POST",
+      "declared_path": "/{requirement_id}",
+      "handler": "create_specialist_record"
+    },
+    {
+      "source": "backend\\specialist_api.py",
+      "line": 81,
+      "method": "POST",
+      "declared_path": "/{requirement_id}/update",
+      "handler": "update_specialist_record"
+    },
+    {
+      "source": "backend\\specialist_api.py",
+      "line": 119,
+      "method": "POST",
+      "declared_path": "/hr/promotions",
+      "handler": "create_promotion"
+    },
+    {
+      "source": "backend\\specialist_api.py",
+      "line": 141,
+      "method": "POST",
+      "declared_path": "/hr/promotions/{promotion_id}/execute",
+      "handler": "execute_promotion"
+    },
+    {
+      "source": "backend\\specialist_api.py",
+      "line": 166,
+      "method": "POST",
+      "declared_path": "/{requirement_id}/purchase-order",
+      "handler": "issue_purchase_order"
+    },
+    {
+      "source": "backend\\student_sections_api.py",
+      "line": 98,
+      "method": "GET",
+      "declared_path": "",
+      "handler": "list_student_sections"
+    },
+    {
+      "source": "backend\\student_sections_api.py",
+      "line": 108,
+      "method": "POST",
+      "declared_path": "",
+      "handler": "create_student_section"
+    },
+    {
+      "source": "backend\\student_sections_api.py",
+      "line": 132,
+      "method": "PATCH",
+      "declared_path": "/{identifier}/context",
+      "handler": "correct_section_context"
+    },
+    {
+      "source": "backend\\student_sections_api.py",
+      "line": 167,
+      "method": "GET",
+      "declared_path": "/{identifier}",
+      "handler": "student_section_detail"
+    },
+    {
+      "source": "backend\\student_sections_api.py",
+      "line": 240,
+      "method": "POST",
+      "declared_path": "/{identifier}/subjects",
+      "handler": "add_student_section_subjects"
+    },
+    {
+      "source": "backend\\student_sections_api.py",
+      "line": 279,
+      "method": "POST",
+      "declared_path": "/{identifier}/members",
+      "handler": "add_student_section_members"
+    }
+  ],
+  "tables": [
+    {
+      "table": "administrative_plans",
+      "class": "AdministrativePlan",
+      "source": "backend\\administration_models.py"
+    },
+    {
+      "table": "administrative_plan_activities",
+      "class": "AdministrativePlanActivity",
+      "source": "backend\\administration_models.py"
+    },
+    {
+      "table": "administrative_plan_transitions",
+      "class": "AdministrativePlanTransition",
+      "source": "backend\\administration_models.py"
+    },
+    {
+      "table": "administrative_requirements",
+      "class": "AdministrativeRequirement",
+      "source": "backend\\administration_models.py"
+    },
+    {
+      "table": "administrative_assignments",
+      "class": "AdministrativeAssignment",
+      "source": "backend\\administration_models.py"
+    },
+    {
+      "table": "administrative_transitions",
+      "class": "AdministrativeTransition",
+      "source": "backend\\administration_models.py"
+    },
+    {
+      "table": "administrative_comments",
+      "class": "AdministrativeComment",
+      "source": "backend\\administration_models.py"
+    },
+    {
+      "table": "administrative_evidence",
+      "class": "AdministrativeEvidence",
+      "source": "backend\\administration_models.py"
+    },
+    {
+      "table": "administrative_evidence_policies",
+      "class": "AdministrativeEvidencePolicy",
+      "source": "backend\\administration_models.py"
+    },
+    {
+      "table": "administrative_closures",
+      "class": "AdministrativeClosure",
+      "source": "backend\\administration_models.py"
+    },
+    {
+      "table": "administrative_approval_policies",
+      "class": "AdministrativeApprovalPolicy",
+      "source": "backend\\administration_models.py"
+    },
+    {
+      "table": "administrative_routing_rules",
+      "class": "AdministrativeRoutingRule",
+      "source": "backend\\administration_models.py"
+    },
+    {
+      "table": "administrative_approvals",
+      "class": "AdministrativeApproval",
+      "source": "backend\\administration_models.py"
+    },
+    {
+      "table": "administrative_slas",
+      "class": "AdministrativeSla",
+      "source": "backend\\administration_models.py"
+    },
+    {
+      "table": "administrative_sla_policies",
+      "class": "AdministrativeSlaPolicy",
+      "source": "backend\\administration_models.py"
+    },
+    {
+      "table": "administrative_outbox_events",
+      "class": "AdministrativeOutboxEvent",
+      "source": "backend\\administration_models.py"
+    },
+    {
+      "table": "administrative_executions",
+      "class": "AdministrativeExecution",
+      "source": "backend\\administration_models.py"
+    },
+    {
+      "table": "administrative_finance_reservations",
+      "class": "AdministrativeFinanceReservation",
+      "source": "backend\\administration_models.py"
+    },
+    {
+      "table": "administrative_finance_commitments",
+      "class": "AdministrativeFinanceCommitment",
+      "source": "backend\\administration_models.py"
+    },
+    {
+      "table": "departments",
+      "class": "Department",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "schools",
+      "class": "School",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "programs",
+      "class": "Program",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "courses",
+      "class": "Course",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "course_offerings",
+      "class": "CourseOffering",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "course_offering_hod_inputs",
+      "class": "HODInput",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "timetable_plan_workflows",
+      "class": "TimetablePlanWorkflow",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "timetable_conflicts",
+      "class": "TimetableConflict",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "curriculum_execution_issues",
+      "class": "CurriculumExecutionIssue",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "class_session_checkins",
+      "class": "ClassSessionCheckIn",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "student_sections",
+      "class": "StudentSection",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "student_section_members",
+      "class": "StudentSectionMember",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "sections",
+      "class": "Section",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "teaching_allocations",
+      "class": "TeachingAllocation",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "course_materials",
+      "class": "CourseMaterial",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "students",
+      "class": "Student",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "student_calendar_events",
+      "class": "StudentCalendarEvent",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "student_course_view_preferences",
+      "class": "StudentCourseViewPreference",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "staff_members",
+      "class": "StaffMember",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "faculty_registrations",
+      "class": "FacultyRegistration",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "faculty_documents",
+      "class": "FacultyDocument",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "payroll_employees",
+      "class": "PayrollEmployee",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "payroll_salary_structures",
+      "class": "PayrollSalaryStructure",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "payroll_runs",
+      "class": "PayrollRun",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "payroll_entries",
+      "class": "PayrollEntry",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "payroll_payslips",
+      "class": "PayrollPayslip",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "payroll_payment_postings",
+      "class": "PayrollPaymentPosting",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "staff_check_ins",
+      "class": "StaffCheckIn",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "mentor_assignments",
+      "class": "MentorAssignment",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "mentoring_cases",
+      "class": "MentoringCase",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "mentoring_notes",
+      "class": "MentoringNote",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "mentoring_follow_ups",
+      "class": "MentoringFollowUp",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "faculty_functional_assignments",
+      "class": "FacultyFunctionalAssignment",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "enrollments",
+      "class": "Enrollment",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "attendance_records",
+      "class": "AttendanceRecord",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "attendance_correction_requests",
+      "class": "AttendanceCorrectionRequest",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "attendance_condonation_requests",
+      "class": "AttendanceCondonationRequest",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "assessments",
+      "class": "Assessment",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "marks",
+      "class": "Mark",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "result_sheets",
+      "class": "ResultSheet",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "student_subject_results",
+      "class": "StudentSubjectResult",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "exam_schedule_entries",
+      "class": "ExamScheduleEntry",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "exam_schedule_history",
+      "class": "ExamScheduleHistory",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "exam_seat_assignments",
+      "class": "ExamSeatAssignment",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "applications",
+      "class": "Application",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "admission_cycles",
+      "class": "AdmissionCycle",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "admission_cycle_programs",
+      "class": "AdmissionCycleProgram",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "admission_document_requirements",
+      "class": "AdmissionDocumentRequirement",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "application_preferences",
+      "class": "ApplicationPreference",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "application_documents",
+      "class": "ApplicationDocument",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "application_reviews",
+      "class": "ApplicationReview",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "admission_eligibility_rules",
+      "class": "AdmissionEligibilityRule",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "application_eligibility_checks",
+      "class": "ApplicationEligibilityCheck",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "application_assessments",
+      "class": "ApplicationAssessment",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "admission_counselling_sessions",
+      "class": "AdmissionCounsellingSession",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "application_counselling",
+      "class": "ApplicationCounselling",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "admission_quotas",
+      "class": "AdmissionQuota",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "eligibility_evaluation_runs",
+      "class": "EligibilityEvaluationRun",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "admission_seat_pools",
+      "class": "AdmissionSeatPool",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "admission_seat_allocations",
+      "class": "AdmissionSeatAllocation",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "admission_offers",
+      "class": "AdmissionOffer",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "admission_fee_resolutions",
+      "class": "AdmissionFeeResolution",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "admission_finance_clearances",
+      "class": "AdmissionFinanceClearance",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "guardians",
+      "class": "Guardian",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "application_guardians",
+      "class": "ApplicationGuardian",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "student_guardians",
+      "class": "StudentGuardian",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "admission_workflow_links",
+      "class": "AdmissionWorkflowLink",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "admission_conversions",
+      "class": "AdmissionConversion",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "applicant_access_tokens",
+      "class": "ApplicantAccessToken",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "application_status_history",
+      "class": "ApplicationStatusHistory",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "fee_invoices",
+      "class": "FeeInvoice",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "finance_invoice_reviews",
+      "class": "FinanceInvoiceReview",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "finance_adjustments",
+      "class": "FinanceAdjustment",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "fee_waiver_requests",
+      "class": "FeeWaiverRequest",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "finance_reconciliations",
+      "class": "FinanceReconciliation",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "finance_refunds",
+      "class": "FinanceRefund",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "finance_day_closes",
+      "class": "FinanceDayClose",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "vendor_payments",
+      "class": "VendorPayment",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "fee_components",
+      "class": "FeeComponent",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "fee_structures",
+      "class": "FeeStructure",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "academic_years",
+      "class": "AcademicYear",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "campuses",
+      "class": "Campus",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "batches",
+      "class": "Batch",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "student_types",
+      "class": "StudentType",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "semesters",
+      "class": "Semester",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "academic_rollovers",
+      "class": "AcademicRollover",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "academic_rollover_decisions",
+      "class": "AcademicRolloverDecision",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "student_academic_history",
+      "class": "StudentAcademicHistory",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "academic_progression_policies",
+      "class": "AcademicProgressionPolicy",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "fee_structure_components",
+      "class": "FeeStructureComponent",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "applicant_fee_assignments",
+      "class": "ApplicantFeeAssignment",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "admission_challans",
+      "class": "AdmissionChallan",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "payments",
+      "class": "Payment",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "fee_heads",
+      "class": "FeeHead",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "fee_structure_lines",
+      "class": "FeeStructureLine",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "fee_challans",
+      "class": "FeeChallan",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "payment_proofs",
+      "class": "PaymentProof",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "payment_allocations",
+      "class": "PaymentAllocation",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "payment_receipts",
+      "class": "PaymentReceipt",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "razorpay_orders",
+      "class": "RazorpayOrder",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "budget_lines",
+      "class": "BudgetLine",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "financial_entries",
+      "class": "FinancialEntry",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "institution_snapshots",
+      "class": "InstitutionSnapshot",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "outstanding_fee_snapshots",
+      "class": "OutstandingFeeSnapshot",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "governance_dashboard_snapshots",
+      "class": "GovernanceDashboardSnapshot",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "governance_compliance_metrics",
+      "class": "GovernanceComplianceMetric",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "governance_performance_metrics",
+      "class": "GovernancePerformanceMetric",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "calendar_events",
+      "class": "CalendarEvent",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "academic_calendar_entries",
+      "class": "AcademicCalendarEntry",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "academic_proposals",
+      "class": "AcademicProposal",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "academic_proposal_versions",
+      "class": "AcademicProposalVersion",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "academic_proposal_events",
+      "class": "AcademicProposalEvent",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "dean_scope_assignments",
+      "class": "DeanScopeAssignment",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "department_hod_appointments",
+      "class": "DepartmentHODAppointment",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "faculty_allocations",
+      "class": "FacultyAllocation",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "timetable_exceptions",
+      "class": "TimetableException",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "academic_quality_reviews",
+      "class": "AcademicQualityReview",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "quality_effectiveness_measurements",
+      "class": "QualityEffectivenessMeasurement",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "compliance_requirements",
+      "class": "ComplianceRequirement",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "risk_records",
+      "class": "RiskRecord",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "risk_corrective_actions",
+      "class": "RiskCorrectiveAction",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "campus_reports",
+      "class": "CampusReport",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "campus_report_snapshots",
+      "class": "CampusReportSnapshot",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "campus_report_decisions",
+      "class": "CampusReportDecision",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "escalation_records",
+      "class": "EscalationRecord",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "escalation_events",
+      "class": "EscalationEvent",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "corrective_actions",
+      "class": "CorrectiveAction",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "academic_committees",
+      "class": "AcademicCommittee",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "committee_members",
+      "class": "CommitteeMember",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "committee_meetings",
+      "class": "CommitteeMeeting",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "committee_resolutions",
+      "class": "CommitteeResolution",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "committee_action_items",
+      "class": "CommitteeActionItem",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "program_outcomes",
+      "class": "ProgramOutcome",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "course_outcomes",
+      "class": "CourseOutcome",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "outcome_mappings",
+      "class": "OutcomeMapping",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "assessment_outcome_mappings",
+      "class": "AssessmentOutcomeMapping",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "outcome_attainment_targets",
+      "class": "OutcomeAttainmentTarget",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "next_semester_plans",
+      "class": "NextSemesterPlan",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "timetable_entries",
+      "class": "TimetableEntry",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "curriculum_versions",
+      "class": "CurriculumVersion",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "curriculum_snapshots",
+      "class": "CurriculumSnapshot",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "program_assessments",
+      "class": "ProgramAssessment",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "calendar_versions",
+      "class": "CalendarVersion",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "calendar_impact_tasks",
+      "class": "CalendarImpactTask",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "faculty_availability",
+      "class": "FacultyAvailability",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "faculty_workload_rules",
+      "class": "FacultyWorkloadRule",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "faculty_conflict_exceptions",
+      "class": "FacultyConflictException",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "teaching_plans",
+      "class": "TeachingPlan",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "syllabus_progress",
+      "class": "SyllabusProgress",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "academic_milestones",
+      "class": "AcademicMilestone",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "course_completions",
+      "class": "CourseCompletion",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "delivery_exceptions",
+      "class": "DeliveryException",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "class_sessions",
+      "class": "ClassSession",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "assignments",
+      "class": "Assignment",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "assignment_submissions",
+      "class": "AssignmentSubmission",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "assignment_evaluations",
+      "class": "AssignmentEvaluation",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "announcements",
+      "class": "Announcement",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "books",
+      "class": "Book",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "book_loans",
+      "class": "BookLoan",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "leave_requests",
+      "class": "LeaveRequest",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "job_postings",
+      "class": "JobPosting",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "hostel_rooms",
+      "class": "HostelRoom",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "hostel_allocations",
+      "class": "HostelAllocation",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "transport_routes",
+      "class": "TransportRoute",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "transport_stops",
+      "class": "TransportStop",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "transport_vehicles",
+      "class": "TransportVehicle",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "transport_drivers",
+      "class": "TransportDriver",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "transport_requests",
+      "class": "TransportRequest",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "transport_allocations",
+      "class": "TransportAllocation",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "transport_trips",
+      "class": "TransportTrip",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "admission_service_requests",
+      "class": "AdmissionServiceRequest",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "admission_class_allocations",
+      "class": "AdmissionClassAllocation",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "assets",
+      "class": "Asset",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "research_projects",
+      "class": "ResearchProject",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "research_progress",
+      "class": "ResearchProgress",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "research_milestones",
+      "class": "ResearchMilestone",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "research_publications",
+      "class": "ResearchPublication",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "accreditations",
+      "class": "Accreditation",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "partners",
+      "class": "Partner",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "placement_drives",
+      "class": "PlacementDrive",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "complaints",
+      "class": "Complaint",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "student_identity_cards",
+      "class": "StudentIdentityCard",
+      "source": "backend\\domain_models.py"
+    },
+    {
+      "table": "frontdesk_visitors",
+      "class": "FrontDeskVisitor",
+      "source": "backend\\frontdesk_models.py"
+    },
+    {
+      "table": "frontdesk_appointments",
+      "class": "FrontDeskAppointment",
+      "source": "backend\\frontdesk_models.py"
+    },
+    {
+      "table": "frontdesk_tickets",
+      "class": "FrontDeskTicket",
+      "source": "backend\\frontdesk_models.py"
+    },
+    {
+      "table": "frontdesk_calls",
+      "class": "FrontDeskCall",
+      "source": "backend\\frontdesk_models.py"
+    },
+    {
+      "table": "frontdesk_ticket_updates",
+      "class": "FrontDeskTicketUpdate",
+      "source": "backend\\frontdesk_models.py"
+    },
+    {
+      "table": "campus_groups",
+      "class": "CampusGroup",
+      "source": "backend\\institute_models.py"
+    },
+    {
+      "table": "campus_colleges",
+      "class": "CampusCollege",
+      "source": "backend\\institute_models.py"
+    },
+    {
+      "table": "campus_leadership",
+      "class": "CampusLeadership",
+      "source": "backend\\institute_models.py"
+    },
+    {
+      "table": "managed_institutes",
+      "class": "Institute",
+      "source": "backend\\institute_models.py"
+    },
+    {
+      "table": "institute_employee_directory",
+      "class": "EmployeeDirectory",
+      "source": "backend\\institute_models.py"
+    },
+    {
+      "table": "integration_states",
+      "class": "IntegrationState",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "tenants",
+      "class": "Tenant",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "org_scopes",
+      "class": "OrgScope",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "persons",
+      "class": "Person",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "designations",
+      "class": "Designation",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "users",
+      "class": "User",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "roles",
+      "class": "Role",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "permissions",
+      "class": "Permission",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "user_roles",
+      "class": "UserRole",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "authority_memberships",
+      "class": "AuthorityMembership",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "role_permissions",
+      "class": "RolePermission",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "delegations",
+      "class": "Delegation",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "delegation_policies",
+      "class": "DelegationPolicy",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "delegation_profiles",
+      "class": "DelegationProfile",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "delegation_options",
+      "class": "DelegationOption",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "delegation_contexts",
+      "class": "DelegationContext",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "approval_limits",
+      "class": "ApprovalLimit",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "workflow_instances",
+      "class": "WorkflowInstance",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "workflow_profiles",
+      "class": "WorkflowProfile",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "approvals",
+      "class": "Approval",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "notifications",
+      "class": "Notification",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "notification_deliveries",
+      "class": "NotificationDelivery",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "outbound_emails",
+      "class": "OutboundEmail",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "audit_logs",
+      "class": "AuditLog",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "governance_policies",
+      "class": "GovernancePolicy",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "governance_documents",
+      "class": "GovernanceDocument",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "governance_notification_outcomes",
+      "class": "GovernanceNotification",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "controlled_academic_records",
+      "class": "ControlledAcademicRecord",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "timetable_exception_workflows",
+      "class": "TimetableExceptionWorkflow",
+      "source": "backend\\models.py"
+    },
+    {
+      "table": "facility_work_orders",
+      "class": "FacilityWorkOrder",
+      "source": "backend\\specialist_models.py"
+    },
+    {
+      "table": "it_service_requests",
+      "class": "ITServiceRequest",
+      "source": "backend\\specialist_models.py"
+    },
+    {
+      "table": "hr_staffing_requests",
+      "class": "HRStaffingRequest",
+      "source": "backend\\specialist_models.py"
+    },
+    {
+      "table": "hr_promotion_requests",
+      "class": "HRPromotionRequest",
+      "source": "backend\\specialist_models.py"
+    },
+    {
+      "table": "procurement_requisitions",
+      "class": "ProcurementRequisition",
+      "source": "backend\\specialist_models.py"
+    }
+  ],
+  "frontend": [
+    {
+      "source": "frontend\\src\\App.tsx",
+      "declared_controls": {
+        "button": 11,
+        "input": 1,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\Landing.tsx",
+      "declared_controls": {
+        "button": 7,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\Login.tsx",
+      "declared_controls": {
+        "button": 5,
+        "input": 3,
+        "select": 0,
+        "textarea": 0,
+        "form": 1,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\admissions\\ApplicantPortal.tsx",
+      "declared_controls": {
+        "button": 11,
+        "input": 15,
+        "select": 8,
+        "textarea": 1,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\frontdesk\\FrontDeskWorkspace.tsx",
+      "declared_controls": {
+        "button": 11,
+        "input": 16,
+        "select": 3,
+        "textarea": 2,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\AcademicCalendar.tsx",
+      "declared_controls": {
+        "button": 17,
+        "input": 10,
+        "select": 6,
+        "textarea": 2,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\AcademicCoordinatorConflicts.tsx",
+      "declared_controls": {
+        "button": 8,
+        "input": 3,
+        "select": 3,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\AcademicCoordinatorCurriculumExecution.tsx",
+      "declared_controls": {
+        "button": 14,
+        "input": 6,
+        "select": 5,
+        "textarea": 2,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\AcademicCoordinatorNotices.tsx",
+      "declared_controls": {
+        "button": 5,
+        "input": 1,
+        "select": 2,
+        "textarea": 1,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\AcademicCoordinatorOfferings.tsx",
+      "declared_controls": {
+        "button": 17,
+        "input": 10,
+        "select": 14,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\AcademicCoordinatorReports.tsx",
+      "declared_controls": {
+        "button": 10,
+        "input": 0,
+        "select": 1,
+        "textarea": 0,
+        "form": 0,
+        "table": 3
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\AcademicCoordinatorTimetable.tsx",
+      "declared_controls": {
+        "button": 20,
+        "input": 12,
+        "select": 3,
+        "textarea": 1,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\AcademicRollover.tsx",
+      "declared_controls": {
+        "button": 9,
+        "input": 3,
+        "select": 3,
+        "textarea": 4,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Academics.tsx",
+      "declared_controls": {
+        "button": 43,
+        "input": 26,
+        "select": 10,
+        "textarea": 3,
+        "form": 0,
+        "table": 4
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\AccountantReport.tsx",
+      "declared_controls": {
+        "button": 0,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\AdminPanel.tsx",
+      "declared_controls": {
+        "button": 13,
+        "input": 6,
+        "select": 10,
+        "textarea": 2,
+        "form": 0,
+        "table": 3
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Admissions.tsx",
+      "declared_controls": {
+        "button": 111,
+        "input": 44,
+        "select": 36,
+        "textarea": 1,
+        "form": 0,
+        "table": 33
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Analytics.tsx",
+      "declared_controls": {
+        "button": 5,
+        "input": 0,
+        "select": 2,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Assets.tsx",
+      "declared_controls": {
+        "button": 2,
+        "input": 1,
+        "select": 2,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Attendance.tsx",
+      "declared_controls": {
+        "button": 4,
+        "input": 1,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Calendar.tsx",
+      "declared_controls": {
+        "button": 9,
+        "input": 7,
+        "select": 4,
+        "textarea": 1,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\CampusColleges.tsx",
+      "declared_controls": {
+        "button": 4,
+        "input": 4,
+        "select": 3,
+        "textarea": 0,
+        "form": 3,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\CampusHeadPortal.tsx",
+      "declared_controls": {
+        "button": 44,
+        "input": 9,
+        "select": 10,
+        "textarea": 5,
+        "form": 0,
+        "table": 8
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\ChairmanApprovals.tsx",
+      "declared_controls": {
+        "button": 15,
+        "input": 4,
+        "select": 3,
+        "textarea": 1,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\ChairmanDelegation.tsx",
+      "declared_controls": {
+        "button": 14,
+        "input": 12,
+        "select": 9,
+        "textarea": 3,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\ChairmanOverview.tsx",
+      "declared_controls": {
+        "button": 7,
+        "input": 0,
+        "select": 3,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\CommitteeGovernance.tsx",
+      "declared_controls": {
+        "button": 13,
+        "input": 6,
+        "select": 0,
+        "textarea": 1,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\CoursesSubjects.tsx",
+      "declared_controls": {
+        "button": 3,
+        "input": 1,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Curriculum.tsx",
+      "declared_controls": {
+        "button": 15,
+        "input": 6,
+        "select": 7,
+        "textarea": 3,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\DeanAcademicsDashboard.tsx",
+      "declared_controls": {
+        "button": 11,
+        "input": 0,
+        "select": 5,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\DeanAcademicWorkspaces.tsx",
+      "declared_controls": {
+        "button": 36,
+        "input": 7,
+        "select": 3,
+        "textarea": 5,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\DeanAdministration.tsx",
+      "declared_controls": {
+        "button": 24,
+        "input": 1,
+        "select": 1,
+        "textarea": 0,
+        "form": 0,
+        "table": 2
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\DeanDepartments.tsx",
+      "declared_controls": {
+        "button": 12,
+        "input": 4,
+        "select": 2,
+        "textarea": 1,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\DeanPrograms.tsx",
+      "declared_controls": {
+        "button": 13,
+        "input": 9,
+        "select": 4,
+        "textarea": 3,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\DecisionInbox.tsx",
+      "declared_controls": {
+        "button": 10,
+        "input": 1,
+        "select": 5,
+        "textarea": 1,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\DirectorAdmissionsDashboard.tsx",
+      "declared_controls": {
+        "button": 5,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\EligibilityDetailView.tsx",
+      "declared_controls": {
+        "button": 2,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 5
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Examinations.tsx",
+      "declared_controls": {
+        "button": 3,
+        "input": 1,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Facilities.tsx",
+      "declared_controls": {
+        "button": 4,
+        "input": 1,
+        "select": 2,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\FacultyLeaveReviews.tsx",
+      "declared_controls": {
+        "button": 5,
+        "input": 0,
+        "select": 0,
+        "textarea": 1,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\FacultyStaff.tsx",
+      "declared_controls": {
+        "button": 9,
+        "input": 1,
+        "select": 3,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Finance.tsx",
+      "declared_controls": {
+        "button": 74,
+        "input": 16,
+        "select": 9,
+        "textarea": 5,
+        "form": 0,
+        "table": 17
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Governance.tsx",
+      "declared_controls": {
+        "button": 4,
+        "input": 16,
+        "select": 7,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Grievance.tsx",
+      "declared_controls": {
+        "button": 14,
+        "input": 2,
+        "select": 3,
+        "textarea": 3,
+        "form": 0,
+        "table": 2
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\HodTimetableReview.tsx",
+      "declared_controls": {
+        "button": 8,
+        "input": 0,
+        "select": 0,
+        "textarea": 1,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Hostel.tsx",
+      "declared_controls": {
+        "button": 1,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\HR.tsx",
+      "declared_controls": {
+        "button": 13,
+        "input": 10,
+        "select": 2,
+        "textarea": 0,
+        "form": 1,
+        "table": 4
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Institutes.tsx",
+      "declared_controls": {
+        "button": 12,
+        "input": 11,
+        "select": 7,
+        "textarea": 0,
+        "form": 4,
+        "table": 2
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Integrations.tsx",
+      "declared_controls": {
+        "button": 2,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\kit.tsx",
+      "declared_controls": {
+        "button": 3,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Library.tsx",
+      "declared_controls": {
+        "button": 9,
+        "input": 7,
+        "select": 0,
+        "textarea": 0,
+        "form": 1,
+        "table": 2
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\MyRequests.tsx",
+      "declared_controls": {
+        "button": 13,
+        "input": 1,
+        "select": 2,
+        "textarea": 1,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\MySchedule.tsx",
+      "declared_controls": {
+        "button": 8,
+        "input": 0,
+        "select": 1,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Overview.tsx",
+      "declared_controls": {
+        "button": 3,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\PayrollPanel.tsx",
+      "declared_controls": {
+        "button": 5,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 2
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Placements.tsx",
+      "declared_controls": {
+        "button": 2,
+        "input": 5,
+        "select": 0,
+        "textarea": 0,
+        "form": 1,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\PrincipalAtRisk.tsx",
+      "declared_controls": {
+        "button": 6,
+        "input": 1,
+        "select": 4,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\PrincipalCompliance.tsx",
+      "declared_controls": {
+        "button": 12,
+        "input": 1,
+        "select": 3,
+        "textarea": 1,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\PrincipalDashboard.tsx",
+      "declared_controls": {
+        "button": 4,
+        "input": 0,
+        "select": 2,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\PrincipalExaminationOversight.tsx",
+      "declared_controls": {
+        "button": 7,
+        "input": 1,
+        "select": 1,
+        "textarea": 0,
+        "form": 0,
+        "table": 2
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\PrincipalExaminations.tsx",
+      "declared_controls": {
+        "button": 6,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 2
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\PrincipalOverview.tsx",
+      "declared_controls": {
+        "button": 4,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\PrincipalRecruitment.tsx",
+      "declared_controls": {
+        "button": 3,
+        "input": 1,
+        "select": 1,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Procurement.tsx",
+      "declared_controls": {
+        "button": 8,
+        "input": 1,
+        "select": 2,
+        "textarea": 0,
+        "form": 0,
+        "table": 2
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Research.tsx",
+      "declared_controls": {
+        "button": 0,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\SpecialistQueue.tsx",
+      "declared_controls": {
+        "button": 8,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Students.tsx",
+      "declared_controls": {
+        "button": 12,
+        "input": 1,
+        "select": 6,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\StudentSections.tsx",
+      "declared_controls": {
+        "button": 28,
+        "input": 16,
+        "select": 3,
+        "textarea": 2,
+        "form": 0,
+        "table": 3
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\TimetableChanges.tsx",
+      "declared_controls": {
+        "button": 7,
+        "input": 0,
+        "select": 0,
+        "textarea": 1,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\Transport.tsx",
+      "declared_controls": {
+        "button": 43,
+        "input": 5,
+        "select": 18,
+        "textarea": 0,
+        "form": 0,
+        "table": 6
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\ViceChairmanCampusReports.tsx",
+      "declared_controls": {
+        "button": 7,
+        "input": 0,
+        "select": 0,
+        "textarea": 1,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\modules\\VicePrincipalAcademicApprovals.tsx",
+      "declared_controls": {
+        "button": 10,
+        "input": 0,
+        "select": 0,
+        "textarea": 1,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\AssignmentViews.tsx",
+      "declared_controls": {
+        "button": 14,
+        "input": 5,
+        "select": 1,
+        "textarea": 3,
+        "form": 0,
+        "table": 3
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\AssociateProfessorHome.tsx",
+      "declared_controls": {
+        "button": 8,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\CourseMaterials.tsx",
+      "declared_controls": {
+        "button": 2,
+        "input": 3,
+        "select": 2,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\FacultyAssessments.tsx",
+      "declared_controls": {
+        "button": 7,
+        "input": 4,
+        "select": 5,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\FacultyAttendance.tsx",
+      "declared_controls": {
+        "button": 13,
+        "input": 1,
+        "select": 1,
+        "textarea": 1,
+        "form": 0,
+        "table": 2
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\FacultyAttendanceCorrections.tsx",
+      "declared_controls": {
+        "button": 6,
+        "input": 0,
+        "select": 0,
+        "textarea": 1,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\FacultyCommunication.tsx",
+      "declared_controls": {
+        "button": 4,
+        "input": 2,
+        "select": 2,
+        "textarea": 1,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\FacultyConditionalViews.tsx",
+      "declared_controls": {
+        "button": 0,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\FacultyCourseOfferings.tsx",
+      "declared_controls": {
+        "button": 0,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\FacultyCourses.tsx",
+      "declared_controls": {
+        "button": 4,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\FacultyExaminations.tsx",
+      "declared_controls": {
+        "button": 0,
+        "input": 1,
+        "select": 3,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\FacultyHome.tsx",
+      "declared_controls": {
+        "button": 6,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 2
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\FacultyLeave.tsx",
+      "declared_controls": {
+        "button": 10,
+        "input": 3,
+        "select": 1,
+        "textarea": 1,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\FacultyMarks.tsx",
+      "declared_controls": {
+        "button": 4,
+        "input": 1,
+        "select": 4,
+        "textarea": 0,
+        "form": 0,
+        "table": 2
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\FacultyMentoring.tsx",
+      "declared_controls": {
+        "button": 10,
+        "input": 2,
+        "select": 2,
+        "textarea": 4,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\FacultyPayroll.tsx",
+      "declared_controls": {
+        "button": 3,
+        "input": 0,
+        "select": 1,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\FacultyProfile.tsx",
+      "declared_controls": {
+        "button": 3,
+        "input": 1,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\FacultySchedule.tsx",
+      "declared_controls": {
+        "button": 11,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\FacultySections.tsx",
+      "declared_controls": {
+        "button": 0,
+        "input": 1,
+        "select": 1,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\FacultyStudents.tsx",
+      "declared_controls": {
+        "button": 2,
+        "input": 1,
+        "select": 3,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\ParentHome.tsx",
+      "declared_controls": {
+        "button": 2,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\StudentHome.tsx",
+      "declared_controls": {
+        "button": 2,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\StudentRegistration.tsx",
+      "declared_controls": {
+        "button": 2,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\personas\\StudentViews.tsx",
+      "declared_controls": {
+        "button": 46,
+        "input": 11,
+        "select": 19,
+        "textarea": 1,
+        "form": 0,
+        "table": 10
+      }
+    },
+    {
+      "source": "frontend\\src\\views\\Audit.tsx",
+      "declared_controls": {
+        "button": 6,
+        "input": 1,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\views\\Dashboard.tsx",
+      "declared_controls": {
+        "button": 1,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\views\\Delegations.tsx",
+      "declared_controls": {
+        "button": 7,
+        "input": 3,
+        "select": 2,
+        "textarea": 0,
+        "form": 0,
+        "table": 1
+      }
+    },
+    {
+      "source": "frontend\\src\\views\\Directory.tsx",
+      "declared_controls": {
+        "button": 8,
+        "input": 2,
+        "select": 2,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\views\\Matrices.tsx",
+      "declared_controls": {
+        "button": 1,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "form": 0,
+        "table": 3
+      }
+    },
+    {
+      "source": "frontend\\src\\views\\Permissions.tsx",
+      "declared_controls": {
+        "button": 3,
+        "input": 3,
+        "select": 5,
+        "textarea": 0,
+        "form": 0,
+        "table": 0
+      }
+    },
+    {
+      "source": "frontend\\src\\views\\PrincipalWorkflowViews.tsx",
+      "declared_controls": {
+        "button": 22,
+        "input": 4,
+        "select": 7,
+        "textarea": 2,
+        "form": 0,
+        "table": 5
+      }
+    },
+    {
+      "source": "frontend\\src\\views\\Workflows.tsx",
+      "declared_controls": {
+        "button": 24,
+        "input": 3,
+        "select": 1,
+        "textarea": 1,
+        "form": 0,
+        "table": 2
+      }
+    }
+  ]
+}

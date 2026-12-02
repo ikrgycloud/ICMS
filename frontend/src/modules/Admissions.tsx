@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { api } from "../api";
+import { api, getUser } from "../api";
+import ApplicantPortal from "../admissions/ApplicantPortal";
 import { PageHead, Spinner, DecisionToast, Modal } from "./kit";
 import EligibilityDetailView from "./EligibilityDetailView";
 import { appError } from "../ui/dialogs";
@@ -40,11 +41,13 @@ export default function Admissions({
   initialTab,
   sidebarNavigation = false,
   directorMode = false,
+  onSwitchInstitute,
 }: {
   caps: any;
   initialTab?: string;
   sidebarNavigation?: boolean;
   directorMode?: boolean;
+  onSwitchInstitute?: (id: string) => Promise<void>;
 }) {
   const [apps, setApps] = useState<any>(null),
     [tab, setTab] = useState("applications");
@@ -94,6 +97,16 @@ export default function Admissions({
   const [correctionDialog, setCorrectionDialog] = useState<any>(null);
   const [paymentDialog, setPaymentDialog] = useState<any>(null);
   const [classAllocation, setClassAllocation] = useState<any>(null);
+  const [showAddStudent, setShowAddStudent] = useState(false);
+  const [cycleInstitutes, setCycleInstitutes] = useState<any[]>([]);
+  const [cycleSwitching, setCycleSwitching] = useState(false);
+  const [cycleInstituteError, setCycleInstituteError] = useState('');
+  const signedInUser = getUser();
+  const isInstituteSuperAdmin = signedInUser?.role === 'Super Admin' && signedInUser?.institute_id;
+  useEffect(() => {
+    if (!isInstituteSuperAdmin) return;
+    api.instituteWorkspaceOptions().then((result: any) => { setCycleInstitutes(result.institutes || []); setCycleInstituteError(''); }).catch((error: any) => setCycleInstituteError(error.message || 'Unable to load institutes.'));
+  }, [Boolean(isInstituteSuperAdmin)]);
   useEffect(() => {
     if (initialTab) setTab(initialTab);
   }, [initialTab]);
@@ -111,6 +124,23 @@ export default function Admissions({
     api
       .admissionProgramIntake()
       .then((x: any) => setProgramIntake(x.program_intake || []));
+  };
+  const changeCycleInstitute = async (id: string) => {
+    if (!id || id === signedInUser?.institute_id || cycle?.id || cycleSwitching) return;
+    setCycleSwitching(true);
+    setCycleInstituteError('');
+    try {
+      if (!onSwitchInstitute) throw new Error('Institute switching is unavailable.');
+      await onSwitchInstitute(id);
+      setCycle((current: any) => current ? { ...current, campus: '' } : current);
+      setApps({ applications: [] });
+      loadApps();
+      setCycles([]); setProgrammes([]); setProgramIntake([]);
+      const [nextCycles, nextProgrammes, nextIntake] = await Promise.all([api.admissionCycles(), api.admissionProgrammes(), api.admissionProgramIntake()]);
+      setCycles(nextCycles.cycles || []); setProgrammes(nextProgrammes.programmes || []); setProgramIntake(nextIntake.program_intake || []);
+      setBinding({});
+    } catch (error: any) { setCycleInstituteError(error.message || 'Unable to load the selected institute.'); }
+    finally { setCycleSwitching(false); }
   };
   const loadQueue = () =>
     api
@@ -347,6 +377,7 @@ export default function Admissions({
       if (!cycle.name?.trim() || !cycle.academic_year?.trim() || !cycle.campus?.trim()) {
         throw new Error("Enter the cycle name, academic year, and campus before saving.");
       }
+      if (cycleSwitching || (isInstituteSuperAdmin && cycleInstituteError)) throw new Error('Select a valid institute and wait for its data to load before saving.');
       if (!cycle.application_open_date || !cycle.application_close_date) {
         throw new Error("Enter both application opening and closing dates before saving.");
       }
@@ -429,6 +460,7 @@ export default function Admissions({
       value: r.criteria?.value ?? "",
       document_type: r.criteria?.document_type || r.criteria?.value || "",
     });
+  if (showAddStudent && isInstituteSuperAdmin) return <ApplicantPortal staffMode onSwitchInstitute={onSwitchInstitute} onBack={() => { setShowAddStudent(false); loadApps(); }} />;
   if (!apps) return <Spinner />;
   return (
     <div className="fade-in">
@@ -436,7 +468,9 @@ export default function Admissions({
         title="Admissions"
         sub="Cycles, applications, review and eligibility"
         right={
-          tab === "cycles" && manage ? (
+          isInstituteSuperAdmin ? (
+            <div className="row-actions"><button className="btn btn-brass" type="button" onClick={() => setShowAddStudent(true)}>+ Add Student</button>{tab === 'cycles' && manage && <button className="btn btn-out" type="button" onClick={() => setCycle({ ...fresh })}>Create cycle</button>}</div>
+          ) : tab === "cycles" && manage ? (
             <button
               className="btn btn-brass"
               onClick={() => setCycle({ ...fresh })}
@@ -1210,6 +1244,12 @@ export default function Admissions({
           save={saveCycle}
           act={act}
           loadCycles={loadCycles}
+          isInstituteSuperAdmin={!!isInstituteSuperAdmin}
+          cycleInstitutes={cycleInstitutes}
+          selectedInstituteId={signedInUser?.institute_id || ''}
+          changeInstitute={changeCycleInstitute}
+          switchingInstitute={cycleSwitching}
+          instituteError={cycleInstituteError}
         />
       )}
       {rule && (
@@ -2952,7 +2992,7 @@ function EligibilityQueue({
                           )
                         }
                       >
-                        Evaluate
+                        {a.status === 'ELIGIBILITY_PENDING' ? 'Resume evaluation' : 'Evaluate'}
                       </button>
                     )}
                   </td>
@@ -3195,6 +3235,12 @@ function CycleModal({
   save,
   act,
   loadCycles,
+  isInstituteSuperAdmin,
+  cycleInstitutes = [],
+  selectedInstituteId = '',
+  changeInstitute,
+  switchingInstitute = false,
+  instituteError = '',
 }: any) {
   const isNew = !cycle.id;
   const [pendingRemoval, setPendingRemoval] = useState<any>(null);
@@ -3210,10 +3256,10 @@ function CycleModal({
       onClose={() => setCycle(null)}
       footer={
         <>
-          <button className="btn btn-out" onClick={() => setCycle(null)}>
+          <button className="btn btn-out" disabled={switchingInstitute} onClick={() => setCycle(null)}>
             Cancel
           </button>
-          <button className="btn btn-brass" onClick={save}>
+          <button className="btn btn-brass" disabled={switchingInstitute || (isInstituteSuperAdmin && (!!instituteError || !selectedInstituteId || !cycleInstitutes.some((item: any) => item.id === selectedInstituteId)))} onClick={save}>
             {isNew ? "Save & continue" : "Save changes"}
           </button>
         </>
@@ -3232,6 +3278,7 @@ function CycleModal({
           <p>Set the scope applicants will see. You can save this as a draft and configure intake next.</p>
         </div>
         <div className="admission-cycle-grid">
+          {isInstituteSuperAdmin && <label className="admission-cycle-field admission-cycle-field-wide"><span>Institute <em>*</em></span><select className="inp" value={selectedInstituteId} disabled={!isNew || switchingInstitute} onChange={e => changeInstitute(e.target.value)}><option value="">Select institute</option>{cycleInstitutes.map((institute: any) => <option key={institute.id} value={institute.id}>{institute.name} ({institute.code})</option>)}</select><small>{!isNew ? 'The institute cannot be changed after the cycle is created.' : switchingInstitute ? 'Opening the selected institute…' : 'The cycle will be saved in this institute.'}</small>{instituteError && <small role="alert">{instituteError}</small>}</label>}
           <label className="admission-cycle-field admission-cycle-field-wide"><span>Cycle name <em>*</em></span><input className="inp" placeholder="e.g. Undergraduate Admissions 2026–27" value={cycle.name} onChange={(e) => setCycle({ ...cycle, name: e.target.value })} /></label>
           <label className="admission-cycle-field"><span>Academic year <em>*</em></span><input className="inp" placeholder="e.g. 2026–27" value={cycle.academic_year} onChange={(e) => setCycle({ ...cycle, academic_year: e.target.value })} /></label>
           <label className="admission-cycle-field"><span>Campus <em>*</em></span><input className="inp" placeholder="e.g. Main Campus" value={cycle.campus} onChange={(e) => setCycle({ ...cycle, campus: e.target.value })} /></label>

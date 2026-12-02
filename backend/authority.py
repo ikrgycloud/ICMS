@@ -19,6 +19,7 @@ import time
 import base64
 from datetime import datetime, timezone
 from typing import Optional
+from tenancy_context import database_id
 
 # ----------------------------------------------------------------------------
 # Authority vocabulary (Document §2) — replaces vague Yes/No everywhere.
@@ -78,6 +79,7 @@ def issue_token(user_id: str, tenant_id: str, office_n: int, role: str,
         "sub": user_id, "tenant_id": tenant_id, "office_n": office_n,
         "role": role, "scope_level": scope_level, "scope_ref": scope_ref,
         "auth_level": auth_level, "iat": now, "exp": now + ttl,
+        "database_id": database_id.get(),
     }
     seg = _b64e(json.dumps(header).encode()) + "." + _b64e(json.dumps(payload).encode())
     sig = hmac.new(_SECRET, seg.encode(), hashlib.sha256).digest()
@@ -100,6 +102,26 @@ def decode_token(token: str) -> dict:
 # ----------------------------------------------------------------------------
 def pwhash(password: str, salt: str = "icms") -> str:
     return hashlib.sha256((salt + password).encode()).hexdigest()
+
+
+def secure_pwhash(password: str) -> str:
+    """New accounts use individually salted, deliberately slow password hashes."""
+    salt = os.urandom(16).hex()
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 600_000).hex()
+    return f"pbkdf2_sha256$600000${salt}${digest}"
+
+
+def verify_password(password: str, stored: str) -> bool:
+    if not stored:
+        return False
+    if not stored.startswith("pbkdf2_sha256$"):
+        return hmac.compare_digest(pwhash(password), stored)
+    try:
+        _, rounds, salt, expected = stored.split("$")
+        actual = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), int(rounds)).hex()
+        return hmac.compare_digest(actual, expected)
+    except (ValueError, TypeError):
+        return False
 
 
 # ----------------------------------------------------------------------------

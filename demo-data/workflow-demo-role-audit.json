@@ -1,0 +1,429 @@
+[
+  {
+    "office": 1,
+    "role": "Chairman / Chairperson",
+    "username": "demo-chairman",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 2,
+    "role": "Vice Chairman",
+    "username": "demo-vice-chairman",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 3,
+    "role": "Branch Director / Campus Head",
+    "username": "demo-campus-head",
+    "screens": [
+      "Home",
+      "Finance"
+    ],
+    "issues": []
+  },
+  {
+    "office": 4,
+    "role": "Principal",
+    "username": "demo-principal",
+    "screens": [
+      "Home",
+      "Faculty & Staff",
+      "Finance",
+      "My Approvals"
+    ],
+    "issues": []
+  },
+  {
+    "office": 5,
+    "role": "Vice Principal",
+    "username": "demo-vice-principal",
+    "screens": [
+      "Home",
+      "Academic Calendar",
+      "Academic Approvals"
+    ],
+    "issues": []
+  },
+  {
+    "office": 6,
+    "role": "Dean (Academics)",
+    "username": "demo-dean-academics",
+    "screens": [
+      "Home",
+      "Academic Calendar",
+      "Faculty Allocation",
+      "Timetable Readiness"
+    ],
+    "issues": []
+  },
+  {
+    "office": 7,
+    "role": "Dean (Administration)",
+    "username": "demo-dean-administration",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 8,
+    "role": "Dean (Student Affairs)",
+    "username": "demo-dean-student-affairs",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 9,
+    "role": "Dean (R&D)",
+    "username": "demo-dean-rd-iqac",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 10,
+    "role": "Head of Department (HOD)",
+    "username": "demo-hod",
+    "screens": [
+      "Home",
+      "Course Offerings",
+      "Sections & Timetable",
+      "Faculty Allocation"
+    ],
+    "issues": []
+  },
+  {
+    "office": 11,
+    "role": "Professor",
+    "username": "demo-professor",
+    "screens": [
+      "Home",
+      "My Sections",
+      "Attendance",
+      "Assessments & Marks",
+      "Payroll"
+    ],
+    "issues": []
+  },
+  {
+    "office": 12,
+    "role": "Associate Professor",
+    "username": "demo-associate-professor",
+    "screens": [
+      "Home",
+      "My Sections",
+      "Payroll"
+    ],
+    "issues": []
+  },
+  {
+    "office": 13,
+    "role": "Assistant Professor",
+    "username": "demo-assistant-professor",
+    "screens": [
+      "Home",
+      "My Sections",
+      "Payroll"
+    ],
+    "issues": []
+  },
+  {
+    "office": 14,
+    "role": "Senior Lecturer",
+    "username": "demo-lecturer",
+    "screens": [
+      "Home",
+      "My Sections",
+      "Payroll"
+    ],
+    "issues": []
+  },
+  {
+    "office": 15,
+    "role": "Director of Admissions",
+    "username": "demo-admissions",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 16,
+    "role": "Controller of Examinations",
+    "username": "demo-exam-controller",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 17,
+    "role": "Academic Coordinator",
+    "username": "demo-academic-coordinator",
+    "screens": [
+      "Home",
+      "Course Offerings",
+      "Sections & Timetable",
+      "Faculty Allocation",
+      "Academic Calendar"
+    ],
+    "issues": []
+  },
+  {
+    "office": 18,
+    "role": "Director of Placements",
+    "username": "demo-placement",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 19,
+    "role": "University / College Librarian",
+    "username": "demo-librarian",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 20,
+    "role": "Grievance Officer",
+    "username": "demo-grievance",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 21,
+    "role": "Student Discipline Officer",
+    "username": "demo-discipline",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 22,
+    "role": "CFO",
+    "username": "demo-finance-manager",
+    "screens": [
+      "Home",
+      "Finance"
+    ],
+    "issues": []
+  },
+  {
+    "office": 23,
+    "role": "Accounts Manager",
+    "username": "demo-accounts",
+    "screens": [
+      "Home",
+      "Finance"
+    ],
+    "issues": []
+  },
+  {
+    "office": 24,
+    "role": "HR Manager",
+    "username": "demo-hr-manager",
+    "screens": [
+      "Home",
+      "Human Resources"
+    ],
+    "issues": []
+  },
+  {
+    "office": 25,
+    "role": "HR Executive",
+    "username": "demo-hr-executive",
+    "screens": [
+      "Home",
+      "Human Resources"
+    ],
+    "issues": []
+  },
+  {
+    "office": 26,
+    "role": "Administrative Manager",
+    "username": "demo-admin-manager",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 27,
+    "role": "CIO",
+    "username": "demo-it-manager",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 28,
+    "role": "System Administrator",
+    "username": "demo-system-admin",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 29,
+    "role": "Facilities Director",
+    "username": "demo-maintenance",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 30,
+    "role": "Hostel Director / Administrator",
+    "username": "demo-hostel-warden",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 31,
+    "role": "Transport Manager",
+    "username": "demo-transport",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 32,
+    "role": "Purchase Officer",
+    "username": "demo-purchase",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 33,
+    "role": "Store Manager",
+    "username": "demo-store",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 34,
+    "role": "Chief Security Officer",
+    "username": "demo-security",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 35,
+    "role": "Front Office Manager",
+    "username": "demo-front-office",
+    "screens": [
+      "Home",
+      "Dashboard",
+      "Visitor Management",
+      "Appointments",
+      "Helpdesk",
+      "Telephony / Calls",
+      "Directory"
+    ],
+    "issues": []
+  },
+  {
+    "office": 36,
+    "role": "Student",
+    "username": "demo-student-0001",
+    "screens": [
+      "Home",
+      "Attendance"
+    ],
+    "issues": []
+  },
+  {
+    "office": 37,
+    "role": "Parent",
+    "username": "demo-parent",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 38,
+    "role": "Alumni Member",
+    "username": "demo-alumni",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 39,
+    "role": "External Examiner",
+    "username": "demo-external-auditor",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 40,
+    "role": "Board Member",
+    "username": "demo-governing-body",
+    "screens": [
+      "Home"
+    ],
+    "issues": []
+  },
+  {
+    "office": 41,
+    "role": "Program Coordinator",
+    "username": "demo-program-coordinator",
+    "screens": [
+      "Home",
+      "Programme"
+    ],
+    "issues": []
+  },
+  {
+    "office": 42,
+    "role": "Academic Office Officer",
+    "username": "demo-academic-office",
+    "screens": [
+      "Home",
+      "Academic"
+    ],
+    "issues": []
+  },
+  {
+    "office": 43,
+    "role": "Timetable Coordinator",
+    "username": "demo-timetable-coordinator",
+    "screens": [
+      "Home",
+      "Academic"
+    ],
+    "issues": []
+  }
+]

@@ -7,10 +7,16 @@ const money = (value: number) => `₹${Number(value || 0).toLocaleString('en-IN'
 export default function FacultyPayroll() {
   const [data, setData] = useState<any>(null)
   const [selectedMonth, setSelectedMonth] = useState('')
+  const [refresh, setRefresh] = useState(0)
 
   useEffect(() => {
-    api.facultyPayroll(selectedMonth || undefined).then(setData).catch(() => setData({ error: true }))
-  }, [selectedMonth])
+    let active = true
+    const load = () => api.facultyPayroll(selectedMonth || undefined).then(value => { if (active) setData(value) }).catch(() => { if (active) setData((previous: any) => previous || { error: true }) })
+    void load()
+    const timer = window.setInterval(load, 30000)
+    window.addEventListener('focus', load)
+    return () => { active = false; window.clearInterval(timer); window.removeEventListener('focus', load) }
+  }, [selectedMonth, refresh])
 
   if (!data) return <Spinner />
   if (data.error) return <Empty icon="!" text="Payroll details could not be loaded." />
@@ -26,7 +32,7 @@ export default function FacultyPayroll() {
 
   const gross = Number(entry.gross_salary || 0)
   const totalDeductions = Number(entry.total_deductions || 0)
-  const net = Number(entry.net_salary || gross - totalDeductions)
+  const net = Number(entry.net_salary ?? gross - totalDeductions)
 
   const paymentDate = run.payment_date || payment.posted_at || '—'
   const paymentStatus = entry.payment_status || 'pending'
@@ -48,6 +54,7 @@ export default function FacultyPayroll() {
             </select>
           </label>
           <button type="button" onClick={() => window.print()}>Print statement</button>
+          <button type="button" onClick={() => setRefresh(value => value + 1)}>Refresh payment</button>
         </div>
       </section>
 
@@ -142,7 +149,7 @@ export default function FacultyPayroll() {
           </div>
 
           <div className="payroll-net">
-            <span>Net salary credited</span>
+            <span>{isPaid ? 'Net salary credited' : 'Net salary payable'}</span>
             <b>{money(net)}</b>
           </div>
         </article>
@@ -153,6 +160,8 @@ export default function FacultyPayroll() {
             <div><span>Payment date</span><b>{paymentDate}</b></div>
             <div><span>Payment method</span><b>{payment.payment_method || profile.pay_mode || 'Bank transfer'}</b></div>
             <div><span>Reference</span><b>{payment.bank_ref_no || '—'}</b></div>
+            <div><span>Amount paid</span><b>{money(payment.amount_paid || 0)}</b></div>
+            <div><span>Remaining salary</span><b>{money(payment.amount_remaining ?? net)}</b></div>
             <div><span>Account</span><b>{profile.bank_account_no || '—'}</b></div>
           </article>
 
@@ -160,7 +169,9 @@ export default function FacultyPayroll() {
             <h2>Salary summary</h2>
             <div><span>Present days</span><b>{entry.present_days || 0}</b></div>
             <div><span>Paid days</span><b>{entry.paid_days || 0}</b></div>
-            <div><span>Leave days</span><b>{entry.leave_days || 0}</b></div>
+            <div><span>Unpaid leave days</span><b>{entry.unpaid_leave_days ?? entry.leave_days ?? 0}</b></div>
+            <div><span>Attendance absence days</span><b>{entry.absence_days ?? 0}</b></div>
+            <div><span>Attendance and leave deduction</span><b>{money(entry.leave_deduction || 0)}</b></div>
             <div><span>Employee code</span><b>{profile.employee_code || '—'}</b></div>
           </article>
         </aside>

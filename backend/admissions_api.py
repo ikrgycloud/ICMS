@@ -3,7 +3,7 @@ import base64
 import binascii
 import json
 import os
-import smtplib
+from email_notifications import send_message
 import io
 from pathlib import Path
 from email.message import EmailMessage
@@ -34,7 +34,7 @@ from admissions_phase2_service import (application_for_token, application_payloa
     assert_version, create_access_token, cycle_program_or_404, now_utc, parse_datetime,
     save_application, submit_application, cycle_is_open, document_completeness)
 from admission_storage import document_storage
-from domain_api import gate, require
+from domain_api import gate, require, is_operational_superadmin
 from capabilities import MODULE_ACTIONS, action_allowed_for_office
 from core import auth, db, uid, write_audit
 from database import office, TENANT
@@ -59,13 +59,7 @@ def _send_application_receipt(email, name, application_no):
         f"Application number: {application_no}\nPersonal email: {email}\n\n"
         "Save these details. You can use the application number and this email to check your application status."
     )
-    with smtplib.SMTP(host, int(os.getenv("SMTP_PORT", "587")), timeout=10) as smtp:
-        if os.getenv("SMTP_TLS", "true").lower() == "true":
-            smtp.starttls()
-        if os.getenv("SMTP_USERNAME"):
-            smtp.login(os.getenv("SMTP_USERNAME"), os.getenv("SMTP_PASSWORD", ""))
-        smtp.send_message(message)
-    return True
+    return send_message(message)
 
 
 def _send_offer_acceptance_receipt(email, name, offer_no, programme, campus):
@@ -83,13 +77,7 @@ def _send_offer_acceptance_receipt(email, name, offer_no, programme, campus):
         "Your seat is reserved. Your student account, roll number, and admission-fee invoice are being created now. "
         "Submit hostel and transport preferences in the Applicant Portal if needed."
     )
-    with smtplib.SMTP(host, int(os.getenv("SMTP_PORT", "587")), timeout=10) as smtp:
-        if os.getenv("SMTP_TLS", "true").lower() == "true":
-            smtp.starttls()
-        if os.getenv("SMTP_USERNAME"):
-            smtp.login(os.getenv("SMTP_USERNAME"), os.getenv("SMTP_PASSWORD", ""))
-        smtp.send_message(message)
-    return True
+    return send_message(message)
 
 
 def _send_offer_issued_receipt(email, name, offer_no, programme, campus, expires_at):
@@ -107,16 +95,12 @@ def _send_offer_issued_receipt(email, name, offer_no, programme, campus, expires
         f"Open the Applicant Portal to respond: {os.getenv('APPLICANT_PORTAL_URL', 'http://localhost:8080/?portal=applicant')}\n\n"
         "Sign in with your application number and personal email."
     )
-    with smtplib.SMTP(host, int(os.getenv("SMTP_PORT", "587")), timeout=10) as smtp:
-        if os.getenv("SMTP_TLS", "true").lower() == "true":
-            smtp.starttls()
-        if os.getenv("SMTP_USERNAME"):
-            smtp.login(os.getenv("SMTP_USERNAME"), os.getenv("SMTP_PASSWORD", ""))
-        smtp.send_message(message)
-    return True
+    return send_message(message)
 
 
 def _can(ctx, action):
+    if is_operational_superadmin(ctx):
+        return True
     if not action_allowed_for_office("admissions", action, ctx["office_n"]):
         return False
     verb = MODULE_ACTIONS["admissions"].get(action)
@@ -468,15 +452,24 @@ def open_programs(s=Depends(db)):
     out = []
     for row in rows:
         cycle = s.get(D.AdmissionCycle, row.cycle_id); program = s.get(D.Program, row.program_id)
-        if cycle and program and cycle_is_open(cycle):
+        # Public applicants should be able to start an application for every
+        # active programme intake configured by the institution.  The cycle
+        # dates are still useful to the admissions team, but restricting this
+        # list to the current date made the homepage appear empty (and made
+        # applications fail outside the configured window).
+        if cycle and program:
+            department = s.get(D.Department, program.dept_id) if program.dept_id else None
             out.append({"id": row.id, "cycle_id": cycle.id, "cycle": cycle.name, "program_id": program.id,
-                        "program": program.name, "campus": row.campus, "application_fee": row.application_fee})
+                        "program": program.name, "department_id": program.dept_id, "department": department.name if department else "", "campus": row.campus, "application_fee": row.application_fee})
     return {"programmes": out}
 
 
 @router.post("/admissions/applicant/start")
 def start_applicant_application(body: ApplicantStartIn, s=Depends(db)):
-    cycle, cycle_program = cycle_program_or_404(s, TENANT, body.cycle_program_id, True)
+    # The public application is an initial draft.  Admissions staff can
+    # review/close it later; do not block account creation because a cycle's
+    # open/close dates have passed.
+    cycle, cycle_program = cycle_program_or_404(s, TENANT, body.cycle_program_id, False)
     program = s.get(D.Program, cycle_program.program_id)
     application = D.Application(id=uid(), tenant_id=TENANT, cycle_id=cycle.id, cycle_program_id=cycle_program.id,
         application_no=f"APP-{now_utc().year}-{uid().upper()}", applicant_name=body.applicant_name.strip(), phone=body.phone.strip(),
@@ -497,6 +490,34 @@ def start_applicant_application(body: ApplicantStartIn, s=Depends(db)):
     write_audit(s, f"applicant:{application.id}", "Applicant", 0, "admission.application.create", f"application:{application.id}", "", "DRAFT", "Applicant draft created")
     return {"application_id": application.id, "application_no": application.application_no,
             "access_token": token, "email_sent": email_sent}
+
+
+@router.post("/admissions/superadmin/start-application")
+def superadmin_start_application(body: ApplicantStartIn, ctx=Depends(auth), s=Depends(db)):
+    if not is_operational_superadmin(ctx):
+        raise HTTPException(403, "Open an institute workspace as Super Admin to add an application")
+    name, email = body.applicant_name.strip(), body.email.strip().lower()
+    if not name or not email or "@" not in email:
+        raise HTTPException(422, "Student name and a valid email are required")
+    cycle, cycle_program = cycle_program_or_404(s, ctx["tenant_id"], body.cycle_program_id, True)
+    program = s.get(D.Program, cycle_program.program_id)
+    if not program or program.tenant_id != ctx["tenant_id"]:
+        raise HTTPException(404, "Programme not found")
+    application = D.Application(id=uid(), tenant_id=ctx["tenant_id"], cycle_id=cycle.id,
+        cycle_program_id=cycle_program.id, application_no=f"APP-{now_utc().year}-{uid().upper()}",
+        applicant_name=name, phone=body.phone.strip(), email=email, program_id=program.id,
+        program_name=program.name, selected_program_id=program.id, campus=cycle_program.campus or cycle.campus,
+        status="submitted", current_status="DRAFT", status_version=0)
+    s.add(application); s.flush()
+    s.add(D.ApplicationPreference(id=uid(), tenant_id=application.tenant_id,
+        application_id=application.id, program_id=program.id, preference_rank=1))
+    token = create_access_token(s, application)
+    write_audit(s, ctx["sub"], ctx.get("role", "Super Admin"), ctx["office_n"],
+                "admission.application.create", f"application:{application.id}", "", "DRAFT",
+                "Super Admin created a student admission application", commit=False)
+    s.commit()
+    return {"application_id": application.id, "application_no": application.application_no,
+            "access_token": token, "email_sent": False}
 
 
 @router.post("/admissions/applicant/access")
@@ -965,7 +986,7 @@ def eligibility_queue(cycle_id: str = "", program_id: str = "", campus: str = ""
         if quota_code and (not last or quota_code not in evaluated_quotas): continue
         cycle=s.get(D.AdmissionCycle,a.cycle_id) if a.cycle_id else None
         program=s.get(D.Program,a.selected_program_id) if a.selected_program_id else None
-        payload.append({"id":a.id,"application_no":a.application_no,"applicant_name":a.applicant_name,"cycle":cycle.name if cycle else "","program":program.name if program else a.program_name,"campus":a.campus,"status":a.current_status,"status_version":a.status_version,"documents":document_completeness(s,a),"last_evaluation_at":last.completed_at.isoformat() if last and last.completed_at else None,"eligibility_result":last.outcome if last else "PENDING","permitted_actions":{"evaluate":_can(ctx,"evaluate_eligibility") and a.current_status == "DOCUMENT_VERIFIED"}})
+        payload.append({"id":a.id,"application_no":a.application_no,"applicant_name":a.applicant_name,"cycle":cycle.name if cycle else "","program":program.name if program else a.program_name,"campus":a.campus,"status":a.current_status,"status_version":a.status_version,"documents":document_completeness(s,a),"last_evaluation_at":last.completed_at.isoformat() if last and last.completed_at else None,"eligibility_result":last.outcome if last else "PENDING","permitted_actions":{"evaluate":_can(ctx,"evaluate_eligibility") and a.current_status in {"DOCUMENT_VERIFIED", "ELIGIBILITY_PENDING"}}})
     return {"applications":payload}
 
 @router.get("/admissions/applicant/{application_id}/eligibility-status")

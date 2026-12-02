@@ -16,6 +16,7 @@ import re
 import json
 import logging
 from dotenv import load_dotenv
+load_dotenv()
 from datetime import datetime, timedelta, timezone
 
 from fastapi import FastAPI, HTTPException, Depends, Request
@@ -34,13 +35,14 @@ from matrices import (APPROVAL_MATRIX, WF_VALID, WF_STATES, approval_limit_for,
                       APPROVAL_LIMITS, rbac_for, scope_for)
 from database import (SessionLocal, seed, CATALOG, OFFICES, LEVELS, office,
                       DEMO_USERNAMES, TENANT, slug, ensure_versioned_migrations,
-                      demo_data_enabled)
+                      demo_data_enabled, ensure_super_admin_identity, SUPER_ADMIN_ROLE)
 from models import (User, Person, Role, RolePermission, Delegation, WorkflowInstance,
                     WorkflowProfile, Approval, Notification, AuditLog, ApprovalLimit,
                     DelegationPolicy, DelegationProfile, DelegationOption,
                     DelegationContext, UserRole)
 
 from domain_api import router as domain_router
+from student_sections_api import router as student_sections_router
 from governance_api import router as governance_router
 from faculty_api import router as faculty_router, decide_attendance_correction_request
 from faculty_portal_api import router as faculty_portal_router
@@ -50,11 +52,22 @@ from integrations_api import router as integrations_router
 from sms_api import router as sms_router
 from frontdesk_api import router as frontdesk_router, seed_frontdesk
 from administration_api import router as administration_router
+from campus_facilities_api import router as campus_facilities_router
+from excel_import_api import router as excel_import_router
+from staff_attendance_api import router as staff_attendance_router
+from monthly_timetable_api import router as monthly_timetable_router
+from admin_marks_api import router as admin_marks_router
+from admin_reports_api import router as admin_reports_router
 from specialist_api import router as specialist_router
 from domain_seed import seed_domain
 import frontdesk_models  # register Front Office tables before create_all
+from institutes import router as institutes_router, ensure_registry, ControlSession, institute_engine
+from campus_api import router as campus_router
+from institute_models import Institute
+from institute_middleware import InstituteDatabaseMiddleware
+from tenancy_context import database_id, institute_name
+from authority import verify_password
 
-load_dotenv()
 import domain_models as D
 
 # Use the same named security scheme as modular routers. Swagger UI now has a
@@ -112,12 +125,15 @@ async def governance_route_guard(request: Request, call_next):
         try:
             token = auth_header.split(" ", 1)[1]
             actor = decode_token(token)
-            if actor.get("office_n") not in GOVERNANCE_ROUTE_OFFICES:
+            is_scoped_superadmin = (actor.get("office_n") == 28 and actor.get("role") == SUPER_ADMIN_ROLE
+                                    and bool(actor.get("database_id")))
+            if actor.get("office_n") not in GOVERNANCE_ROUTE_OFFICES and not is_scoped_superadmin:
                 return JSONResponse({"detail": "Academic governance access denied"}, status_code=403)
         except Exception:
             return JSONResponse({"detail": "Missing or invalid token"}, status_code=401)
     return await call_next(request)
 app.include_router(domain_router)
+app.include_router(student_sections_router)
 app.include_router(governance_router)
 app.include_router(faculty_router)
 app.include_router(faculty_portal_router)
@@ -127,13 +143,24 @@ app.include_router(integrations_router)
 app.include_router(sms_router)
 app.include_router(frontdesk_router)
 app.include_router(administration_router)
+app.include_router(campus_facilities_router)
+app.include_router(excel_import_router)
+app.include_router(staff_attendance_router)
+app.include_router(monthly_timetable_router)
+app.include_router(admin_marks_router)
+app.include_router(admin_reports_router)
 app.include_router(specialist_router)
+app.include_router(institutes_router)
+app.include_router(campus_router)
+# Added last so routing wraps all existing middleware and dependency execution.
+app.add_middleware(InstituteDatabaseMiddleware)
 
 
 @app.on_event("startup")
 def _startup():
     for _ in range(30):
         try:
+            ensure_registry()
             _ensure_payment_status_columns()
             # The identity seed is small and required by authentication, so it
             # remains part of startup.  The domain seed can update thousands of
@@ -149,6 +176,19 @@ def _startup():
                 # operational records as a side effect of starting the API.
                 ensure_versioned_migrations()
                 print("production startup: demo operational seeding disabled", flush=True)
+            ensure_super_admin_identity()
+            # Existing institutes receive the same schema upgrades at restart.
+            from migrations.runner import upgrade
+            with ControlSession() as registry:
+                for institute in registry.query(Institute).filter_by(status="active").all():
+                    from models import Base
+                    try:
+                        Base.metadata.create_all(institute_engine(institute))
+                        upgrade(institute_engine(institute))
+                    except Exception:
+                        logging.getLogger("icms.institutes").exception("Institute schema upgrade failed: %s", institute.id)
+                        institute.status = "failed"
+                        registry.commit()
             return
         except Exception as e:
             print("waiting for db...", e, flush=True)
@@ -256,12 +296,8 @@ def db():
 
 
 def auth(credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme)) -> dict:
-    if not credentials or credentials.scheme.lower() != "bearer":
-        raise HTTPException(401, "Missing token")
-    try:
-        return decode_token(credentials.credentials)
-    except Exception:
-        raise HTTPException(401, "Invalid or expired token")
+    from core import auth as checked_auth
+    return checked_auth(credentials)
 
 
 def non_front_office(ctx=Depends(auth)) -> dict:
@@ -287,22 +323,14 @@ def uid() -> str:
 # --------------------------------------------------------------------------- #
 def write_audit(s, actor, actor_name, office_n, action, entity,
                 prev_state="", new_state="", reason="", auth_level="mfa"):
-    last = s.query(AuditLog).order_by(desc(AuditLog.id)).first()
-    prev = last.hash if last else "0" * 64
-    rec = {"actor": actor, "action": action, "entity": entity, "new_state": new_state}
-    h = audit_hash(prev, rec)
-    row = AuditLog(tenant_id=TENANT, actor=actor, actor_name=actor_name, office_n=office_n,
-                   action=action, entity=entity, prev_state=prev_state, new_state=new_state,
-                   reason=reason, auth_level=auth_level, prev_hash=prev, hash=h)
-    s.add(row)
-    s.commit()
-    return row
+    from core import write_audit as append_audit
+    return append_audit(s, actor, actor_name, office_n, action, entity,
+                        prev_state, new_state, reason, auth_level)
 
 
 def notify(s, user_id, title, body, severity="info"):
-    s.add(Notification(id=uid(), tenant_id=TENANT, user_id=user_id, severity=severity,
-                       title=title, body=body))
-    s.commit()
+    from core import notify as deliver_notification
+    return deliver_notification(s, user_id, title, body, severity)
 
 
 def rbac_authority(s, office_n, level, verb) -> str:
@@ -656,12 +684,17 @@ class LoginIn(BaseModel):
     username: str
     password: str
     demo_context: str | None = None
+    institute_code: str | None = None
 
 
 def _ensure_roll_number_student_login(s, requested_username, student):
     """Recover and bind a roll-number student alias when older databases missed it."""
     if not student:
         return None
+
+    # An alias must never rename or reactivate a real institute account.
+    if database_id.get() is not None or not demo_data_enabled():
+        return s.get(User, student.user_id) if student.user_id else None
 
     user = s.query(User).filter(func.lower(User.username) == requested_username).first()
     if not user and student.user_id:
@@ -740,7 +773,7 @@ def login(body: LoginIn, s=Depends(db)):
     # Login alias
     login_username = (
         "aarav_kulkarni"
-        if requested_username == "professor"
+        if requested_username == "professor" and database_id.get() is None and demo_data_enabled()
         else requested_username
     )
 
@@ -786,11 +819,17 @@ def login(body: LoginIn, s=Depends(db)):
         )
 
     # Password verification
-    if not u or u.password_hash != pwhash(body.password):
+    if not u or u.status != "active" or not verify_password(body.password, u.password_hash):
         raise HTTPException(401, "Invalid credentials")
 
+    # Repair older admission accounts that were created without their student scope.
+    if u.office_n == 36 and not u.scope_ref:
+        linked_student = s.query(D.Student).filter_by(user_id=u.id, tenant_id=u.tenant_id).first()
+        if linked_student:
+            u.scope_ref = linked_student.id
+
     # Professor demo account verification
-    if requested_username == "professor" and demo_data_enabled():
+    if requested_username == "professor" and database_id.get() is None and demo_data_enabled():
         professor = s.query(User).filter(
             func.lower(User.username) == "aarav_kulkarni",
             User.status == "active"
@@ -875,8 +914,10 @@ def _persona_for(office_n, role=""):
 
 def _user_payload(u, p, o, active_role=None, active_delegations=None):
     active_delegations = active_delegations or []
+    roles = [SUPER_ADMIN_ROLE] if u.role == SUPER_ADMIN_ROLE else o["internal_roles"]
     return {
         "id": u.id, "username": u.username, "name": p.name if p else u.username,
+        "institute_id": database_id.get(), "institute_name": institute_name.get(),
         "office_n": u.office_n, "office": o["name"], "level": o["level"],
         "level_name": LEVELS[str(o["level"])]["name"],
         "level_color": LEVELS[str(o["level"])]["color"],
@@ -886,7 +927,7 @@ def _user_payload(u, p, o, active_role=None, active_delegations=None):
             "scope_ref": u.scope_ref,
         "modules": o["modules"], "functionalities": o["functionalities"],
         "workflows": o["workflows"], "purpose": o["purpose"],
-        "reports_to": o["reports_to"], "internal_roles": o["internal_roles"],
+        "reports_to": o["reports_to"], "internal_roles": roles,
         "scope": o["scope"],
         "active_delegation_count": len(active_delegations),
         "active_delegation": active_delegations[0] if active_delegations else None,
@@ -896,10 +937,20 @@ def _user_payload(u, p, o, active_role=None, active_delegations=None):
 
 @app.get("/api/me")
 def me(ctx=Depends(auth), s=Depends(db)):
-    u = s.query(User).get(ctx["sub"])
-    p = s.query(Person).get(u.person_id)
+    if database_id.get() and ctx.get("office_n") == 28 and ctx.get("role") == SUPER_ADMIN_ROLE:
+        # The selected institute has its own users table; the platform identity
+        # itself remains in the management database.
+        with ControlSession() as control:
+            u = control.query(User).get(ctx["sub"])
+            p = control.query(Person).get(u.person_id) if u else None
+        active_delegations = []
+    else:
+        u = s.query(User).get(ctx["sub"])
+        p = s.query(Person).get(u.person_id) if u else None
+        active_delegations = active_delegations_for(s, u.id) if u else []
+    if not u:
+        raise HTTPException(401, "Inactive or invalid user")
     o = office(u.office_n)
-    active_delegations = active_delegations_for(s, u.id)
     return {
         "user": _user_payload(u, p, o, ctx.get("role"), active_delegations=active_delegations),
         "auth_context": ctx,
@@ -919,7 +970,8 @@ def switch_role(body: SwitchRoleIn, ctx=Depends(auth), s=Depends(db)):
     lens the workspace presents. Authority per verb is the office's RBAC row."""
     u = s.query(User).get(ctx["sub"])
     o = office(u.office_n)
-    if body.role not in o["internal_roles"]:
+    available_roles = [SUPER_ADMIN_ROLE] if u.role == SUPER_ADMIN_ROLE else o["internal_roles"]
+    if body.role not in available_roles:
         raise HTTPException(400, "Role not available for this office")
     p = s.query(Person).get(u.person_id)
     active_delegations = active_delegations_for(s, u.id)
@@ -1865,7 +1917,12 @@ def _wf_payload(s, wf, proc, ctx=None, prefetched=None, list_view=False):
                s.query(WorkflowProfile).filter(WorkflowProfile.workflow_id == wf.id).first())
     request_student = ""
     correction_id = ""
-    if not list_view and wf.process_key == "attendance_correction":
+    if wf.process_key == 'attendance_correction' and prefetched is not None:
+        correction = prefetched.get('corrections', {}).get(wf.id)
+        if correction:
+            request_student = correction['student']
+            correction_id = correction['id']
+    elif not list_view and wf.process_key == "attendance_correction":
         correction = (s.query(D.AttendanceCorrectionRequest)
                       .filter(D.AttendanceCorrectionRequest.workflow_instance_id == wf.id).first())
         if correction:
@@ -2063,13 +2120,22 @@ def list_workflows(scope: str = "all", ctx=Depends(non_front_office), s=Depends(
     workflow_ids = [wf.id for wf in rows]
     approvals_by_workflow = {}
     profiles_by_workflow = {}
+    corrections_by_workflow = {}
     if workflow_ids:
         for approval in (s.query(Approval).filter(Approval.workflow_id.in_(workflow_ids))
                          .order_by(Approval.workflow_id, Approval.created_at).all()):
             approvals_by_workflow.setdefault(approval.workflow_id, []).append(approval)
         profiles_by_workflow = {profile.workflow_id: profile for profile in s.query(WorkflowProfile).filter(
                                 WorkflowProfile.workflow_id.in_(workflow_ids)).all()}
+        corrections = (s.query(D.AttendanceCorrectionRequest, D.Student.name)
+                       .outerjoin(D.Student, (D.Student.id == D.AttendanceCorrectionRequest.student_id)
+                                  & (D.Student.tenant_id == D.AttendanceCorrectionRequest.tenant_id))
+                       .filter(D.AttendanceCorrectionRequest.workflow_instance_id.in_(workflow_ids),
+                               D.AttendanceCorrectionRequest.tenant_id == ctx.get('tenant_id', TENANT)).all())
+        corrections_by_workflow = {row.workflow_instance_id: {'id': row.id, 'student': name or row.student_id}
+                                   for row, name in corrections}
     prefetched = {"approvals": approvals_by_workflow, "profiles": profiles_by_workflow,
+                  "corrections": corrections_by_workflow,
                   "approved_ids": approved_ids if "approved_ids" in locals() else set()}
     out = []
     for wf in rows:

@@ -1,3 +1,4 @@
+import SectionRoomPicker from './SectionRoomPicker'
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { DecisionToast, GatedBtn, Modal, PageHead, Spinner, Pill } from './kit'
@@ -11,7 +12,7 @@ const DAY_OPTIONS = [
   { value: 5, label: 'Saturday' },
 ]
 
-export default function Academics({ caps, go, initialTab = 'sections', offeringWorkspace = false }: { caps: any, go?: (view: string) => void, initialTab?: 'sections' | 'courses' | 'offerings' | 'programmes', offeringWorkspace?: boolean }) {
+export default function Academics({ caps, go, user, initialTab = 'sections', offeringWorkspace = false }: { caps: any, go?: (view: string) => void, user?: any, initialTab?: 'sections' | 'courses' | 'offerings' | 'programmes', offeringWorkspace?: boolean }) {
   const [tab, setTab] = useState<'sections' | 'courses' | 'offerings' | 'programmes'>(initialTab)
   const [sections, setSections] = useState<any>(null)
   const [courses, setCourses] = useState<any>(null)
@@ -19,14 +20,20 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
   const [programmes, setProgrammes] = useState<any>(null)
   const [showAdd, setShowAdd] = useState(false)
   const [showProgrammeAdd, setShowProgrammeAdd] = useState(false)
+  const [programmeError, setProgrammeError] = useState('')
+  const [programmeSaving, setProgrammeSaving] = useState(false)
+  const programmeNeedsApproval = [10, 17].includes(Number(user?.office_n))
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState('')
+  const [showCourseAdd, setShowCourseAdd] = useState(false)
+  const [courseForm, setCourseForm] = useState({ code: '', title: '', dept_code: '', credits: 3, semester: 1, description: '', regulation: 'R2023', course_type: 'Theory', category: 'Professional Core', ltp: '3-0-0', prerequisite: '' })
   const [showTimetable, setShowTimetable] = useState(false)
   const [showAnnouncement, setShowAnnouncement] = useState(false)
   const [decision, setDecision] = useState<any>(null)
   const [selectedSection, setSelectedSection] = useState<any>(null)
   const [timetable, setTimetable] = useState<any>({ entries: [] })
   const [editingEntry, setEditingEntry] = useState<any>(null)
-  const [form, setForm] = useState({ course_id: '', offering_id: '', section_code: 'A', room: 'LH-5', schedule: 'Mon/Wed 10:00', capacity: 60 })
-  const [programmeForm, setProgrammeForm] = useState({ department_id: '', code: '', name: '', level: 'UG', duration_years: 4, programme_template: '' })
+  const [form, setForm] = useState({ course_id: '', offering_id: '', section_code: 'A', room_id: '', room: '', schedule: 'Mon/Wed 10:00', capacity: 60 })
+  const [programmeForm, setProgrammeForm] = useState({ department_id: '', code: '', name: '', level: 'UG', duration_years: 4, programme_template: '', effective_term: '', rationale: '' })
   const [timetableForm, setTimetableForm] = useState({
     day_of_week: 0,
     start_time: '09:00',
@@ -43,6 +50,15 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
     expires_at: '',
   })
   const [showHodReview, setShowHodReview] = useState(false)
+  const [showFacultyAssignment, setShowFacultyAssignment] = useState(false)
+  const [workflowSection, setWorkflowSection] = useState('')
+  const [workflowSlots, setWorkflowSlots] = useState<any[]>([])
+  const [workflowPlans, setWorkflowPlans] = useState<any[]>([])
+  const [workflowSessions, setWorkflowSessions] = useState<any[]>([])
+  const [workflowBusy, setWorkflowBusy] = useState(false)
+  const [sessionDate, setSessionDate] = useState('')
+  const [facultyOptions, setFacultyOptions] = useState<any[]>([])
+  const [facultyAssignment, setFacultyAssignment] = useState({ section_id: '', faculty_id: '' })
   const [selectedOffering, setSelectedOffering] = useState<any>(null)
   const [hodReviewForm, setHodReviewForm] = useState({
     required_faculty_count: 0,
@@ -81,7 +97,8 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
     }
     const requested = Number(offering.hod_input?.required_sections || 0)
     const created = Number(offering.sections?.length || 0)
-    if (String(offering.hod_input?.status || '').toLowerCase() !== 'submitted' || requested <= created) {
+    const superAdmin = user?.role === 'Super Admin' && user?.institute_id
+    if (!superAdmin && (String(offering.hod_input?.status || '').toLowerCase() !== 'submitted' || requested <= created)) {
       setDecision({ outcome: 'DENY', reason: 'This offering is not ready for another section. Select an offering with submitted HOD requirements and remaining section capacity.' })
       return
     }
@@ -97,18 +114,25 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
 
   async function submitProgramme() {
     if (!programmeForm.department_id || !programmeForm.code.trim() || !programmeForm.name.trim()) {
-      setDecision({ outcome: 'DENY', reason: 'Choose a department and enter the programme code and name.' })
+      setProgrammeError('Choose a department and enter the programme code and name.')
       return
     }
+    if (programmeNeedsApproval && (!programmeForm.effective_term.trim() || !programmeForm.rationale.trim())) { setProgrammeError('Enter the effective term and academic rationale for Dean approval.'); return }
+    setProgrammeSaving(true); setProgrammeError('')
     try {
       const response = await api.createAcademicProgramme(programmeForm)
       setDecision(response.decision)
       setShowProgrammeAdd(false)
-      setProgrammeForm({ department_id: '', code: '', name: '', level: 'UG', duration_years: 4, programme_template: '' })
+      setProgrammeForm({ department_id: '', code: '', name: '', level: 'UG', duration_years: 4, programme_template: '', effective_term: '', rationale: '' })
       load()
+      if (response.proposal) go?.('program_proposals')
     } catch (error: any) {
-      setDecision({ outcome: 'DENY', reason: error.message })
-    }
+      setProgrammeError(error.message || 'Unable to submit the programme.')
+    } finally { setProgrammeSaving(false) }
+  }
+  async function submitCourse() {
+    try { const result = await api.createCourse(courseForm); setDecision(result.decision); setShowCourseAdd(false); setCourseForm({ ...courseForm, code: '', title: '', description: '', prerequisite: '' }); load() }
+    catch (error: any) { setDecision({ outcome: 'DENY', reason: error.message }) }
   }
 
   async function openTimetable(section: any) {
@@ -192,6 +216,11 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
   }
 
   async function openHodReview(offering: any) {
+    if (user?.role === 'Super Admin' && user?.institute_id) {
+      const sectionId = offering.sections?.[0]?.id || ''
+      setWorkflowSection(sectionId)
+      await loadWorkflowDetails(offering.id, sectionId)
+    }
     try {
       const response = await api.hodInput(offering.id)
       const hod = response.hod_input || null
@@ -215,6 +244,30 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
       })
       setShowHodReview(true)
     }
+  }
+
+  async function loadWorkflowDetails(offeringId: string, sectionId: string) {
+    try {
+      const [plans, sessions, slots] = await Promise.all([api.timetablePlans(), api.classSessions(), sectionId ? api.sectionTimetable(sectionId) : Promise.resolve({ entries: [] })])
+      setWorkflowPlans((plans.plans || []).filter((plan: any) => plan.offering_id === offeringId))
+      setWorkflowSessions((sessions.sessions || []).filter((session: any) => (sectionId ? session.section_id === sectionId : false)))
+      setWorkflowSlots((slots.entries || []).filter((slot: any) => slot.status === 'active'))
+    } catch (error: any) { setDecision({ outcome: 'DENY', reason: error.message }) }
+  }
+
+  async function runWorkflow(action: () => Promise<any>) {
+    if (!selectedOffering) return
+    setWorkflowBusy(true)
+    try {
+      await action()
+      await loadWorkflowDetails(selectedOffering.id, workflowSection)
+      const response = await api.courseOfferings()
+      const refreshed = (response.offerings || []).find((offering: any) => offering.id === selectedOffering.id)
+      if (refreshed) setSelectedOffering(refreshed)
+      setOfferings(response)
+      setDecision({ outcome: 'ALLOW', reason: 'Workflow action completed.' })
+    } catch (error: any) { setDecision({ outcome: 'DENY', reason: error.message }) }
+    finally { setWorkflowBusy(false) }
   }
 
   async function saveHodReview() {
@@ -252,6 +305,35 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
     }
   }
 
+  async function openFacultyAssignment(offering = selectedOffering, sectionId = '') {
+    if (!offering) return
+    if (!offering.sections?.length) {
+      setDecision({ outcome: 'DENY', reason: 'Create a section first, then assign faculty to it.' })
+      return
+    }
+    try {
+      const result = await api.superadminOfferingFaculty(offering.id)
+      setFacultyOptions(result.faculty || [])
+      setSelectedOffering(offering)
+      setFacultyAssignment({ section_id: sectionId || offering.sections[0].id, faculty_id: '' })
+      setShowFacultyAssignment(true)
+    } catch (error: any) { setDecision({ outcome: 'DENY', reason: error.message }) }
+  }
+
+  async function assignFaculty() {
+    if (!selectedOffering || !facultyAssignment.section_id || !facultyAssignment.faculty_id) {
+      setDecision({ outcome: 'DENY', reason: 'Choose a section and faculty member.' })
+      return
+    }
+    try {
+      await api.superadminAssignFaculty(selectedOffering.id, facultyAssignment)
+      setShowFacultyAssignment(false)
+      setShowHodReview(false)
+      setDecision({ outcome: 'ALLOW', reason: 'Faculty assigned to the section.' })
+      load()
+    } catch (error: any) { setDecision({ outcome: 'DENY', reason: error.message }) }
+  }
+
   function hodStatusText(offering: any) {
     const raw = String(offering?.hod_input?.status || '')
     const normalized = raw.toLowerCase()
@@ -262,7 +344,7 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
 
   function workflowForOffering(offering: any) {
     if (Array.isArray(offering?.workflow) && offering.workflow.length) {
-      return offering.workflow.map((step: any) => ({ label: step.label, detail: step.state === 'active' ? 'Current workflow stage' : step.completed ? 'Completed from live workflow state' : 'Waiting for the owning office', done: Boolean(step.completed), active: step.state === 'active' }))
+      return offering.workflow.map((step: any) => ({ key: step.key, label: step.label, detail: step.state === 'active' ? 'Current workflow stage' : step.completed ? 'Completed from live workflow state' : 'Waiting for the owning office', done: Boolean(step.completed), active: step.state === 'active' }))
     }
     const hodDone = String(offering?.hod_input?.status || '').toLowerCase() === 'submitted'
     return [
@@ -277,16 +359,21 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
 
   if (!sections || !courses || !programmes) return <Spinner />
 
-  const sectionRows = Array.isArray(sections.sections) ? sections.sections : []
-  const courseRows = Array.isArray(courses.courses) ? courses.courses : []
-  const offeringRows = Array.isArray(offerings.offerings) ? offerings.offerings : []
+  const allDepartments = programmes.departments || []
+  const selectedDepartmentCard = allDepartments.find((department: any) => department.id === selectedDepartmentId)
+  const selectedProgrammeIds = new Set((programmes.programmes || []).filter((programme: any) => !selectedDepartmentId || programme.department_id === selectedDepartmentId).map((programme: any) => programme.id))
+  const sectionRows = (Array.isArray(sections.sections) ? sections.sections : []).filter((section: any) => !selectedDepartmentId || section.department_id === selectedDepartmentId)
+  const courseRows = (Array.isArray(courses.courses) ? courses.courses : []).filter((course: any) => !selectedDepartmentId || course.dept === selectedDepartmentCard?.code)
+  const offeringRows = (Array.isArray(offerings.offerings) ? offerings.offerings : []).filter((offering: any) => !selectedDepartmentId || selectedProgrammeIds.has(offering.program_id))
   // The HOD workspace is an action queue. Historical offerings that have
   // already entered timetable review or been published cannot accept HOD
   // changes, so showing them as "Pending" would be misleading.
   const visibleOfferingRows = offeringWorkspace
     ? offeringRows.filter((offering: any) => ['Draft', 'HOD Input Pending', 'Ready'].includes(String(offering.status || '')))
     : offeringRows
+  const isSuperAdmin = user?.role === 'Super Admin' && user?.institute_id
   const eligibleSectionOfferings = offeringRows.filter((offering: any) => {
+    if (isSuperAdmin) return true
     const requested = Number(offering.hod_input?.required_sections || 0)
     const created = Number(offering.sections?.length || 0)
     return String(offering.hod_input?.status || '').toLowerCase() === 'submitted' && requested > created
@@ -308,7 +395,7 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
       setDecision({ outcome: 'DENY', reason: 'No offering is ready for a section yet. Submit HOD requirements and ensure its requested section count has not already been reached.' })
       return
     }
-    setForm({ course_id: offering.course_id, offering_id: offering.id, section_code: nextSectionCode(offering), room: 'LH-5', schedule: 'Mon/Wed 10:00', capacity: 60 })
+    setForm({ course_id: offering.course_id, offering_id: offering.id, section_code: nextSectionCode(offering), room_id: '', room: '', schedule: 'Mon/Wed 10:00', capacity: 60 })
     setShowAdd(true)
   }
   const selectedSectionOffering = eligibleSectionOfferings.find((offering: any) => offering.id === form.offering_id)
@@ -337,29 +424,47 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
       level: template?.level || programmeForm.level,
     })
   }
+  async function deleteMaster(kind: 'programme' | 'course' | 'section', id: string) {
+    if (!window.confirm(`Delete this ${kind}? This cannot be undone.`)) return
+    try {
+      if (kind === 'programme') await api.deleteAcademicProgramme(id)
+      if (kind === 'course') await api.deleteAcademicCourse(id)
+      if (kind === 'section') await api.deleteAcademicSection(id)
+      load()
+    } catch (error: any) { setDecision({ outcome: 'DENY', reason: error.message }) }
+  }
+  async function deleteOffering(id: string) {
+    if (!window.confirm('Delete this course offering? Delete its sections first, if any exist.')) return
+    try {
+      await api.deleteCourseOffering(id)
+      load()
+    } catch (error: any) { setDecision({ outcome: 'DENY', reason: error.message }) }
+  }
 
   return (
     <div className="fade-in">
       <PageHead
-        title={offeringWorkspace ? 'Course Offerings' : 'Academics'}
-        sub={offeringWorkspace ? 'Set department delivery requirements that unlock governed section planning.' : 'Course catalog, sections, timetable management, and targeted student notices'}
-        right={offeringWorkspace ? undefined : (tab === 'programmes' ? <GatedBtn can={!!caps.create_program} onClick={() => { setProgrammeForm({ ...programmeForm, department_id: programmes.departments[0]?.id || '' }); setShowProgrammeAdd(true) }}>+ Create programme</GatedBtn> : <GatedBtn can={!!caps.create_section} onClick={() => openSectionCreate()}>+ Create section</GatedBtn>)}
+        title={offeringWorkspace ? 'Course Offerings — HOD Requests' : 'Academics'}
+        sub={offeringWorkspace ? 'Set department delivery requirements that unlock governed section planning.' : selectedDepartmentCard ? `${selectedDepartmentCard.name} workspace — manage its branches, courses, offerings and sections.` : 'Choose a department below to open its academic workspace.'}
+        right={offeringWorkspace ? undefined : (tab === 'programmes' ? <GatedBtn can={!!caps.create_program} onClick={() => { setProgrammeForm({ ...programmeForm, department_id: selectedDepartmentId || programmes.departments[0]?.id || '' }); setProgrammeError(''); setShowProgrammeAdd(true) }}>{programmeNeedsApproval ? '+ Propose programme' : '+ Create programme'}</GatedBtn> : tab === 'courses' ? <GatedBtn can={isSuperAdmin} onClick={() => { setCourseForm({ ...courseForm, dept_code: selectedDepartmentCard?.code || programmes.departments[0]?.code || '' }); setShowCourseAdd(true) }}>+ Create course</GatedBtn> : tab === 'offerings' ? <GatedBtn can={isSuperAdmin} onClick={() => go?.('coordinator_course_offerings')}>+ Create course offering</GatedBtn> : <GatedBtn can={!!caps.create_section} onClick={() => openSectionCreate()}>+ Create section</GatedBtn>)}
       />
 
+      {!offeringWorkspace && <div className="card" style={{ marginBottom: 18 }}><div className="card-pad"><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}><div><b>Choose department</b><div className="hint">Open one department to manage its academic branches and records.</div></div><button type="button" className={`btn btn-sm ${!selectedDepartmentId ? 'btn-brass' : 'btn-out'}`} onClick={() => setSelectedDepartmentId('')}>All departments</button></div><div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>{allDepartments.map((department: any) => { const active = department.id === selectedDepartmentId; const branchCount = (programmes.programmes || []).filter((programme: any) => programme.department_id === department.id).length; return <button key={department.id} type="button" onClick={() => setSelectedDepartmentId(department.id)} style={{ width: 164, minHeight: 112, textAlign: 'left', borderRadius: 14, padding: '16px', cursor: 'pointer', border: active ? '2px solid #b7791f' : '1px solid #d8dee8', color: active ? '#4a220c' : '#1e293b', background: active ? 'linear-gradient(135deg,#fff5d8,#f5dfaa)' : '#fff', boxShadow: active ? '0 6px 16px rgba(183,121,31,.16)' : 'none' }}><span style={{ display: 'block', fontSize: 11, fontWeight: 800, letterSpacing: '.08em', color: '#9a6a25' }}>{department.code}</span><b style={{ display: 'block', marginTop: 8, fontSize: 14, lineHeight: 1.3 }}>{department.name}</b><small style={{ display: 'block', marginTop: 10, color: '#64748b' }}>{branchCount} branch{branchCount === 1 ? '' : 'es'}</small></button> })}</div></div></div>}
+
       {!offeringWorkspace && <div className="tabs">
-        <button className={`tab ${tab === 'programmes' ? 'on' : ''}`} onClick={() => setTab('programmes')} type="button">Programmes ({programmes.programmes.length})</button>
-        <button className={`tab ${tab === 'sections' ? 'on' : ''}`} onClick={() => setTab('sections')} type="button">Sections ({sections.sections.length})</button>
-        <button className={`tab ${tab === 'courses' ? 'on' : ''}`} onClick={() => setTab('courses')} type="button">Course catalog ({courses.courses.length})</button>
-        <button className={`tab ${tab === 'offerings' ? 'on' : ''}`} onClick={() => setTab('offerings')} type="button">Course offerings ({offerings.offerings?.length || 0})</button>
+        <button className={`tab ${tab === 'programmes' ? 'on' : ''}`} onClick={() => setTab('programmes')} type="button">Branches / Programmes ({[...selectedProgrammeIds].length})</button>
+        <button className={`tab ${tab === 'sections' ? 'on' : ''}`} onClick={() => setTab('sections')} type="button">Sections ({sectionRows.length})</button>
+        <button className={`tab ${tab === 'courses' ? 'on' : ''}`} onClick={() => setTab('courses')} type="button">Course catalog ({courseRows.length})</button>
+        <button className={`tab ${tab === 'offerings' ? 'on' : ''}`} onClick={() => setTab('offerings')} type="button">Course offerings ({offeringRows.length})</button>
       </div>}
 
-      {tab === 'programmes' && <div className="card"><div className="card-pad"><p className="hint">Create the programme master here, then the Admissions Office can add it to an admission cycle.</p></div><div className="tbl-scroll"><table className="tbl"><thead><tr><th>Code</th><th>Programme</th><th>Department</th><th>Level</th><th>Duration</th></tr></thead><tbody>{programmes.programmes.map((programme: any) => <tr key={programme.id}><td className="mono"><b>{programme.code}</b></td><td>{programme.name}</td><td>{programme.department}</td><td>{programme.level}</td><td>{programme.duration_years} years</td></tr>)}</tbody></table></div></div>}
+      {tab === 'programmes' && <div className="card"><div className="card-pad"><p className="hint">Create the programme master here, then the Admissions Office can add it to an admission cycle.</p></div><div className="tbl-scroll"><table className="tbl"><thead><tr><th>Code</th><th>Programme</th><th>Department</th><th>Level</th><th>Duration</th>{isSuperAdmin && <th />}</tr></thead><tbody>{programmes.programmes.filter((programme: any) => !selectedDepartmentId || programme.department_id === selectedDepartmentId).map((programme: any) => <tr key={programme.id}><td className="mono"><b>{programme.code}</b></td><td>{programme.name}</td><td>{programme.department}</td><td>{programme.level}</td><td>{programme.duration_years} years</td>{isSuperAdmin && <td><button className="btn btn-sm btn-out" onClick={() => deleteMaster('programme', programme.id)}>Delete</button></td>}</tr>)}</tbody></table></div></div>}
 
       {tab === 'sections' && (
         <div className="card">
           <div className="tbl-scroll">
             <table className="tbl">
-              <thead><tr><th>Course</th><th>Sec</th><th>Faculty</th><th>Schedule</th><th>Room</th><th>Enrolled</th><th>Manage</th></tr></thead>
+              <thead><tr><th>Course</th><th>Sec</th><th>Faculty</th><th>Schedule</th><th>Room</th><th>Enrolled</th><th>Manage</th>{isSuperAdmin && <th />}</tr></thead>
               <tbody>
                 {sectionRows.map((section: any) => (
                   <tr key={section.id}>
@@ -368,13 +473,15 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
                     <td>{section.faculty}</td>
                     <td>{section.schedule}</td>
                     <td>{section.room}</td>
-                    <td><span className="fill-bar"><span style={{ width: `${(section.enrolled / section.capacity) * 100}%` }} /></span> {section.enrolled}/{section.capacity}</td>
+                    <td><span className="fill-bar"><span style={{ width: `${section.capacity ? Math.min(100, ((section.enrolled + (section.provisional || 0)) / section.capacity) * 100) : 0}%` }} /></span> {section.enrolled} confirmed{section.provisional > 0 && <> + {section.provisional} provisional</>} / {section.capacity}</td>
                     <td>
                       <div className="row-actions">
                         {caps.manage_timetable && <button className="btn btn-sm btn-out" onClick={() => openTimetable(section)} type="button">Timetable</button>}
+                        {isSuperAdmin && section.offering_id && <button className="btn btn-sm btn-brass" type="button" onClick={() => { const offering = (offerings.offerings || []).find((item: any) => item.id === section.offering_id); if (offering) void openFacultyAssignment(offering, section.id); else setDecision({ outcome: 'DENY', reason: 'Course offering is unavailable. Refresh the page and try again.' }) }}>Assign faculty</button>}
                         {caps.publish_announcement && <button className="btn btn-sm btn-out" onClick={() => { setSelectedSection(section); setShowAnnouncement(true) }} type="button">Notice</button>}
                       </div>
                     </td>
+                    {isSuperAdmin && <td><button className="btn btn-sm btn-out" onClick={() => deleteMaster('section', section.id)}>Delete</button></td>}
                   </tr>
                 ))}
               </tbody>
@@ -387,7 +494,7 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
         <div className="card">
           <div className="tbl-scroll">
             <table className="tbl">
-              <thead><tr><th>Code</th><th>Title</th><th>Dept</th><th>Credits</th><th>Semester</th></tr></thead>
+              <thead><tr><th>Code</th><th>Title</th><th>Dept</th><th>Credits</th><th>Semester</th>{isSuperAdmin && <th />}</tr></thead>
               <tbody>
                 {courseRows.map((course: any) => (
                   <tr key={course.id}>
@@ -396,6 +503,7 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
                     <td>{course.dept}</td>
                     <td>{course.credits}</td>
                     <td>Sem {course.semester}</td>
+                    {isSuperAdmin && <td><button className="btn btn-sm btn-out" onClick={() => deleteMaster('course', course.id)}>Delete</button></td>}
                   </tr>
                 ))}
               </tbody>
@@ -407,7 +515,7 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
       {tab === 'offerings' && (
         <div className={`card ${offeringWorkspace ? 'hod-offering-register' : ''}`}>
           {offeringWorkspace && <div className="hod-offering-hero">
-            <div><span>DEPARTMENT DELIVERY CONTROL</span><h3>Review new course offerings</h3><p>Enter faculty, section and capacity requirements. Submission makes the offering ready for Academic Coordinator section planning.</p></div>
+            <div><span>DEPARTMENT DELIVERY CONTROL</span><h3>Review new course offerings</h3><p>New offerings for your department appear here. Select “Provide HOD input”, enter the requirements, and submit them for section planning.</p></div>
             <div className="hod-offering-count"><b>{visibleOfferingRows.filter((row: any) => String(row.hod_input?.status || '').toLowerCase() !== 'submitted').length}</b><small>awaiting your input</small></div>
           </div>}
           <div className="card-pad">
@@ -415,7 +523,7 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
           </div>
           <div className="tbl-scroll">
             <table className="tbl">
-              <thead><tr><th>Course</th><th>Program</th><th>Academic year / term</th><th>Status</th><th>HOD input</th><th>Sections</th><th>Readiness</th></tr></thead>
+              <thead><tr><th>Course</th><th>Program</th><th>Academic year / term</th><th>Status</th><th>HOD input</th><th>Sections</th><th>Readiness</th>{isSuperAdmin && <th />}</tr></thead>
               <tbody>
                 {visibleOfferingRows.map((offering: any) => (
                   <tr key={offering.id}>
@@ -428,10 +536,12 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
                     <td>
                       <div className="row-actions">
                         <button className={`btn btn-sm ${offeringWorkspace && String(offering.hod_input?.status || '').toLowerCase() !== 'submitted' ? 'btn-brass' : 'btn-out'}`} onClick={() => openHodReview(offering)} type="button">{offeringWorkspace && String(offering.hod_input?.status || '').toLowerCase() !== 'submitted' ? 'Provide HOD input' : 'View requirements'}</button>
+                        {isSuperAdmin && <button className="btn btn-sm btn-brass" type="button" onClick={() => void openFacultyAssignment(offering)}>Assign faculty</button>}
                         {eligibleSectionOfferings.some((row: any) => row.id === offering.id) && caps.create_section && <button className="btn btn-sm btn-brass" onClick={() => openSectionCreate(offering)} type="button">Add section</button>}
                       </div>
                       <div className="hint">{offering.readiness?.ready ? 'Ready' : 'In preparation'}</div>
                     </td>
+                    {isSuperAdmin && <td><button className="btn btn-sm btn-out" onClick={() => deleteOffering(offering.id)} type="button">Delete</button></td>}
                   </tr>
                 ))}
               </tbody>
@@ -452,7 +562,7 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
             <b>Section planning</b><p className="hint" style={{ margin: '5px 0 0' }}>Only offerings with submitted HOD requirements and remaining section capacity are available.</p>
           </div>
           <div className="form-row"><label>Eligible course offering</label>
-            <select className="select" value={form.offering_id} onChange={e => { const offering = eligibleSectionOfferings.find((row: any) => row.id === e.target.value); if (offering) setForm({ ...form, offering_id: offering.id, course_id: offering.course_id, section_code: nextSectionCode(offering) }) }}>
+            <select className="select" value={form.offering_id} onChange={e => { const offering = eligibleSectionOfferings.find((row: any) => row.id === e.target.value); if (offering) setForm({ ...form, offering_id: offering.id, course_id: offering.course_id, section_code: nextSectionCode(offering), room_id: '', room: '' }) }}>
               {eligibleSectionOfferings.map((offering: any) => <option key={offering.id} value={offering.id}>{offering.course_code} — {offering.course_title} · {offering.program_code || offering.program}</option>)}
             </select>
           </div>
@@ -462,13 +572,15 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
             <div className="form-row"><label>Section capacity</label><input className="inp" type="number" min="1" max="1000" value={form.capacity} onChange={e => setForm({ ...form, capacity: Number(e.target.value || 1) })} /></div>
           </div>
           <div className="grid-2">
-            <div className="form-row"><label>Room</label><input className="inp" value={form.room} onChange={e => setForm({ ...form, room: e.target.value })} /></div>
+            <SectionRoomPicker offeringId={form.offering_id} value={form.room_id} onChange={(room_id, room) => setForm(previous => ({ ...previous, room_id, room }))} />
             <div className="form-row"><label>Schedule</label><input className="inp" value={form.schedule} onChange={e => setForm({ ...form, schedule: e.target.value })} /></div>
           </div>
         </Modal>
       )}
 
-      {showProgrammeAdd && <Modal title="Create academic programme" onClose={() => setShowProgrammeAdd(false)} footer={<><button className="btn btn-out" onClick={() => setShowProgrammeAdd(false)} type="button">Cancel</button><button className="btn btn-brass" onClick={submitProgramme} type="button">Create programme</button></>}>
+      {showProgrammeAdd && <Modal title={programmeNeedsApproval ? "Submit programme for Dean approval" : "Create academic programme"} onClose={() => { if (!programmeSaving) setShowProgrammeAdd(false) }} footer={<><button className="btn btn-out" disabled={programmeSaving} onClick={() => setShowProgrammeAdd(false)} type="button">Cancel</button><button className="btn btn-brass" disabled={programmeSaving} onClick={submitProgramme} type="button">{programmeSaving ? "Submitting?" : programmeNeedsApproval ? "Submit to Dean Academic" : "Create programme"}</button></>}>
+        {programmeError && <div className="calendar-banner warn" role="alert">{programmeError}</div>}
+        {programmeNeedsApproval && <><p className="hint">This sends a request to Dean Academic. The programme is created after approval.</p><div className="form-row"><label>Effective term</label><input aria-label="Effective term" className="inp" value={programmeForm.effective_term} placeholder="Example: 2026-Odd" onChange={e => setProgrammeForm({ ...programmeForm, effective_term: e.target.value })} /></div><div className="form-row"><label>Academic rationale</label><textarea aria-label="Academic rationale" className="inp" rows={3} value={programmeForm.rationale} onChange={e => setProgrammeForm({ ...programmeForm, rationale: e.target.value })} /></div></>}
         <div style={{ display: 'grid', gap: 18 }}>
           <div style={{ background: 'linear-gradient(135deg, rgba(19,74,124,0.12), rgba(255,255,255,0.9))', border: '1px solid rgba(19,74,124,0.12)', borderRadius: 16, padding: 16 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
@@ -507,6 +619,8 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
         </div>
       </Modal>}
 
+      {showCourseAdd && <Modal title="Create course catalog entry" onClose={() => setShowCourseAdd(false)} footer={<><button className="btn btn-out" onClick={() => setShowCourseAdd(false)} type="button">Cancel</button><button className="btn btn-brass" onClick={submitCourse} type="button">Create course</button></>}><div className="grid-2"><div className="form-row"><label>Course code</label><input className="inp" value={courseForm.code} onChange={e => setCourseForm({ ...courseForm, code: e.target.value.toUpperCase() })} /></div><div className="form-row"><label>Department</label><select className="select" value={courseForm.dept_code} onChange={e => setCourseForm({ ...courseForm, dept_code: e.target.value })}>{programmes.departments.map((department: any) => <option key={department.id} value={department.code}>{department.name}</option>)}</select></div><div className="form-row"><label>Course title</label><input className="inp" value={courseForm.title} onChange={e => setCourseForm({ ...courseForm, title: e.target.value })} /></div><div className="form-row"><label>Credits</label><input className="inp" type="number" min="1" value={courseForm.credits} onChange={e => setCourseForm({ ...courseForm, credits: Number(e.target.value) })} /></div><div className="form-row"><label>Semester</label><input className="inp" type="number" min="1" max="8" value={courseForm.semester} onChange={e => setCourseForm({ ...courseForm, semester: Number(e.target.value) })} /></div><div className="form-row"><label>L-T-P</label><input className="inp" value={courseForm.ltp} onChange={e => setCourseForm({ ...courseForm, ltp: e.target.value })} /></div></div></Modal>}
+
       {showTimetable && (
         <Modal
           title={`Timetable • ${selectedSection?.course_code || ''} ${selectedSection?.section || ''}`}
@@ -529,6 +643,7 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
                 <div className="form-row"><label>Room</label><input className="inp" value={timetableForm.room} onChange={e => setTimetableForm({ ...timetableForm, room: e.target.value })} /></div>
                 <div className="form-row"><label>Building</label><input className="inp" value={timetableForm.building} onChange={e => setTimetableForm({ ...timetableForm, building: e.target.value })} /></div>
               </div>
+              <div className="grid-2"><div className="form-row"><label>Effective from</label><input className="inp" type="date" value={timetableForm.effective_from} onChange={e => setTimetableForm({ ...timetableForm, effective_from: e.target.value })} /></div><div className="form-row"><label>Effective to</label><input className="inp" type="date" value={timetableForm.effective_to} onChange={e => setTimetableForm({ ...timetableForm, effective_to: e.target.value })} /></div></div>
             </div>
 
             <div className="card timetable-week-grid">
@@ -572,8 +687,15 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
             <div className="hod-workflow-stage">Current offering state<b>{selectedOffering.status || 'Draft'}</b></div>
           </section>
           <section className="hod-timeline"><div className="hod-timeline-head"><h4>Live workflow timeline</h4><span>Next: {selectedOffering.next_expected_action || 'Review HOD requirements'}</span></div><div className="hod-timeline-steps">
-            {workflowForOffering(selectedOffering).map((step: any, index: number) => <div key={step.label} className={`hod-step ${step.done ? 'done' : step.active ? 'active' : ''}`}><div className="hod-step-dot">{step.done ? '✓' : index + 1}</div><b>{step.label}</b><small>{step.done ? 'Completed' : step.active ? 'In progress' : 'Waiting'}</small></div>)}
+            {workflowForOffering(selectedOffering).map((step: any, index: number) => <div key={step.label} className={`hod-step ${step.done ? 'done' : step.active ? 'active' : ''}`}><div className="hod-step-dot">{step.done ? '✓' : index + 1}</div><b>{step.label}</b><small>{step.done ? 'Completed' : step.active ? 'In progress' : 'Waiting'}</small>{isSuperAdmin && !step.done && step.key === 'section' && <button className="btn btn-sm btn-out" type="button" style={{ marginTop: 8 }} onClick={() => { setShowHodReview(false); openSectionCreate(selectedOffering) }}>Create section</button>}{isSuperAdmin && !step.done && step.key === 'faculty_allocation' && <button className="btn btn-sm btn-out" type="button" style={{ marginTop: 8 }} onClick={() => void openFacultyAssignment()}>Assign faculty</button>}</div>)}
           </div></section>
+          {isSuperAdmin && <section className="hod-input-panel"><h4>Manage timetable and class sessions</h4><p>Choose a section, create a timetable slot and complete each review in order. Publishing generates class sessions for the slot.</p>
+            <div className="form-row"><label>Section</label><select className="select" value={workflowSection} onChange={e => { const id = e.target.value; setWorkflowSection(id); loadWorkflowDetails(selectedOffering.id, id) }}><option value="">Choose a section</option>{(selectedOffering.sections || []).map((section: any) => <option key={section.id} value={section.id}>{section.section} — {section.faculty}</option>)}</select></div>
+            {workflowSection && <button className="btn btn-out" type="button" onClick={() => { const section = sectionRows.find((row: any) => row.id === workflowSection); if (section) { setShowHodReview(false); openTimetable(section) } else setDecision({ outcome: 'DENY', reason: 'Section details are not available. Refresh and try again.' }) }}>Create or edit timetable slot</button>}
+            {workflowSlots.map((slot: any) => { const plan = workflowPlans.find((item: any) => item.timetable_entry_id === slot.id); return <div key={slot.id} style={{ padding: '12px 0', borderBottom: '1px solid #e5e7eb' }}><b>{DAY_OPTIONS.find(day => day.value === slot.day_of_week)?.label || `Day ${slot.day_of_week + 1}`} · {slot.start_time}–{slot.end_time} · {slot.room}</b><p className="hint">{plan ? `Status: ${plan.status}` : 'Not yet submitted for review'}</p><div className="row-actions">{(!plan || ['Draft', 'HOD Returned', 'Dean Returned', 'VP Returned'].includes(plan.status)) && <button className="btn btn-sm btn-brass" disabled={workflowBusy} type="button" onClick={() => runWorkflow(() => api.submitTimetablePlan({ offering_id: selectedOffering.id, section_id: workflowSection, timetable_entry_id: slot.id }))}>Submit timetable</button>}{plan?.status === 'HOD Review' && <button className="btn btn-sm btn-brass" disabled={workflowBusy} type="button" onClick={() => runWorkflow(() => api.timetableHodDecision(plan.id, 'approve', '', plan.version_no))}>Approve HOD review</button>}{plan?.status === 'Dean Review' && <button className="btn btn-sm btn-brass" disabled={workflowBusy} type="button" onClick={() => runWorkflow(() => api.timetableDeanDecision(plan.id, 'approve', '', plan.version_no))}>Approve Dean review</button>}{plan?.status === 'VP Review' && <button className="btn btn-sm btn-brass" disabled={workflowBusy} type="button" onClick={() => runWorkflow(() => api.timetableVpDecision(plan.id, 'approve', '', plan.version_no))}>Approve VP review</button>}{plan?.status === 'Approved' && <button className="btn btn-sm btn-brass" disabled={workflowBusy} type="button" onClick={() => { if (window.confirm('Publish this timetable and create its class sessions?')) runWorkflow(() => api.publishTimetablePlan(plan.id)) }}>Publish timetable</button>}</div>{plan?.status === 'Published' && <div className="row-actions" style={{ marginTop: 10 }}><input className="inp" type="date" aria-label="Class session date" value={sessionDate} onChange={e => setSessionDate(e.target.value)} /><button className="btn btn-sm btn-out" disabled={workflowBusy || !sessionDate} type="button" onClick={() => runWorkflow(() => api.generateClassSession({ timetable_plan_id: plan.id, session_date: sessionDate }))}>Create session for date</button></div>}</div> })}
+            {workflowSection && !workflowSlots.length && <p className="hint">No active timetable slots yet. Create one to begin review.</p>}
+            {workflowSessions.length > 0 && <div style={{ marginTop: 16 }}><b>Class sessions</b>{workflowSessions.map((session: any) => { const next = ['scheduled', 'Planned'].includes(session.status) ? 'Open' : session.status === 'Open' ? 'In Progress' : session.status === 'In Progress' ? 'Completed' : ''; return <div key={session.id} className="row-actions" style={{ padding: '8px 0', justifyContent: 'space-between' }}><span>{session.session_date} · {session.room} · {session.status}</span>{next && <button className="btn btn-sm btn-out" disabled={workflowBusy} type="button" onClick={() => { if (next !== 'Completed' || window.confirm(`Mark the class on ${session.session_date} as completed?`)) runWorkflow(() => api.transitionClassSession(session.id, next)) }}>{next === 'Open' ? 'Open session' : next === 'In Progress' ? 'Start session' : 'Complete session'}</button>}</div> })}</div>}
+          </section>}
           <section className="hod-input-panel"><h4>Department delivery requirements</h4><p>{hodRequirementsSubmitted ? 'Requirements submitted and locked for downstream section planning.' : 'Save a draft while planning. Submit only when the department requirements are complete.'}</p>
           {hodRequirementsSubmitted && <div className="hod-submitted-note"><b>✓ Requirements submitted</b><span>This record is read-only. A revision must be formally returned before it can change.</span></div>}
           <div className="grid-2">
@@ -623,6 +745,7 @@ export default function Academics({ caps, go, initialTab = 'sections', offeringW
         </Modal>
       )}
 
+      {showFacultyAssignment && <Modal title="Assign faculty to section" onClose={() => setShowFacultyAssignment(false)} footer={<><button className="btn btn-out" type="button" onClick={() => setShowFacultyAssignment(false)}>Cancel</button><button className="btn btn-brass" type="button" onClick={assignFaculty}>Assign faculty</button></>}><p className="hint">Assigning a faculty member replaces the current primary faculty for the selected section.</p><div className="form-row"><label>Section</label><select className="select" value={facultyAssignment.section_id} onChange={e => setFacultyAssignment({ ...facultyAssignment, section_id: e.target.value })}>{(selectedOffering?.sections || []).map((section: any) => <option key={section.id} value={section.id}>{section.section} — {section.faculty}</option>)}</select></div><div className="form-row"><label>Faculty member</label><select className="select" value={facultyAssignment.faculty_id} onChange={e => setFacultyAssignment({ ...facultyAssignment, faculty_id: e.target.value })}><option value="">Choose faculty</option>{facultyOptions.map((faculty: any) => <option key={faculty.id} value={faculty.id}>{faculty.name} ({faculty.employee_id})</option>)}</select>{!facultyOptions.length && <p className="hint">No active teaching faculty are assigned to this department.</p>}</div></Modal>}
       {decision && <DecisionToast decision={decision} onClose={() => setDecision(null)} />}
     </div>
   )

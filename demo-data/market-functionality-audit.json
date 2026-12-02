@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-28",
+  "scope": "Local ICMS working tree; disposable SQLite institute databases. Competitor comparison uses public vendor feature descriptions, not hands-on competitor testing.",
+  "verification": {
+    "frontend_production_build": "passed",
+    "rbac_matrix_contract": "passed",
+    "tenant_regressions": {"passed": 38, "failed": 1, "log": "audit-tenant-tests-rerun.log"},
+    "backend_regressions": {"passed": 80, "failed": 6, "errors": 34, "skipped": 17, "passed_subtests": 53, "log": "audit-backend-tests-rerun.log", "limitation": "Run used DEMO_DATA_ENABLED=false to avoid startup reseeding timeout. Several tests use fixed API ports or demo identity assumptions, producing connection refusal and invalid credentials. These results do not establish 40 product defects."},
+    "browser_and_crud_checks": "See audit-e2e-results.json; runner: frontend/tests/market-audit-e2e.cjs",
+    "initial_harness_problems": ["Default Python lacked SQLAlchemy; installed requirements in workspace virtual environment.", "Plain npm invoked a blocked PowerShell wrapper; npm.cmd used successfully.", "Build required broader filesystem access for esbuild.", "Initial unittest discovery imported database configuration before disposable setup and attempted Docker hostname db; reran with explicit disposable DATABASE_URL.", "Initial backend pytest API startup exceeded its 45-second readiness timeout while reseeding demo data.", "Existing institute-management-e2e.cjs expects obsolete Institutes & Employees heading and cannot complete current UI flow."]
+  },
+  "findings": [
+    {"priority": "high", "area": "Integrations", "status": "confirmed implementation gap", "evidence": "backend/integrations_api.py:77-142 uses module-global _STATUS. Sync changes timestamp/health and writes audit only; no remote connector execution. Status is shared between institute requests in the same process and resets at restart.", "next_step": "Persist connector configuration per institute and implement actual provider adapters, credential handling, sync jobs, retries and observable delivery results. Verify each provider separately; existing SMTP, SMS, payment and object-storage adapters elsewhere are separate implementations."},
+    {"priority": "high", "area": "Deletion audit trail", "status": "confirmed code-review gap", "evidence": "backend/domain_api.py delete_programme, delete_course, delete_course_offering and delete_section commit deletion without write_audit. Department archive does write an audit event.", "next_step": "Record actor, institute, object identity, reason and previous state in the same transaction as each deletion. Test rollback and audit persistence."},
+    {"priority": "medium", "area": "Test reliability", "status": "confirmed", "evidence": "Current institute UI changed; old browser heading is stale. Tenant test expects office_n=1 employee creation to fail with 422, while the current UI offers Chairman and API returns 201. Broader suite contains fixed-port and demo-account assumptions.", "next_step": "Align tests with the intended role policy; use one configurable disposable API URL, explicit test environment, deterministic fixtures and reliable startup readiness."}
+  ],
+  "market_comparison": [
+    {"feature": "Core SIS, fees, attendance, HR, library and approval workflows", "icms": "Implemented across existing modules; selected flows tested, not every office or provider.", "market": "Also advertised by MasterSoft, Camu and iCloudEMS.", "classification": "existing capability; assess depth and reliability"},
+    {"feature": "Outcome-based education and attainment", "icms": "Course/programme outcomes, mappings, targets, assessment evidence and attainment endpoints exist in domain_api.py and domain_models.py.", "market": "Camu and MasterSoft advertise OBE.", "classification": "present; do not describe as missing. Full accreditation/export parity remains unverified"},
+    {"feature": "Real external LMS, SSO and biometric connector execution", "icms": "Integration catalogue is a demo state model; adapters for these catalogue actions were not found.", "market": "MasterSoft advertises hardware/software integrations; Camu advertises integrated LMS and biometric attendance.", "classification": "confirmed gap in catalogue execution"},
+    {"feature": "Native mobile apps, push notifications and offline synchronization", "icms": "React web application present; no Android/iOS client, service worker or native application project found in inspected source.", "market": "MasterSoft advertises Student Diary; Camu advertises Mycamu; iCloudEMS advertises mobile apps.", "classification": "not found in this repository; a separately maintained app was not assessed"},
+    {"feature": "Complete LMS with question banks, rubric-based evaluation, packaged course delivery and virtual classrooms", "icms": "Assignments, assessments, marks and course materials exist. Complete question-bank/rubric/SCORM delivery and live classroom implementation were not established; LMS/video catalogue entries alone do not prove integration.", "market": "Camu advertises integrated LMS, virtual classrooms and rubric-based assessments.", "classification": "partial; validate requirements before implementation"},
+    {"feature": "Alumni engagement CRM", "icms": "Alumni role and placements/analytics access exist. Dedicated alumni directory, campaigns, event engagement and donations lifecycle were not found in inspected APIs/models/UI.", "market": "MasterSoft lists Web & Alumni.", "classification": "dedicated module not found; absence is based on repository inspection"},
+    {"feature": "Full university examination office lifecycle", "icms": "Assessments, marks, publishing, student results and generic revaluation workflow labels exist. Complete secure paper setting/moderation, encrypted question-paper distribution and configurable grace/revaluation processing were not established.", "market": "MasterSoft explicitly lists paper setters, moderation, encryption, grace rules, revaluation and transcript/degree workflows.", "classification": "depth gap candidate; generic workflows are not proof of complete domain execution"}
+  ],
+  "sources": [
+    "https://www.iitms.co.in/higher-education-erp/",
+    "https://www.iitms.co.in/products/university-administration-and-information-management-system/",
+    "https://camudigitalcampus.com/erp/",
+    "https://camudigitalcampus.com/higher-education/",
+    "https://www.icloudems.com/university-erp/",
+    "https://www.icloudems.com/category/university-erp/"
+  ],
+  "limits": ["No production records used for add/delete testing.", "SQLite verification does not prove PostgreSQL constraint and concurrency behavior.", "No real payment settlement, SMTP delivery, biometric hardware or third-party SSO tested.", "No claim that every role, module or add/delete path has passed end to end.", "Competitor capabilities are vendor-advertised; pricing, quality and actual deployments were not verified."]
+}

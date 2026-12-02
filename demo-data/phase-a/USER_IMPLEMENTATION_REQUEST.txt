@@ -1,0 +1,1151 @@
+# MASTER PROMPT: ICMS COMPLETE WORKFLOW AUDIT, CORRECTION & IMPLEMENTATION
+
+## Project: Integrated Campus Management System (ICMS)
+
+Act as a **Senior Software Architect, Full-Stack Engineer, Database Architect, Workflow Automation Engineer, QA Engineer, and Security Engineer**.
+
+Your responsibility is to thoroughly audit, correct, complete, and improve my existing Integrated Campus Management System (ICMS).
+
+This is an existing application with implemented modules, APIs, databases, frontend screens, roles, permissions, and workflows. However, many workflows have gaps, incorrect transitions, incomplete business logic, disconnected modules, missing validations, and inconsistent data handoffs.
+
+Your job is to make the existing project function as a coherent, reliable, secure, end-to-end campus management platform.
+
+**Do not simply create documentation, diagrams, dummy screens, or a new project. Inspect and improve the actual codebase.**
+
+---
+
+# 1. PROJECT CONTEXT
+
+Repository:
+
+https://github.com/ikrgycloud/ICMS
+
+Local project directory:
+
+C:/Users/etaka/Music/ICMS
+
+Reference specification:
+
+ICMS_MASTER_WORKFLOW_PROMPT.txt
+
+Read the complete reference specification before implementation. It contains the existing office catalog, roles, responsibilities, workflow definitions, API and model inventories, authority rules, audit requirements, testing expectations, and identified product gaps.
+
+Treat the reference as a mandatory coverage and audit input, not as proof that every listed feature currently works.
+
+First inspect:
+
+- Frontend architecture and routing.
+- Backend architecture and API endpoints.
+- Database models and relationships.
+- Existing migrations.
+- Authentication and authorization.
+- Institute and tenant provisioning.
+- Office, department, and role catalogs.
+- Workflow engine and approval rules.
+- Background workers and notifications.
+- Existing tests and fixtures.
+- Docker and environment configuration.
+- Existing integrations and their actual implementation status.
+
+Do not assume a feature is complete because a menu, button, API route, or dashboard exists.
+
+---
+
+# 2. IMPORTANT IMPLEMENTATION RULES
+
+1. Preserve all existing working features.
+2. Do not rewrite the entire project unnecessarily.
+3. Do not delete existing modules or working APIs without a verified reason.
+4. Preserve my uncommitted code changes.
+5. Do not replace real business logic with dummy data or hardcoded responses.
+6. Do not create generic approval screens that are disconnected from actual domain records.
+7. Do not allow frontend-only permissions to substitute for backend authorization.
+8. Do not invent approval authorities or institutional policies.
+9. Do not silently change existing business rules.
+10. Never expose passwords, tokens, database credentials, or sensitive personal information in logs.
+11. Do not perform production deployments, real payments, real emails, or destructive operational database actions.
+12. Every implemented workflow must have backend logic, database persistence, authorization, audit history, frontend integration, and tests.
+
+If a policy is ambiguous, document the ambiguity and continue with unaffected functionality.
+
+---
+
+# 3. TARGET ARCHITECTURE
+
+Preserve the project's existing technology choices where they are working.
+
+The intended architecture should support:
+
+- Multi-institute tenancy.
+- Separate database isolation for each institute.
+- Separate database boundaries for individual microservices within each institute.
+- Central identity and authentication.
+- API gateway.
+- Role-based and scope-based access control.
+- Independent service migrations.
+- Secure service-to-service communication.
+- Asynchronous background processing.
+- Notifications.
+- Centralized audit and workflow history.
+- Backup and restoration.
+- Monitoring and logging.
+
+Do not perform a risky big-bang migration to this architecture.
+
+First inspect the current architecture and prepare a migration plan. Implement architecture changes incrementally, with backward compatibility and verified data migration.
+
+### Core platform components
+
+1. Platform Administration.
+2. Institute Management.
+3. Tenant and Database Provisioning.
+4. Identity and Authentication.
+5. Authorization and RBAC.
+6. Office and Organization Management.
+7. Workflow and Approval Engine.
+8. Notification Service.
+9. Document and File Management.
+10. Audit and Reporting.
+
+### Institute-level service domains
+
+- Admissions.
+- Student Information System.
+- Academic Management.
+- HR and Recruitment.
+- Payroll.
+- Finance and Accounts.
+- Attendance.
+- Learning Management.
+- Examinations.
+- Results and Certificates.
+- Hostel.
+- Transport.
+- Library.
+- Procurement.
+- Inventory.
+- Maintenance.
+- Placement.
+- Alumni.
+- Grievance Management.
+- Campus Operations.
+
+The actual service boundaries must be reconciled with the existing repository. Do not create unnecessary microservices simply to increase the service count.
+
+---
+
+# 4. PHASE 1 — COMPLETE REPOSITORY AUDIT
+
+Before changing code, perform a full repository audit.
+
+Create a coverage matrix with these classifications:
+
+- Implemented and verified.
+- Implemented but unverified.
+- Partially implemented.
+- Missing.
+- Defective.
+- Intentionally restricted.
+- Externally blocked.
+
+For every module, identify:
+
+- Frontend screens.
+- Backend routes.
+- Database tables and models.
+- API request and response schemas.
+- Internal roles.
+- Permissions.
+- Approval chains.
+- Workflow states.
+- Module dependencies.
+- Notifications.
+- Audit events.
+- Existing test coverage.
+
+Find:
+
+- Dead buttons.
+- Broken navigation.
+- Incorrect redirects.
+- Duplicate forms.
+- Missing fields.
+- Invalid form submissions.
+- Incorrect role assignments.
+- Missing API calls.
+- Disconnected database records.
+- Incorrect state transitions.
+- Missing approval steps.
+- Duplicate records.
+- Inconsistent dashboard counts.
+- Missing error handling.
+- Unauthorized actions.
+- Incorrect cross-institute access.
+- Broken deletion and dependency handling.
+
+Deliver an audit report before making large changes.
+
+Do not stop after creating the report. Continue with implementation.
+
+---
+
+# 5. PHASE 2 — PLATFORM AND INSTITUTE PROVISIONING
+
+Implement and verify this lifecycle:
+
+Platform Super Admin Login  
+→ Create Institute  
+→ Enter Institute Details  
+→ Configure Institute  
+→ Provision Institute Databases  
+→ Apply Database Migrations  
+→ Verify Service Readiness  
+→ Activate Institute  
+→ Open Institute Workspace.
+
+Include:
+
+- Institute name and code.
+- Institute type.
+- University affiliation.
+- Campus details.
+- Address and contact details.
+- Academic configuration.
+- Time zone and financial settings.
+- Branding and logo.
+- Academic year.
+- Database provisioning status.
+- Service readiness status.
+
+Handle failed provisioning safely.
+
+A failed database or service setup must be recoverable without creating duplicate institutes or partially activated tenants.
+
+Platform Super Admin and Institute System Administrator must remain separate authority levels.
+
+Verify institute isolation across:
+
+- API requests.
+- Database connections.
+- Files.
+- Background jobs.
+- Notifications.
+- Reports.
+- Exports.
+- Cache.
+- Authentication tokens.
+
+---
+
+# 6. PHASE 3 — ORGANIZATION, OFFICES AND EMPLOYEE MANAGEMENT
+
+The organizational structure must be established before assigning operational responsibilities.
+
+Required hierarchy:
+
+Institute  
+→ Campus  
+→ Schools / Faculties  
+→ Departments  
+→ Programmes  
+→ Sections  
+→ Employees and Students.
+
+Support the existing office catalog and responsibilities in the reference specification.
+
+Implement:
+
+- Office creation.
+- Department creation.
+- Office hierarchy.
+- Office head assignment.
+- HOD assignment.
+- Employee registration.
+- Employee ID generation.
+- Employee profile.
+- Role assignment.
+- Reporting relationships.
+- Scope assignment.
+- Employee transfer.
+- Promotion.
+- Role changes.
+- HOD replacement.
+- Employee deactivation.
+- Access revocation.
+
+An employee should not automatically receive every permission associated with a department.
+
+Access must depend on assigned role, office, scope, responsibility, and authorization policy.
+
+---
+
+# 7. PHASE 4 — HR AND RECRUITMENT WORKFLOW
+
+Implement a complete faculty and employee recruitment lifecycle.
+
+## Recruitment process
+
+Department identifies vacancy  
+→ HOD raises staffing request  
+→ Department justification  
+→ HR verification  
+→ Budget verification  
+→ Required management approval  
+→ Vacancy creation  
+→ Job publication  
+→ Candidate application  
+→ Resume submission  
+→ Application screening  
+→ Shortlisting  
+→ Interview scheduling  
+→ Interview feedback  
+→ Candidate selection recommendation  
+→ Approval  
+→ Offer generation  
+→ Offer acceptance  
+→ Joining documentation  
+→ Employee ID creation  
+→ Department assignment  
+→ Designation assignment  
+→ Reporting manager assignment  
+→ Employee account creation  
+→ Onboarding completion.
+
+Respect the actual authority policy in the source specification, including the HR, HR Director, Principal, and VC approval responsibilities where applicable.
+
+## Employee information form
+
+Collect appropriate information in structured sections:
+
+**Personal details**
+- Full name.
+- Date of birth.
+- Gender, where institutionally required.
+- Contact number.
+- Email.
+- Address.
+- Emergency contact.
+
+**Professional details**
+- Employee ID.
+- Employee category.
+- Department.
+- Designation.
+- Employment type.
+- Joining date.
+- Reporting manager.
+- Qualification.
+- Specialization.
+- Previous experience.
+- Professional certifications.
+
+**Employment documents**
+- Resume.
+- Educational certificates.
+- Experience documents.
+- Identity documents.
+- Appointment letter.
+- Signed employment agreement.
+- Other required supporting documents.
+
+**Payroll details**
+- Salary structure.
+- Bank details with restricted access.
+- Tax and statutory details where applicable.
+
+**System access**
+- Login identity.
+- Assigned office.
+- Role.
+- Permissions.
+- Scope.
+- Account status.
+
+Apply field-level access restrictions to confidential HR and payroll information.
+
+Also implement:
+
+- Employee attendance.
+- Leave requests.
+- Leave approval.
+- Shift management.
+- Employee transfers.
+- Performance reviews.
+- Payroll processing.
+- Employee exit.
+- Final settlement.
+- Access revocation.
+
+---
+
+# 8. PHASE 5 — ACADEMIC CONFIGURATION
+
+Academic configuration must be completed before student registration and academic delivery.
+
+Workflow:
+
+Academic Calendar  
+→ Academic Year  
+→ Programme Creation  
+→ Programme Approval  
+→ Semester Configuration  
+→ Course Creation  
+→ Curriculum Definition  
+→ Subject Mapping  
+→ Credit Configuration  
+→ Faculty Assignment  
+→ Course Offering  
+→ Section Creation  
+→ Timetable  
+→ Student Registration.
+
+Support:
+
+- UG and PG programmes.
+- Departments.
+- Branches.
+- Semesters.
+- Subjects.
+- Credits.
+- Course prerequisites.
+- Electives.
+- Curriculum versions.
+- Academic regulations.
+- Course outcomes.
+- Programme outcomes.
+- Assessment mappings.
+- Faculty allocation.
+- Timetable scheduling.
+
+Prevent invalid academic configurations, duplicate active offerings, and conflicting assignments.
+
+Preserve existing Outcome-Based Education functionality and verify its real data flow.
+
+---
+
+# 9. PHASE 6 — ADMISSIONS AND ENROLLMENT
+
+Implement the complete admissions lifecycle.
+
+Applicant Registration  
+→ Application Draft  
+→ Application Submission  
+→ Application Review  
+→ Document Verification  
+→ Eligibility Verification  
+→ Entrance Assessment, if applicable  
+→ Counselling  
+→ Seat Allocation  
+→ Offer Recommendation  
+→ Offer Approval  
+→ Offer Issuance  
+→ Offer Acceptance  
+→ Fee Resolution  
+→ Invoice Generation  
+→ Payment  
+→ Accounts Verification  
+→ Finance Clearance  
+→ Final Approval  
+→ Enrollment  
+→ Student Record Creation  
+→ Student ID Generation  
+→ Student Portal Activation.
+
+Use the existing admissions state machine wherever it is already defined.
+
+Preserve the declared states, including:
+
+DRAFT, SUBMITTED, REVIEW_IN_PROGRESS, CORRECTION_REQUIRED, RESUBMITTED, DOCUMENT_VERIFIED, ELIGIBILITY_PENDING, ELIGIBLE, INELIGIBLE, ASSESSMENT_PENDING, ASSESSMENT_QUALIFIED, COUNSELLING_PENDING, COUNSELLING_COMPLETED, ALLOCATION_PENDING, ALLOCATED, WAITLISTED, NOT_ALLOCATED, OFFER_RECOMMENDATION_PENDING, OFFER_APPROVAL_PENDING, OFFERED, OFFER_ACCEPTED, OFFER_DECLINED, OFFER_EXPIRED, FEE_RESOLUTION_PENDING, INVOICE_ISSUED, PAYMENT_PENDING, PAYMENT_RECORDED, ACCOUNTS_VERIFIED, FINANCE_CLEARED, FINAL_APPROVAL_PENDING, FINAL_APPROVED, ENROLLED, REJECTED, WITHDRAWN, CANCELLED, READY_TO_ADMIT.
+
+Do not replace this domain-specific lifecycle with a generic approval state.
+
+Every transition must have:
+
+- Authorized actor.
+- Valid previous state.
+- Valid next state.
+- Required data.
+- Validation.
+- Audit event.
+- Notification.
+- Related record updates.
+- Error handling.
+
+An applicant must not become an enrolled student merely because an application was approved.
+
+The enrollment process must create and link the appropriate student records and accounts exactly once.
+
+---
+
+# 10. PHASE 7 — FEES, FINANCE AND ACCOUNTS
+
+Implement an end-to-end financial workflow.
+
+Fee Structure Creation  
+→ Fee Configuration  
+→ Approval  
+→ Publication  
+→ Student Fee Assignment  
+→ Invoice Generation  
+→ Payment Initiation  
+→ Payment Provider Verification  
+→ Payment Recording  
+→ Receipt Generation  
+→ Accounts Verification  
+→ Ledger Update  
+→ Reconciliation.
+
+Include:
+
+- Tuition fees.
+- Admission fees.
+- Examination fees.
+- Hostel fees.
+- Transport fees.
+- Library fines.
+- Other approved charges.
+- Scholarships.
+- Fee concessions.
+- Fee waivers.
+- Refunds.
+- Late fees.
+- Installments.
+- Outstanding balances.
+- Student statements.
+
+Financial requirements:
+
+- Use precise decimal money values.
+- Use unique payment references.
+- Verify provider callbacks and signatures.
+- Make payment processing idempotent.
+- Prevent duplicate payment records.
+- Never treat a frontend success message as proof of payment.
+- Maintain immutable financial audit history.
+- Use controlled reversals for posted transactions.
+- Ensure ledger, receipt, invoice, and dashboard consistency.
+
+Preserve existing payment integrations. Test with sandbox credentials only.
+
+---
+
+# 11. PHASE 8 — STUDENT INFORMATION SYSTEM
+
+After enrollment, the student record becomes the central academic identity.
+
+Student lifecycle:
+
+Enrollment  
+→ Student Profile  
+→ Student ID  
+→ Programme and Department Mapping  
+→ Semester Registration  
+→ Course Registration  
+→ Section Assignment  
+→ Timetable  
+→ Attendance  
+→ Assignments  
+→ Assessments  
+→ Examination  
+→ Results  
+→ Academic Progression  
+→ Graduation  
+→ Clearance  
+→ Alumni.
+
+Implement:
+
+- Student profile.
+- Guardian details.
+- Emergency contacts.
+- Academic history.
+- Student documents.
+- Student status.
+- Programme history.
+- Semester history.
+- Course registration.
+- Section assignment.
+- Attendance history.
+- Fee history.
+- Examination history.
+- Disciplinary records with restricted access.
+- Student portal.
+
+Ensure that every student-related module uses the same authoritative student identity and does not create unrelated duplicate student records.
+
+---
+
+# 12. PHASE 9 — ATTENDANCE AND LEARNING MANAGEMENT
+
+Implement the actual teaching and learning lifecycle.
+
+Course Assignment  
+→ Faculty Assignment  
+→ Class Scheduling  
+→ Class Delivery  
+→ Attendance  
+→ Learning Materials  
+→ Assignment Creation  
+→ Student Submission  
+→ Evaluation  
+→ Feedback  
+→ Marks Submission.
+
+Include:
+
+- Faculty timetable.
+- Student timetable.
+- Class attendance.
+- Attendance correction requests.
+- Attendance approval.
+- Attendance shortage alerts.
+- Course materials.
+- Assignments.
+- Submission deadlines.
+- File uploads.
+- Evaluation.
+- Feedback.
+- Assessments.
+- Internal marks.
+- Course outcomes.
+
+Preserve existing assignments, assessments, marks, and OBE features.
+
+Do not claim complete LMS functionality if question banks, rubrics, packaged content, or live classrooms are not actually implemented.
+
+---
+
+# 13. PHASE 10 — EXAMINATION AND RESULTS
+
+Implement the full examination lifecycle.
+
+Examination Configuration  
+→ Examination Schedule  
+→ Student Eligibility  
+→ Examination Registration  
+→ Hall Ticket  
+→ Question Paper Creation  
+→ Paper Moderation  
+→ Secure Approval  
+→ Examination Execution  
+→ Invigilation  
+→ Answer Evaluation  
+→ Marks Entry  
+→ Marks Verification  
+→ Result Processing  
+→ Result Approval  
+→ Result Publication  
+→ Revaluation  
+→ Supplementary Examination  
+→ Transcript  
+→ Certificate.
+
+Include:
+
+- Examination timetable.
+- Exam centres.
+- Room allocation.
+- Invigilator allocation.
+- Secure question-paper handling.
+- Evaluator assignment.
+- Marks validation.
+- Grade calculation.
+- Result publication.
+- Result correction.
+- Revaluation.
+- Backlog management.
+- Supplementary exams.
+- Transcripts.
+- Certificates.
+
+Published results must not be silently edited. Use authorized correction and superseding records with audit history.
+
+---
+
+# 14. PHASE 11 — CAMPUS SERVICES
+
+Audit and complete the following workflows.
+
+## Hostel
+
+Application  
+→ Eligibility  
+→ Room Availability  
+→ Allocation  
+→ Approval  
+→ Hostel Fee  
+→ Occupancy  
+→ Maintenance Request  
+→ Vacating  
+→ Clearance.
+
+## Transport
+
+Transport Application  
+→ Route Selection  
+→ Seat Availability  
+→ Allocation  
+→ Fee  
+→ Approval  
+→ Pass Generation  
+→ Renewal  
+→ Cancellation.
+
+## Library
+
+Member Registration  
+→ Book Catalog  
+→ Book Issue  
+→ Return  
+→ Renewal  
+→ Reservation  
+→ Fine  
+→ Clearance.
+
+## Procurement
+
+Purchase Request  
+→ Department Approval  
+→ Budget Verification  
+→ Purchase Approval  
+→ Vendor Quotation  
+→ Vendor Selection  
+→ Purchase Order  
+→ Goods Receipt  
+→ Inventory Update  
+→ Invoice Verification  
+→ Payment.
+
+## Inventory
+
+Item Request  
+→ Approval  
+→ Stock Availability  
+→ Issue  
+→ Return  
+→ Stock Adjustment  
+→ Audit.
+
+## Maintenance
+
+Complaint  
+→ Ticket Creation  
+→ Assignment  
+→ Inspection  
+→ Approval, if required  
+→ Work Execution  
+→ Verification  
+→ Closure.
+
+## Placement
+
+Student Eligibility  
+→ Company Registration  
+→ Job Publication  
+→ Application  
+→ Shortlisting  
+→ Assessment  
+→ Interview  
+→ Selection  
+→ Offer  
+→ Placement Record.
+
+## Grievance
+
+Submission  
+→ Categorization  
+→ Assignment  
+→ Investigation  
+→ Resolution  
+→ Review  
+→ Closure.
+
+Preserve historical records and provide appropriate restricted access.
+
+---
+
+# 15. PHASE 12 — WORKFLOW AND APPROVAL ENGINE
+
+Audit the existing workflow engine and repair it rather than introducing a competing approval system.
+
+Every workflow must define:
+
+- Workflow identifier.
+- Domain entity.
+- Initiator.
+- Reviewer.
+- Approver.
+- Executor.
+- Institute scope.
+- Office scope.
+- Required evidence.
+- Validation rules.
+- Current state.
+- Allowed transitions.
+- Approval limits.
+- Delegation rules.
+- Rejection path.
+- Return and resubmission path.
+- Escalation path.
+- Expiry and cancellation.
+- Audit history.
+- Notifications.
+- Execution side effects.
+
+Preserve domain-specific state machines.
+
+The generic administrative workflow states may be used only where the source policy defines them:
+
+draft → submitted → under_review → reviewed → approved → executed
+
+With valid alternatives for:
+
+- returned.
+- rejected.
+- escalated.
+
+Execution must not occur before the required approval.
+
+Prevent:
+
+- Self-approval where prohibited.
+- Unauthorized approval.
+- Approval outside assigned scope.
+- Duplicate approval.
+- Expired delegation.
+- Stale approval.
+- Approval with missing evidence.
+- Approval above authority limits.
+
+Every mutation must pass through the server-side authorization mechanism.
+
+---
+
+# 16. PHASE 13 — DATABASE AND DATA CONSISTENCY
+
+Audit all database models, foreign keys, indexes, constraints, migrations, and relationships.
+
+Ensure:
+
+- Institute isolation.
+- Service database isolation.
+- Referential integrity.
+- Unique identifiers.
+- Transaction safety.
+- Consistent status fields.
+- Correct foreign-key relationships.
+- Soft deletion where appropriate.
+- Safe archival.
+- Data retention.
+- Backup and restoration.
+
+Do not delete records that are referenced by financial transactions, published results, approvals, or other historical evidence.
+
+For critical operations, ensure related database mutations, audit events, and outbox events are committed atomically where applicable.
+
+Use migrations that are reviewable and reversible where practical.
+
+Test with disposable SQLite and PostgreSQL databases. PostgreSQL-specific behavior must be tested against PostgreSQL.
+
+---
+
+# 17. PHASE 14 — NOTIFICATIONS AND INTEGRATIONS
+
+Audit notification behavior.
+
+Support:
+
+- In-app notifications.
+- Email notifications.
+- SMS notifications where configured.
+- Workflow reminders.
+- Approval notifications.
+- Rejection notifications.
+- Return-for-correction notifications.
+- Payment notifications.
+- Attendance alerts.
+- Examination notifications.
+
+Every notification should reference the actual underlying record and workflow.
+
+Do not send duplicate messages when jobs are retried.
+
+Audit integration catalogue entries and distinguish:
+
+- Fully implemented connector.
+- Partially implemented connector.
+- Configuration-only entry.
+- Simulated connector.
+- Missing integration.
+
+Implement external integrations incrementally using sandbox environments and secure credentials.
+
+Do not claim an integration works just because a configuration card exists.
+
+---
+
+# 18. PHASE 15 — USER INTERFACE AND USER EXPERIENCE
+
+Audit every screen and form.
+
+The interface must be consistent, modern, professional, responsive, and easy to understand.
+
+Improve:
+
+- Dashboards.
+- Forms.
+- Tables.
+- Filters.
+- Search.
+- Pagination.
+- Navigation.
+- Empty states.
+- Loading states.
+- Error states.
+- Success messages.
+- Validation messages.
+- Approval queues.
+- Workflow timelines.
+- Notifications.
+- Reports.
+
+Every role must see the tasks it is authorized to perform.
+
+Every workflow screen should clearly show:
+
+- Current status.
+- Responsible person or office.
+- Pending approver.
+- Required action.
+- Missing information.
+- History.
+- Next step.
+
+Do not show irrelevant controls to unauthorized users.
+
+However, hiding a button is not security. Enforce permissions on the backend.
+
+Avoid duplicate screens for the same business action and avoid unnecessary navigation complexity.
+
+---
+
+# 19. PHASE 16 — SECURITY AND DATA PROTECTION
+
+Perform a security audit covering:
+
+- Authentication.
+- JWT validation.
+- Token expiry.
+- Password handling.
+- Role and scope authorization.
+- Institute isolation.
+- Object-level authorization.
+- API input validation.
+- SQL injection.
+- XSS.
+- CSRF where applicable.
+- File upload security.
+- Private document access.
+- Sensitive data exposure.
+- Rate limiting.
+- Audit integrity.
+- Secrets management.
+- Dependency vulnerabilities.
+
+Test unauthorized access using real API requests, not only frontend navigation.
+
+Verify that users cannot access another institute's data by modifying IDs, URLs, request payloads, exports, or background-job references.
+
+Do not log secrets or sensitive personal data.
+
+---
+
+# 20. PHASE 17 — TESTING AND VERIFICATION
+
+Create meaningful tests for each module.
+
+### Backend tests
+
+- Unit tests.
+- API tests.
+- Database integration tests.
+- Workflow transition tests.
+- Authorization tests.
+- Tenant isolation tests.
+- Migration tests.
+- Concurrency tests.
+- Payment idempotency tests.
+- Audit tests.
+
+### Frontend tests
+
+- Navigation.
+- Form validation.
+- API integration.
+- Role-specific access.
+- Workflow actions.
+- Refresh persistence.
+- Error handling.
+- Empty/loading states.
+
+### End-to-end tests
+
+Test real business lifecycles across roles.
+
+For example:
+
+1. Create an institute.
+2. Create departments.
+3. Add employees.
+4. Assign HODs.
+5. Configure academic programmes.
+6. Create an admission application.
+7. Verify documents.
+8. Complete eligibility.
+9. Issue an offer.
+10. Verify fees.
+11. Enroll the student.
+12. Create academic registration.
+13. Assign faculty.
+14. Mark attendance.
+15. Create assignments.
+16. Conduct examinations.
+17. Publish results.
+18. Complete progression and graduation.
+
+Verify persisted database records, workflow history, notifications, and dashboard counts after refresh and restart.
+
+For each approval test:
+
+- Correct approver.
+- Wrong approver.
+- Wrong institute.
+- Wrong scope.
+- Missing evidence.
+- Rejection.
+- Return and resubmission.
+- Escalation.
+- Duplicate action.
+- Stale version.
+- Self-approval prohibition.
+- Amount boundary.
+- Expired delegation.
+
+Use disposable test data only.
+
+Do not hide failing tests or weaken security checks to make the suite pass.
+
+---
+
+# 21. PHASE 18 — FIX THE PROJECT IN CONTROLLED PHASES
+
+Do not attempt an uncontrolled rewrite of every module simultaneously.
+
+Use this delivery sequence:
+
+**Phase A:** Repository audit, test harness, security, authorization, deletion and audit defects.
+
+**Phase B:** Institute provisioning, tenancy, offices, departments, employees, identity.
+
+**Phase C:** HR, recruitment, payroll and employee lifecycle.
+
+**Phase D:** Academic configuration and curriculum.
+
+**Phase E:** Admissions, documents, offers, fees and enrollment.
+
+**Phase F:** Student information system and course registration.
+
+**Phase G:** Attendance, assignments, LMS and OBE.
+
+**Phase H:** Examinations, results, revaluation and certificates.
+
+**Phase I:** Hostel, transport, library, procurement, inventory and maintenance.
+
+**Phase J:** Placement, grievance, alumni and advanced administration.
+
+**Phase K:** External integrations, mobile capabilities, monitoring, performance and operational hardening.
+
+At the end of each phase:
+
+1. Explain what was inspected.
+2. List the defects found.
+3. Explain the changes made.
+4. List the files modified.
+5. List database migrations.
+6. Run the relevant tests.
+7. Report exact pass/fail/skip/block counts.
+8. Document remaining issues.
+9. Confirm that previous working functionality remains intact.
+10. Proceed to the next phase.
+
+Do not stop after planning or generating TODO files.
+
+Implement actual functionality.
+
+If a phase is too large, split it into reviewable subphases and continue in order.
+
+---
+
+# 22. REQUIRED FINAL DELIVERABLES
+
+Produce the following project artifacts:
+
+1. ICMS architecture audit.
+2. Module coverage and gap matrix.
+3. Corrected end-to-end workflow documentation.
+4. Office and role responsibility matrix.
+5. Approval and authority matrix.
+6. Module dependency map.
+7. Database relationship documentation.
+8. API and endpoint coverage report.
+9. Migration files.
+10. Implemented backend changes.
+11. Implemented frontend changes.
+12. Automated tests.
+13. End-to-end test scenarios.
+14. Setup and deployment instructions.
+15. Known limitations and external blockers.
+16. Phase completion report.
+
+Keep these documents synchronized with the actual implementation.
+
+---
+
+# 23. DEFINITION OF DONE
+
+A module is not complete merely because its frontend exists.
+
+A workflow is complete only when:
+
+- The correct user can initiate it.
+- The correct reviewer can review it.
+- The correct authority can approve or reject it.
+- The executor can perform the approved action.
+- The database stores the correct records.
+- Related modules receive the correct updates.
+- Notifications are generated correctly.
+- Audit history is preserved.
+- Unauthorized users are blocked.
+- Duplicate actions are handled safely.
+- Errors are understandable and recoverable.
+- Tests verify the complete lifecycle.
+
+Final project completion requires every reference-specification item to have a documented disposition, no untracked roles or endpoints, no unresolved critical authority or data-loss defects, required tests passing, and external blockers explicitly identified.
+
+Do not claim 100% completion while unresolved blockers remain.
+
+---
+
+# FINAL INSTRUCTION
+
+Start by inspecting the existing ICMS repository and reading the complete `ICMS_MASTER_WORKFLOW_PROMPT.txt`.
+
+Then create the audit and gap matrix.
+
+After the audit, begin fixing the highest-priority defects and implement the workflows in the defined phases.
+
+**My primary objective is to transform the existing ICMS into a properly connected, secure, production-ready campus management system where every department, employee, student, approval, financial transaction, and academic activity follows the correct business workflow.**
+
+Think like a senior architect. Verify before changing. Preserve working functionality. Implement real business logic. Test every important handoff. Never assume that a workflow is correct just because its screen exists.
+
+Start with Phase A and continue systematically.

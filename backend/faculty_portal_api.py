@@ -1,3 +1,5 @@
+from staff_attendance import local_today
+from sqlalchemy.exc import IntegrityError
 # -*- coding: utf-8 -*-
 """Faculty/student self-service APIs ported from the local development branch."""
 from datetime import date, datetime, timedelta
@@ -11,6 +13,7 @@ from sqlalchemy import and_, desc, func, or_
 from core import auth, db, notify, uid, write_audit
 from database import TENANT, office
 import domain_models as D
+from teaching import department_head_staff
 from teaching import (active_allocations_for_faculty, faculty_active_sections,
                       faculty_owns_section, class_session_for_timetable)
 from models import Person, User, Notification, WorkflowInstance
@@ -21,9 +24,9 @@ router = APIRouter(prefix="/api/portal")
 
 
 def _student_or_404(s, ctx):
-    student = s.query(D.Student).filter(D.Student.user_id == ctx["sub"]).first()
+    student = s.query(D.Student).filter(D.Student.user_id == ctx["sub"], D.Student.tenant_id == ctx['tenant_id']).first()
     if not student and ctx.get("scope_ref"):
-        student = s.query(D.Student).get(ctx["scope_ref"])
+        student = s.query(D.Student).filter(D.Student.id == ctx['scope_ref'], D.Student.tenant_id == ctx['tenant_id']).first()
     if not student:
         raise HTTPException(404, "No student linked to this login")
     return student
@@ -91,10 +94,12 @@ def _require_associate_feature(s, ctx, staff, feature):
 @router.get("/faculty/self-check-in")
 def faculty_self_check_in_status(ctx=Depends(auth), s=Depends(db)):
     staff = _staff_or_404(s, ctx)
+    if staff.tenant_id != ctx['tenant_id'] or ctx.get('office_n') not in {10, 11, 12, 13, 14}:
+        raise HTTPException(403, 'Teaching faculty attendance access required')
     row = (s.query(D.StaffCheckIn)
-           .filter(D.StaffCheckIn.staff_id == staff.id, D.StaffCheckIn.on_date == date.today())
+           .filter(D.StaffCheckIn.tenant_id == ctx["tenant_id"], D.StaffCheckIn.staff_id == staff.id, D.StaffCheckIn.on_date == local_today())
            .first())
-    return {"checked_in": bool(row), "on_date": date.today().isoformat(),
+    return {"checked_in": bool(row), "on_date": local_today().isoformat(),
             "checked_in_at": row.checked_in_at.isoformat() if row and row.checked_in_at else ""}
 
 
@@ -105,15 +110,23 @@ class FacultySelfCheckInIn(BaseModel):
 @router.post("/faculty/self-check-in")
 def faculty_self_check_in(body: FacultySelfCheckInIn, ctx=Depends(auth), s=Depends(db)):
     staff = _staff_or_404(s, ctx)
-    today = date.today()
+    if staff.tenant_id != ctx['tenant_id'] or ctx.get('office_n') not in {10, 11, 12, 13, 14}:
+        raise HTTPException(403, 'Teaching faculty attendance access required')
+    today = local_today()
     row = (s.query(D.StaffCheckIn)
-           .filter(D.StaffCheckIn.staff_id == staff.id, D.StaffCheckIn.on_date == today)
+           .filter(D.StaffCheckIn.tenant_id == ctx["tenant_id"], D.StaffCheckIn.staff_id == staff.id, D.StaffCheckIn.on_date == today)
            .first())
     if not row:
-        row = D.StaffCheckIn(id=str(uuid4()), tenant_id=TENANT, staff_id=staff.id,
+        row = D.StaffCheckIn(id=f"daily_{staff.id}_{today.isoformat()}", tenant_id=ctx["tenant_id"], staff_id=staff.id,
                              on_date=today, checked_in_at=datetime.utcnow(), note=body.note.strip())
         s.add(row)
-        s.commit()
+        try:
+            s.commit()
+        except IntegrityError:
+            s.rollback()
+            row = s.query(D.StaffCheckIn).filter_by(tenant_id=ctx['tenant_id'], staff_id=staff.id, on_date=today).first()
+            if not row:
+                raise
     return {"checked_in": True, "on_date": today.isoformat(),
             "checked_in_at": row.checked_in_at.isoformat() if row.checked_in_at else ""}
 @router.get("/faculty/digital-id")
@@ -525,7 +538,7 @@ def refer_mentoring_case(case_id: str, body: MentoringReferralIn, ctx=Depends(au
     if row.status not in CASE_EDITABLE: raise HTTPException(409, "Resolved or closed mentoring cases cannot be referred")
     if not body.reason.strip(): raise HTTPException(422, "A referral reason is required")
     department = s.query(D.Department).get(staff.dept_id)
-    hod_staff = s.query(D.StaffMember).get(department.hod_person_id) if department else None
+    hod_staff = department_head_staff(s, department)
     if not hod_staff or not hod_staff.user_id: raise HTTPException(409, "No HOD is configured for this department")
     row.status = "referred"; row.referred_to_office = "hod"; row.referred_to_user_id = hod_staff.user_id; row.referred_at = datetime.utcnow(); row.updated_at = datetime.utcnow()
     s.add(D.MentoringNote(id=uid(), tenant_id=TENANT, case_id=row.id, author_user_id=ctx["sub"], author_name=_mentoring_actor(s, ctx), note_type="referral", content=body.reason.strip()))

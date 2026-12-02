@@ -4,7 +4,8 @@ from fastapi import HTTPException
 from authority import ALLOW, authorize
 from capabilities import MODULE_ACTIONS, action_allowed_for_office
 from core import active_delegation_for, uid, write_audit
-from database import office
+from database import office, SUPER_ADMIN_ROLE
+from tenancy_context import database_id
 from matrices import rbac_for
 from models import Person, User
 import domain_models as D
@@ -15,8 +16,21 @@ def _actor_name(session, ctx):
     user = session.get(User, ctx["sub"])
     if not user:
         return ctx["sub"]
-    person = session.get(Person, user.person_id)
+    person = session.get(Person, user.person_id) if user.person_id else None
     return person.name if person else user.username
+
+
+def is_institute_superadmin(ctx):
+    """Recognize the authenticated platform Super Admin only in an institute workspace."""
+    return bool(database_id.get() and ctx.get("office_n") == 28 and ctx.get("role") == SUPER_ADMIN_ROLE)
+
+
+def local_admissions_actor(session, ctx):
+    """Use a tenant-local user FK when available; audit keeps the actual actor."""
+    actor_id = ctx["sub"]
+    if is_institute_superadmin(ctx) and not session.get(User, actor_id):
+        return None
+    return actor_id
 
 
 def _check_tenant_and_scope(application, ctx):
@@ -35,6 +49,8 @@ def _require_capability(session, ctx, action):
     capability = ACTION_CAPABILITIES.get(action)
     if not capability:
         raise HTTPException(409, f"'{action}' is not available in Admissions Phase 1")
+    if is_institute_superadmin(ctx):
+        return
     if not action_allowed_for_office("admissions", capability, ctx["office_n"]):
         raise HTTPException(403, "This office is not authorized for this admissions action")
     verb = MODULE_ACTIONS["admissions"].get(capability)

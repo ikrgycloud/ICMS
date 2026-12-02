@@ -19,12 +19,17 @@ class AssignmentSubmissionTests(unittest.TestCase):
         cls.section_id = allocation.section_id
         cls.test_student = cls.db.query(D.Student).filter(D.Student.user_id == "user_36").one()
         cls.test_enrollment_id = "test_phase4_enrollment"
-        if not cls.db.query(D.Enrollment).get(cls.test_enrollment_id):
+        existing = cls.db.query(D.Enrollment).filter_by(student_id=cls.test_student.id, section_id=cls.section_id).first()
+        cls.original_enrollment = (existing.id, existing.status) if existing else None
+        if existing:
+            existing.status = 'enrolled'
+            cls.db.commit()
+        else:
             cls.db.add(D.Enrollment(id=cls.test_enrollment_id, tenant_id=TENANT, student_id=cls.test_student.id, section_id=cls.section_id, status="enrolled")); cls.db.commit()
         cls.students = [cls.test_student.id]
         cls.enrolled_count = cls.db.query(D.Enrollment).filter(D.Enrollment.section_id == cls.section_id, D.Enrollment.status == "enrolled").count()
         cls.assignment_id = "test_phase4_assignment"
-        cls.student_users = {cls.test_student.id: "25ECE072"}
+        cls.student_users = {cls.test_student.id: cls.test_student.roll_no}
 
     @classmethod
     def tearDownClass(cls):
@@ -33,6 +38,10 @@ class AssignmentSubmissionTests(unittest.TestCase):
         cls.db.query(D.AssignmentSubmission).filter(D.AssignmentSubmission.assignment_id == cls.assignment_id).delete(synchronize_session=False)
         cls.db.query(D.Assignment).filter(D.Assignment.id == cls.assignment_id).delete(synchronize_session=False)
         cls.db.query(D.Enrollment).filter(D.Enrollment.id == cls.test_enrollment_id).delete(synchronize_session=False)
+        if cls.original_enrollment:
+            existing = cls.db.get(D.Enrollment, cls.original_enrollment[0])
+            if existing:
+                existing.status = cls.original_enrollment[1]
         cls.db.commit(); cls.db.close()
 
     @classmethod

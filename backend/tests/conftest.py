@@ -16,6 +16,10 @@ from urllib import request
 
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+from isolated_test_environment import prepare
+prepare(demo=True)
 # A process-specific name prevents a stale Windows SQLite handle from one
 # interrupted pytest run affecting the next one.
 TEST_DB_PATH = Path(os.environ.get("ICMS_PYTEST_DB_PATH", BACKEND_DIR / f".pytest_icms_{os.getpid()}.sqlite3"))
@@ -34,7 +38,12 @@ else:
 os.environ["ICMS_PYTEST_DB_PATH"] = str(TEST_DB_PATH)
 os.environ["DATABASE_URL"] = f"sqlite:///{TEST_DB_PATH.as_posix()}"
 os.environ["ICMS_TEST_API_URL"] = TEST_API_URL
-os.environ["ICMS_TEST_SKIP_STARTUP_SEED"] = "1"
+os.environ["ICMS_API_URL"] = TEST_API_URL
+os.environ["ICMS_ENVIRONMENT"] = "test"
+os.environ["DEMO_DATA_ENABLED"] = "true"
+os.environ["JWT_SECRET"] = "isolated-icms-test-secret"
+os.environ["SMTP_HOST"] = ""
+os.environ["SMTP_FROM"] = ""
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
@@ -64,56 +73,28 @@ def pytest_configure(config) -> None:
         return
     import domain_models  # noqa: F401 - register every domain mapper with Base.metadata.
     import domain_models as D
-    from database import SessionLocal, seed
+    from database import SessionLocal, seed, engine
     from domain_seed import seed_domain
     from models import User
 
     seed()
     seed_domain()
-
-    # Legacy regression tests use the generic ``professor`` demonstration
-    # account. Keep it mapped to a real, active, roster-backed faculty member
-    # in the disposable test database. The named phase fixtures (Aarav, HOD,
-    # coordinator, and so on) retain their normal seed mappings.
-    db = SessionLocal()
-    try:
-        professor = db.query(User).filter(User.username == "professor").one()
-        hod = db.query(User).filter(User.username == "hod").one()
-        candidate = (db.query(D.StaffMember)
-                     .join(D.TeachingAllocation, D.TeachingAllocation.faculty_id == D.StaffMember.id)
-                     .join(D.Enrollment, D.Enrollment.section_id == D.TeachingAllocation.section_id)
-                     .filter(D.TeachingAllocation.status == "active",
-                             D.Enrollment.status == "enrolled",
-                             D.StaffMember.user_id.is_(None),
-                             D.StaffMember.id != "staff_fac_1")
-                     .order_by(D.StaffMember.id)
-                     .first())
-        if not candidate:
-            # Current domain seed data assigns every roster-backed faculty row
-            # to a named demo user. Reuse one roster-backed row for the legacy
-            # generic professor account instead of failing test configuration.
-            candidate = (db.query(D.StaffMember)
-                         .join(D.TeachingAllocation, D.TeachingAllocation.faculty_id == D.StaffMember.id)
-                         .join(D.Enrollment, D.Enrollment.section_id == D.TeachingAllocation.section_id)
-                         .filter(D.TeachingAllocation.status == "active",
-                                 D.Enrollment.status == "enrolled",
-                                 D.StaffMember.id != "staff_fac_1")
-                         .order_by(D.StaffMember.id)
-                         .first())
-        if not candidate:
-            raise RuntimeError("Test seed has no active faculty allocation with an enrolled roster")
-        candidate.user_id = professor.id
-        candidate.office_n = 11
-        professor.role = candidate.name
-        professor.scope_ref = candidate.dept_id
-        db.commit()
-    finally:
-        db.close()
+    from institutes import ensure_registry
+    from frontdesk_api import seed_frontdesk
+    ensure_registry()
+    with SessionLocal() as frontdesk_session:
+        seed_frontdesk(frontdesk_session)
 
     environment = os.environ.copy()
+    # Match the actual bound fixture engine even if an earlier plugin imported
+    # database before this conftest established its preferred path.
+    environment['DATABASE_URL'] = str(engine.url)
     with TEST_API_LOG_PATH.open("w", encoding="utf-8") as output:
         process = subprocess.Popen(
-            [sys.executable, "-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", str(TEST_PORT)],
+            # The parent has already prepared this disposable fixture. Do not
+            # re-run startup seeding and overwrite bindings while tests begin.
+            [sys.executable, "-c", "import uvicorn, main; main.app.router.on_startup.clear(); "
+             f"uvicorn.run(main.app, host='127.0.0.1', port={TEST_PORT})"],
             cwd=BACKEND_DIR,
             env=environment,
             stdout=output,

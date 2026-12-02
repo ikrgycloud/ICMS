@@ -1,0 +1,1363 @@
+{
+  "/admissions/superadmin/start-application": {
+    "fields": {
+      "applicant_name": {
+        "label": "Full legal name",
+        "required": false,
+        "source": "frontend/src/admissions/ApplicantPortal.tsx"
+      },
+      "email": {
+        "label": "Personal email",
+        "required": false,
+        "source": "frontend/src/admissions/ApplicantPortal.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/admissions/ApplicantPortal.tsx"
+    ]
+  },
+  "/admissions/applicant/start": {
+    "fields": {
+      "applicant_name": {
+        "label": "Full legal name",
+        "required": false,
+        "source": "frontend/src/admissions/ApplicantPortal.tsx"
+      },
+      "email": {
+        "label": "Personal email",
+        "required": false,
+        "source": "frontend/src/admissions/ApplicantPortal.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/admissions/ApplicantPortal.tsx"
+    ]
+  },
+  "/admissions/applicant/access": {
+    "fields": {
+      "application_no": {
+        "label": "Application number",
+        "required": false,
+        "source": "frontend/src/admissions/ApplicantPortal.tsx"
+      },
+      "email": {
+        "label": "Personal email",
+        "required": false,
+        "source": "frontend/src/admissions/ApplicantPortal.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/admissions/ApplicantPortal.tsx"
+    ]
+  },
+  "/frontdesk/tickets": {
+    "fields": {
+      "requester": {
+        "label": "Requester name",
+        "required": false,
+        "source": "frontend/src/frontdesk/FrontDeskWorkspace.tsx"
+      },
+      "contact": {
+        "label": "Contact / email",
+        "required": false,
+        "source": "frontend/src/frontdesk/FrontDeskWorkspace.tsx"
+      },
+      "category": {
+        "label": "Category",
+        "required": false,
+        "source": "frontend/src/frontdesk/FrontDeskWorkspace.tsx"
+      },
+      "priority": {
+        "label": "Priority",
+        "required": false,
+        "source": "frontend/src/frontdesk/FrontDeskWorkspace.tsx"
+      },
+      "subject": {
+        "label": "Subject",
+        "required": false,
+        "source": "frontend/src/frontdesk/FrontDeskWorkspace.tsx"
+      },
+      "description": {
+        "label": "Description",
+        "required": false,
+        "source": "frontend/src/frontdesk/FrontDeskWorkspace.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/frontdesk/FrontDeskWorkspace.tsx"
+    ]
+  },
+  "/frontdesk/appointments": {
+    "fields": {
+      "visitor_name": {
+        "label": "Visitor name",
+        "required": false,
+        "source": "frontend/src/frontdesk/FrontDeskWorkspace.tsx"
+      },
+      "contact": {
+        "label": "Visitor email",
+        "required": false,
+        "source": "frontend/src/frontdesk/FrontDeskWorkspace.tsx"
+      },
+      "starts_at": {
+        "label": "Visit date &amp; time",
+        "required": false,
+        "source": "frontend/src/frontdesk/FrontDeskWorkspace.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/frontdesk/FrontDeskWorkspace.tsx"
+    ]
+  },
+  "/academics/curriculum-execution/issues": {
+    "fields": {
+      "issue_type": {
+        "label": "Issue type",
+        "required": false,
+        "source": "frontend/src/modules/AcademicCoordinatorCurriculumExecution.tsx"
+      },
+      "responsible_role": {
+        "label": "Responsible role",
+        "required": false,
+        "source": "frontend/src/modules/AcademicCoordinatorCurriculumExecution.tsx"
+      },
+      "description": {
+        "label": "Description",
+        "required": false,
+        "source": "frontend/src/modules/AcademicCoordinatorCurriculumExecution.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/AcademicCoordinatorCurriculumExecution.tsx"
+    ]
+  },
+  "/academics/announcements": {
+    "fields": {
+      "title": {
+        "label": "Title",
+        "required": false,
+        "source": "frontend/src/personas/FacultyCommunication.tsx"
+      },
+      "body": {
+        "label": "Message",
+        "required": false,
+        "source": "frontend/src/personas/FacultyCommunication.tsx"
+      },
+      "audience": {
+        "label": "Audience",
+        "required": false,
+        "source": "frontend/src/personas/FacultyCommunication.tsx"
+      },
+      "program_id": {
+        "label": "Program",
+        "required": false,
+        "source": "frontend/src/modules/AcademicCoordinatorNotices.tsx"
+      },
+      "expires_at": {
+        "label": "Expires at (optional)",
+        "required": false,
+        "source": "frontend/src/personas/FacultyCommunication.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/AcademicCoordinatorNotices.tsx",
+      "frontend/src/modules/Academics.tsx",
+      "frontend/src/personas/FacultyCommunication.tsx"
+    ]
+  },
+  "/academic-governance/curriculum/versions/superadmin-publish": {
+    "fields": {
+      "program_id": {
+        "label": "Branch",
+        "required": false,
+        "source": "frontend/src/modules/AcademicCoordinatorOfferings.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/AcademicCoordinatorOfferings.tsx"
+    ]
+  },
+  "/academics/course-offerings": {
+    "fields": {
+      "course_id": {
+        "label": "Course",
+        "required": false,
+        "source": "frontend/src/modules/AcademicCoordinatorOfferings.tsx"
+      },
+      "program_id": {
+        "label": "Branch",
+        "required": false,
+        "source": "frontend/src/modules/AcademicCoordinatorOfferings.tsx"
+      },
+      "curriculum_version_id": {
+        "label": "Effective curriculum version",
+        "required": false,
+        "source": "frontend/src/modules/AcademicCoordinatorOfferings.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/AcademicCoordinatorOfferings.tsx"
+    ]
+  },
+  "/academics/sections": {
+    "fields": {
+      "offering_id": {
+        "label": "Eligible course offering",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      },
+      "section_code": {
+        "label": "Section code",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      },
+      "capacity": {
+        "label": "Section capacity",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      },
+      "room": {
+        "label": "Planning room",
+        "required": false,
+        "source": "frontend/src/modules/AcademicCoordinatorTimetable.tsx"
+      },
+      "schedule": {
+        "label": "Schedule",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/AcademicCoordinatorTimetable.tsx",
+      "frontend/src/modules/Academics.tsx"
+    ]
+  },
+  "/academics/section/{}/timetable": {
+    "fields": {
+      "day_of_week": {
+        "label": "Day",
+        "required": false,
+        "source": "frontend/src/modules/StudentSections.tsx"
+      },
+      "room": {
+        "label": "Room",
+        "required": false,
+        "source": "frontend/src/modules/StudentSections.tsx"
+      },
+      "start_time": {
+        "label": "Start time",
+        "required": false,
+        "source": "frontend/src/modules/StudentSections.tsx"
+      },
+      "end_time": {
+        "label": "End time",
+        "required": false,
+        "source": "frontend/src/modules/StudentSections.tsx"
+      },
+      "building": {
+        "label": "Building",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      },
+      "effective_from": {
+        "label": "Effective from",
+        "required": false,
+        "source": "frontend/src/modules/StudentSections.tsx"
+      },
+      "effective_to": {
+        "label": "Effective to",
+        "required": false,
+        "source": "frontend/src/modules/StudentSections.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/AcademicCoordinatorTimetable.tsx",
+      "frontend/src/modules/Academics.tsx",
+      "frontend/src/modules/StudentSections.tsx"
+    ]
+  },
+  "/academics/timetable-changes": {
+    "fields": {
+      "change_type": {
+        "label": "Change type",
+        "required": false,
+        "source": "frontend/src/modules/AcademicCoordinatorTimetable.tsx"
+      },
+      "room": {
+        "label": "Proposed room",
+        "required": false,
+        "source": "frontend/src/modules/AcademicCoordinatorTimetable.tsx"
+      },
+      "start_time": {
+        "label": "New start",
+        "required": false,
+        "source": "frontend/src/modules/AcademicCoordinatorTimetable.tsx"
+      },
+      "end_time": {
+        "label": "New end",
+        "required": false,
+        "source": "frontend/src/modules/AcademicCoordinatorTimetable.tsx"
+      },
+      "reason": {
+        "label": "Reason",
+        "required": false,
+        "source": "frontend/src/modules/AcademicCoordinatorTimetable.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/AcademicCoordinatorTimetable.tsx"
+    ]
+  },
+  "/academic-rollover": {
+    "fields": {
+      "source_academic_year": {
+        "label": "Closing academic year",
+        "required": true,
+        "source": "frontend/src/modules/AcademicRollover.tsx"
+      },
+      "source_semester": {
+        "label": "Closing semester",
+        "required": false,
+        "source": "frontend/src/modules/AcademicRollover.tsx"
+      },
+      "target_academic_year": {
+        "label": "Next academic year",
+        "required": true,
+        "source": "frontend/src/modules/AcademicRollover.tsx"
+      },
+      "target_semester": {
+        "label": "Next semester",
+        "required": false,
+        "source": "frontend/src/modules/AcademicRollover.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/AcademicRollover.tsx"
+    ]
+  },
+  "/academics/programmes": {
+    "fields": {
+      "effective_term": {
+        "label": "Effective term",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      },
+      "rationale": {
+        "label": "Academic rationale",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      },
+      "department_id": {
+        "label": "Department",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      },
+      "programme_template": {
+        "label": "Programme catalog",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      },
+      "code": {
+        "label": "Programme code",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      },
+      "level": {
+        "label": "Level",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      },
+      "name": {
+        "label": "Programme name",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      },
+      "duration_years": {
+        "label": "Duration in years",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/Academics.tsx"
+    ]
+  },
+  "/academics/courses": {
+    "fields": {
+      "code": {
+        "label": "Course code",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      },
+      "dept_code": {
+        "label": "Department",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      },
+      "title": {
+        "label": "Course title",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      },
+      "credits": {
+        "label": "Credits",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      },
+      "semester": {
+        "label": "Semester",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      },
+      "ltp": {
+        "label": "L-T-P",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/Academics.tsx"
+    ]
+  },
+  "/academics/course-offerings/{}/superadmin-faculty": {
+    "fields": {
+      "section_id": {
+        "label": "Section",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      },
+      "faculty_id": {
+        "label": "Faculty member",
+        "required": false,
+        "source": "frontend/src/modules/Academics.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/Academics.tsx"
+    ]
+  },
+  "/academics/hod-appointments": {
+    "fields": {
+      "department_id": {
+        "label": "Department",
+        "required": false,
+        "source": "frontend/src/modules/AdminPanel.tsx"
+      },
+      "staff_id": {
+        "label": "Eligible faculty",
+        "required": false,
+        "source": "frontend/src/modules/AdminPanel.tsx"
+      },
+      "rationale": {
+        "label": "Appointment rationale",
+        "required": false,
+        "source": "frontend/src/modules/AdminPanel.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/AdminPanel.tsx"
+    ]
+  },
+  "/academics/dean-scope-assignments": {
+    "fields": {
+      "dean_user_id": {
+        "label": "Dean Academics",
+        "required": false,
+        "source": "frontend/src/modules/AdminPanel.tsx"
+      },
+      "school_id": {
+        "label": "School / College",
+        "required": false,
+        "source": "frontend/src/modules/AdminPanel.tsx"
+      },
+      "dept_id": {
+        "label": "Department",
+        "required": false,
+        "source": "frontend/src/modules/AdminPanel.tsx"
+      },
+      "effective_from": {
+        "label": "Effective from",
+        "required": false,
+        "source": "frontend/src/modules/AdminPanel.tsx"
+      },
+      "effective_to": {
+        "label": "Effective to",
+        "required": false,
+        "source": "frontend/src/modules/AdminPanel.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/AdminPanel.tsx"
+    ]
+  },
+  "/calendar": {
+    "fields": {
+      "title": {
+        "label": "Title",
+        "required": false,
+        "source": "frontend/src/modules/Calendar.tsx"
+      },
+      "category": {
+        "label": "Category",
+        "required": false,
+        "source": "frontend/src/modules/Calendar.tsx"
+      },
+      "audience": {
+        "label": "Audience",
+        "required": false,
+        "source": "frontend/src/modules/Calendar.tsx"
+      },
+      "start_at": {
+        "label": "Start",
+        "required": false,
+        "source": "frontend/src/modules/Calendar.tsx"
+      },
+      "end_at": {
+        "label": "End",
+        "required": false,
+        "source": "frontend/src/modules/Calendar.tsx"
+      },
+      "location": {
+        "label": "Location",
+        "required": false,
+        "source": "frontend/src/modules/Calendar.tsx"
+      },
+      "color": {
+        "label": "Accent",
+        "required": false,
+        "source": "frontend/src/modules/Calendar.tsx"
+      },
+      "description": {
+        "label": "Description",
+        "required": false,
+        "source": "frontend/src/modules/Calendar.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/Calendar.tsx"
+    ]
+  },
+  "/campus-groups": {
+    "fields": {
+      "code": {
+        "label": "Campus code",
+        "required": true,
+        "source": "frontend/src/modules/CampusColleges.tsx"
+      },
+      "name": {
+        "label": "Campus name",
+        "required": true,
+        "source": "frontend/src/modules/CampusColleges.tsx"
+      },
+      "location": {
+        "label": "Location",
+        "required": true,
+        "source": "frontend/src/modules/CampusColleges.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/CampusColleges.tsx"
+    ]
+  },
+  "/campus-facilities/buildings": {
+    "fields": {
+      "code": {
+        "label": "Building code",
+        "required": true,
+        "source": "frontend/src/modules/CampusFacilities.tsx"
+      },
+      "name": {
+        "label": "Building name",
+        "required": true,
+        "source": "frontend/src/modules/CampusFacilities.tsx"
+      },
+      "floors": {
+        "label": "Number of floors (including ground)",
+        "required": true,
+        "source": "frontend/src/modules/CampusFacilities.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/CampusFacilities.tsx"
+    ]
+  },
+  "/campus-facilities/buildings/{}/rooms": {
+    "fields": {
+      "number": {
+        "label": "Room number",
+        "required": true,
+        "source": "frontend/src/modules/CampusFacilities.tsx"
+      },
+      "floor": {
+        "label": "Floor",
+        "required": true,
+        "source": "frontend/src/modules/CampusFacilities.tsx"
+      },
+      "kind": {
+        "label": "Room type",
+        "required": false,
+        "source": "frontend/src/modules/CampusFacilities.tsx"
+      },
+      "capacity": {
+        "label": "Seating capacity",
+        "required": true,
+        "source": "frontend/src/modules/CampusFacilities.tsx"
+      },
+      "department_id": {
+        "label": "Assign to department",
+        "required": false,
+        "source": "frontend/src/modules/CampusFacilities.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/CampusFacilities.tsx"
+    ]
+  },
+  "/escalations": {
+    "fields": {
+      "risk_id": {
+        "label": "Related risk",
+        "required": false,
+        "source": "frontend/src/modules/CampusHeadPortal.tsx"
+      },
+      "reason": {
+        "label": "Decision brief",
+        "required": false,
+        "source": "frontend/src/modules/CampusHeadPortal.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/CampusHeadPortal.tsx"
+    ]
+  },
+  "/risks/{}/actions": {
+    "fields": {
+      "description": {
+        "label": "Action description",
+        "required": false,
+        "source": "frontend/src/modules/CampusHeadPortal.tsx"
+      },
+      "owner_id": {
+        "label": "Owner",
+        "required": false,
+        "source": "frontend/src/modules/CampusHeadPortal.tsx"
+      },
+      "due_at": {
+        "label": "Due date",
+        "required": false,
+        "source": "frontend/src/modules/CampusHeadPortal.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/CampusHeadPortal.tsx"
+    ]
+  },
+  "/academics/committees": {
+    "fields": {
+      "name": {
+        "label": "Name",
+        "required": false,
+        "source": "frontend/src/modules/CommitteeGovernance.tsx"
+      },
+      "committee_type": {
+        "label": "Type",
+        "required": false,
+        "source": "frontend/src/modules/CommitteeGovernance.tsx"
+      },
+      "chair_id": {
+        "label": "Chair user ID",
+        "required": false,
+        "source": "frontend/src/modules/CommitteeGovernance.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/CommitteeGovernance.tsx"
+    ]
+  },
+  "/academics/committees/{}/members": {
+    "fields": {
+      "user_id": {
+        "label": "User ID",
+        "required": false,
+        "source": "frontend/src/modules/CommitteeGovernance.tsx"
+      },
+      "role": {
+        "label": "Role",
+        "required": false,
+        "source": "frontend/src/modules/CommitteeGovernance.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/CommitteeGovernance.tsx"
+    ]
+  },
+  "/academics/committees/meetings": {
+    "fields": {
+      "meeting_at": {
+        "label": "Meeting date and time",
+        "required": false,
+        "source": "frontend/src/modules/CommitteeGovernance.tsx"
+      },
+      "agenda": {
+        "label": "Agenda",
+        "required": false,
+        "source": "frontend/src/modules/CommitteeGovernance.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/CommitteeGovernance.tsx"
+    ]
+  },
+  "/academics/allocation/proposals": {
+    "fields": {
+      "section_id": {
+        "label": "Section",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "faculty_person_id": {
+        "label": "Faculty",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "owner_id": {
+        "label": "Owner user ID",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "review_id": {
+        "label": "Review",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "deadline": {
+        "label": "Deadline",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "deviation": {
+        "label": "Deviation",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "root_cause": {
+        "label": "Root cause",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "due_at": {
+        "label": "Due date",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "effectiveness_measure": {
+        "label": "Effectiveness measure",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+    ]
+  },
+  "/academics/quality/reviews": {
+    "fields": {
+      "section_id": {
+        "label": "Section",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "faculty_person_id": {
+        "label": "Faculty",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "owner_id": {
+        "label": "Owner user ID",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "review_id": {
+        "label": "Review",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "deadline": {
+        "label": "Deadline",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "deviation": {
+        "label": "Deviation",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "root_cause": {
+        "label": "Root cause",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "due_at": {
+        "label": "Due date",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "effectiveness_measure": {
+        "label": "Effectiveness measure",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+    ]
+  },
+  "/academics/quality/reviews/{}/actions": {
+    "fields": {
+      "section_id": {
+        "label": "Section",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "faculty_person_id": {
+        "label": "Faculty",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "owner_id": {
+        "label": "Owner user ID",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "review_id": {
+        "label": "Review",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "deadline": {
+        "label": "Deadline",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "deviation": {
+        "label": "Deviation",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "root_cause": {
+        "label": "Root cause",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "due_at": {
+        "label": "Due date",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      },
+      "effectiveness_measure": {
+        "label": "Effectiveness measure",
+        "required": false,
+        "source": "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+    ]
+  },
+  "/academics/departments": {
+    "fields": {
+      "code": {
+        "label": "Department code",
+        "required": false,
+        "source": "frontend/src/modules/DeanDepartments.tsx"
+      },
+      "name": {
+        "label": "Department name",
+        "required": false,
+        "source": "frontend/src/modules/DeanDepartments.tsx"
+      },
+      "school_id": {
+        "label": "Owning college",
+        "required": false,
+        "source": "frontend/src/modules/DeanDepartments.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/DeanDepartments.tsx"
+    ]
+  },
+  "/academic-governance/program/assessments": {
+    "fields": {
+      "capacity": {
+        "label": "Capacity",
+        "required": false,
+        "source": "frontend/src/modules/DeanPrograms.tsx"
+      },
+      "intake": {
+        "label": "Planned intake",
+        "required": false,
+        "source": "frontend/src/modules/DeanPrograms.tsx"
+      },
+      "faculty_workload": {
+        "label": "Additional faculty workload units",
+        "required": false,
+        "source": "frontend/src/modules/DeanPrograms.tsx"
+      },
+      "infrastructure_requirements": {
+        "label": "Infrastructure gaps",
+        "required": false,
+        "source": "frontend/src/modules/DeanPrograms.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/DeanPrograms.tsx"
+    ]
+  },
+  "/finance/adjustments": {
+    "fields": {
+      "reason": {
+        "label": "Reason",
+        "required": false,
+        "source": "frontend/src/modules/Finance.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/Finance.tsx"
+    ]
+  },
+  "/fees/heads": {
+    "fields": {
+      "code": {
+        "label": "Code",
+        "required": false,
+        "source": "frontend/src/modules/Finance.tsx"
+      },
+      "name": {
+        "label": "Name",
+        "required": false,
+        "source": "frontend/src/modules/Finance.tsx"
+      },
+      "category": {
+        "label": "Category",
+        "required": false,
+        "source": "frontend/src/modules/Finance.tsx"
+      },
+      "display_order": {
+        "label": "Display order",
+        "required": false,
+        "source": "frontend/src/modules/Finance.tsx"
+      },
+      "description": {
+        "label": "Description",
+        "required": false,
+        "source": "frontend/src/modules/Finance.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/Finance.tsx"
+    ]
+  },
+  "/grievance": {
+    "fields": {
+      "kind": {
+        "label": "Type",
+        "required": false,
+        "source": "frontend/src/modules/Grievance.tsx"
+      },
+      "subject": {
+        "label": "Subject",
+        "required": false,
+        "source": "frontend/src/modules/Grievance.tsx"
+      },
+      "detail": {
+        "label": "Details",
+        "required": false,
+        "source": "frontend/src/modules/Grievance.tsx"
+      },
+      "severity": {
+        "label": "Severity",
+        "required": false,
+        "source": "frontend/src/modules/Grievance.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/Grievance.tsx"
+    ]
+  },
+  "/institutes/faculty-onboarding": {
+    "fields": {
+      "name": {
+        "label": "Full name",
+        "required": true,
+        "source": "frontend/src/modules/HR.tsx"
+      },
+      "email": {
+        "label": "Personal email",
+        "required": true,
+        "source": "frontend/src/modules/HR.tsx"
+      },
+      "phone": {
+        "label": "Mobile number",
+        "required": true,
+        "source": "frontend/src/modules/HR.tsx"
+      },
+      "office_n": {
+        "label": "Employee role",
+        "required": true,
+        "source": "frontend/src/modules/HR.tsx"
+      },
+      "department_id": {
+        "label": "Department",
+        "required": true,
+        "source": "frontend/src/modules/HR.tsx"
+      },
+      "password": {
+        "label": "Temporary password",
+        "required": true,
+        "source": "frontend/src/modules/HR.tsx"
+      },
+      "details.work_site": {
+        "label": "Campus / building / office",
+        "required": false,
+        "source": "frontend/src/modules/HR.tsx"
+      },
+      "details.designation": {
+        "label": "Designation / job title",
+        "required": false,
+        "source": "frontend/src/modules/HR.tsx"
+      },
+      "details.employment_type": {
+        "label": "Employment type",
+        "required": true,
+        "source": "frontend/src/modules/HR.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/HR.tsx"
+    ]
+  },
+  "/institutes": {
+    "fields": {
+      "name": {
+        "label": "Institute name",
+        "required": true,
+        "source": "frontend/src/modules/Institutes.tsx"
+      },
+      "location": {
+        "label": "Location",
+        "required": true,
+        "source": "frontend/src/modules/Institutes.tsx"
+      },
+      "address": {
+        "label": "Address",
+        "required": false,
+        "source": "frontend/src/modules/Institutes.tsx"
+      },
+      "email": {
+        "label": "Email",
+        "required": false,
+        "source": "frontend/src/modules/Institutes.tsx"
+      },
+      "phone": {
+        "label": "Phone",
+        "required": false,
+        "source": "frontend/src/modules/Institutes.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/Institutes.tsx"
+    ]
+  },
+  "/institutes/{}/employees": {
+    "fields": {
+      "name": {
+        "label": "Full name",
+        "required": true,
+        "source": "frontend/src/modules/Institutes.tsx"
+      },
+      "office_n": {
+        "label": "Role",
+        "required": false,
+        "source": "frontend/src/modules/Institutes.tsx"
+      },
+      "department_id": {
+        "label": "Department",
+        "required": true,
+        "source": "frontend/src/modules/Institutes.tsx"
+      },
+      "email": {
+        "label": "Email",
+        "required": false,
+        "source": "frontend/src/modules/Institutes.tsx"
+      },
+      "phone": {
+        "label": "Phone",
+        "required": false,
+        "source": "frontend/src/modules/Institutes.tsx"
+      },
+      "password": {
+        "label": "Assigned password",
+        "required": true,
+        "source": "frontend/src/modules/Institutes.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/Institutes.tsx"
+    ]
+  },
+  "/institutes/{}/departments": {
+    "fields": {
+      "name": {
+        "label": "Department name",
+        "required": true,
+        "source": "frontend/src/modules/Institutes.tsx"
+      },
+      "code": {
+        "label": "Department code",
+        "required": true,
+        "source": "frontend/src/modules/Institutes.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/Institutes.tsx"
+    ]
+  },
+  "/institutes/{}/departments/{}/reassign-hod": {
+    "fields": {
+      "new_employee_id": {
+        "label": "New Department Head",
+        "required": true,
+        "source": "frontend/src/modules/Institutes.tsx"
+      },
+      "previous_hod_office_n": {
+        "label": "Previous HOD’s new role",
+        "required": false,
+        "source": "frontend/src/modules/Institutes.tsx"
+      },
+      "previous_hod_department_id": {
+        "label": "Previous HOD’s department",
+        "required": false,
+        "source": "frontend/src/modules/Institutes.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/Institutes.tsx"
+    ]
+  },
+  "/library/books": {
+    "fields": {
+      "title": {
+        "label": "Title",
+        "required": true,
+        "source": "frontend/src/modules/Library.tsx"
+      },
+      "author": {
+        "label": "Author",
+        "required": true,
+        "source": "frontend/src/modules/Library.tsx"
+      },
+      "category": {
+        "label": "Category",
+        "required": false,
+        "source": "frontend/src/modules/Library.tsx"
+      },
+      "isbn": {
+        "label": "ISBN",
+        "required": false,
+        "source": "frontend/src/modules/Library.tsx"
+      },
+      "copies_total": {
+        "label": "Number of copies",
+        "required": true,
+        "source": "frontend/src/modules/Library.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/Library.tsx"
+    ]
+  },
+  "/placements": {
+    "fields": {
+      "company": {
+        "label": "Company",
+        "required": true,
+        "source": "frontend/src/modules/Placements.tsx"
+      },
+      "role": {
+        "label": "Job role",
+        "required": true,
+        "source": "frontend/src/modules/Placements.tsx"
+      },
+      "ctc": {
+        "label": "CTC (LPA)",
+        "required": true,
+        "source": "frontend/src/modules/Placements.tsx"
+      },
+      "eligible_cgpa": {
+        "label": "Minimum CGPA (out of 10)",
+        "required": true,
+        "source": "frontend/src/modules/Placements.tsx"
+      },
+      "date": {
+        "label": "Drive date",
+        "required": true,
+        "source": "frontend/src/modules/Placements.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/Placements.tsx"
+    ]
+  },
+  "/academics/student-sections": {
+    "fields": {
+      "program_id": {
+        "label": "Program",
+        "required": false,
+        "source": "frontend/src/modules/StudentSections.tsx"
+      },
+      "academic_year": {
+        "label": "Academic year",
+        "required": false,
+        "source": "frontend/src/modules/StudentSections.tsx"
+      },
+      "term": {
+        "label": "Term",
+        "required": false,
+        "source": "frontend/src/modules/StudentSections.tsx"
+      },
+      "semester": {
+        "label": "Semester",
+        "required": false,
+        "source": "frontend/src/modules/StudentSections.tsx"
+      },
+      "code": {
+        "label": "Section code",
+        "required": false,
+        "source": "frontend/src/modules/StudentSections.tsx"
+      },
+      "capacity": {
+        "label": "Capacity",
+        "required": false,
+        "source": "frontend/src/modules/StudentSections.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/modules/StudentSections.tsx"
+    ]
+  },
+  "/faculty/assignment-submissions/{}/evaluate": {
+    "fields": {
+      "feedback": {
+        "label": "Student Feedback",
+        "required": false,
+        "source": "frontend/src/personas/AssignmentViews.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/personas/AssignmentViews.tsx"
+    ]
+  },
+  "/portal/faculty/materials": {
+    "fields": {
+      "section_id": {
+        "label": "Section",
+        "required": false,
+        "source": "frontend/src/personas/CourseMaterials.tsx"
+      },
+      "title": {
+        "label": "Title",
+        "required": false,
+        "source": "frontend/src/personas/CourseMaterials.tsx"
+      },
+      "resource_url": {
+        "label": "PDF URL",
+        "required": false,
+        "source": "frontend/src/personas/CourseMaterials.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/personas/CourseMaterials.tsx"
+    ]
+  },
+  "/exams/assessments": {
+    "fields": {
+      "section_id": {
+        "label": "Section",
+        "required": false,
+        "source": "frontend/src/personas/FacultyAssessments.tsx"
+      },
+      "name": {
+        "label": "Assessment Name",
+        "required": false,
+        "source": "frontend/src/personas/FacultyAssessments.tsx"
+      },
+      "assessment_type": {
+        "label": "Type",
+        "required": false,
+        "source": "frontend/src/personas/FacultyAssessments.tsx"
+      },
+      "max_marks": {
+        "label": "Maximum Marks",
+        "required": false,
+        "source": "frontend/src/personas/FacultyAssessments.tsx"
+      },
+      "scheduled_at": {
+        "label": "Scheduled At",
+        "required": false,
+        "source": "frontend/src/personas/FacultyAssessments.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/personas/FacultyAssessments.tsx"
+    ]
+  },
+  "/messages": {
+    "fields": {
+      "recipient_id": {
+        "label": "Recipient",
+        "required": false,
+        "source": "frontend/src/personas/FacultyCommunication.tsx"
+      },
+      "title": {
+        "label": "Title",
+        "required": false,
+        "source": "frontend/src/personas/FacultyCommunication.tsx"
+      },
+      "body": {
+        "label": "Message",
+        "required": false,
+        "source": "frontend/src/personas/FacultyCommunication.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/personas/FacultyCommunication.tsx"
+    ]
+  },
+  "/portal/faculty/mentees/{}/mentoring-cases": {
+    "fields": {
+      "category": {
+        "label": "Category",
+        "required": false,
+        "source": "frontend/src/personas/FacultyMentoring.tsx"
+      },
+      "risk_level": {
+        "label": "Risk Level",
+        "required": false,
+        "source": "frontend/src/personas/FacultyMentoring.tsx"
+      },
+      "summary": {
+        "label": "Concern / Summary",
+        "required": false,
+        "source": "frontend/src/personas/FacultyMentoring.tsx"
+      },
+      "action_plan": {
+        "label": "Action Plan",
+        "required": false,
+        "source": "frontend/src/personas/FacultyMentoring.tsx"
+      }
+    },
+    "sources": [
+      "frontend/src/personas/FacultyMentoring.tsx"
+    ]
+  }
+}

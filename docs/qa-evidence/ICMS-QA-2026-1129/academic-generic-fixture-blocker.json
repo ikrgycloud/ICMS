@@ -1,0 +1,7 @@
+[
+  {
+    "feature": "Academic browser execution blocker",
+    "result": "BLOCKED",
+    "evidence": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: '+ Create department', exact: true })\u001b[22m\n"
+  }
+]

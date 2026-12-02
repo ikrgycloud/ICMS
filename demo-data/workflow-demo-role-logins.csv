@@ -1,0 +1,44 @@
+institute,institute_code,role,office,username,password
+ICMS Workflow Demo,INST482721F8DA,Chairman / Chairperson,1,demo-chairman,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Vice Chairman,2,demo-vice-chairman,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Branch Director / Campus Head,3,demo-campus-head,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Principal,4,demo-principal,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Vice Principal,5,demo-vice-principal,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Dean (Academics),6,demo-dean-academics,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Dean (Administration),7,demo-dean-administration,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Dean (Student Affairs),8,demo-dean-student-affairs,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Dean (R&D),9,demo-dean-rd-iqac,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Head of Department (HOD),10,demo-hod,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Professor,11,demo-professor,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Associate Professor,12,demo-associate-professor,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Assistant Professor,13,demo-assistant-professor,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Senior Lecturer,14,demo-lecturer,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Director of Admissions,15,demo-admissions,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Controller of Examinations,16,demo-exam-controller,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Academic Coordinator,17,demo-academic-coordinator,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Director of Placements,18,demo-placement,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,University / College Librarian,19,demo-librarian,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Grievance Officer,20,demo-grievance,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Student Discipline Officer,21,demo-discipline,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,CFO,22,demo-finance-manager,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Accounts Manager,23,demo-accounts,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,HR Manager,24,demo-hr-manager,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,HR Executive,25,demo-hr-executive,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Administrative Manager,26,demo-admin-manager,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,CIO,27,demo-it-manager,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,System Administrator,28,demo-system-admin,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Facilities Director,29,demo-maintenance,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Hostel Director / Administrator,30,demo-hostel-warden,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Transport Manager,31,demo-transport,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Purchase Officer,32,demo-purchase,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Store Manager,33,demo-store,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Chief Security Officer,34,demo-security,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Front Office Manager,35,demo-front-office,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Student,36,demo-student-0001,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Parent,37,demo-parent,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Alumni Member,38,demo-alumni,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,External Examiner,39,demo-external-auditor,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Board Member,40,demo-governing-body,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Program Coordinator,41,demo-program-coordinator,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Academic Office Officer,42,demo-academic-office,Demo@2026!
+ICMS Workflow Demo,INST482721F8DA,Timetable Coordinator,43,demo-timetable-coordinator,Demo@2026!

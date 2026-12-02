@@ -1,0 +1,48 @@
+.institutes-page { max-width: 1240px; margin: 0 auto; }
+.institute-mail-note { display: flex; flex-direction: column; gap: 6px; padding: 16px 20px; background: #eef3fa; border: 1px solid #d7e1ef; border-radius: 10px; color: #3d536f; font-size: 13px; margin-bottom: 20px; line-height: 1.6; }
+.institutes-page button.btn.brass { background: #941e2b; border: 1px solid #941e2b; color: white; padding: 11px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+.institute-steps { display: flex; flex-wrap: wrap; gap: 12px 28px; padding: 16px 20px; border: 1px solid #e6ddc8; border-radius: 10px; background: #faf7ef; margin-bottom: 22px; color: #685531; font-size: 13px; }
+.institute-layout { display: grid; grid-template-columns: minmax(240px, 310px) minmax(0, 1fr); gap: 22px; align-items: start; }
+.institute-panel { border: 1px solid #e3e5e8; border-radius: 12px; padding: 24px; background: white; margin-bottom: 22px; }
+.institute-panel h2 { font-size: 18px; margin: 0 0 8px; }
+.institute-panel p { font-size: 14px; color: #647084; line-height: 1.6; margin: 8px 0 18px; }
+.institute-form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 22px; }
+.institute-form label { display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 600; }
+.institute-form input, .institute-form select { width: 100%; box-sizing: border-box; border: 1px solid #d5dae1; border-radius: 7px; padding: 11px 12px; background: white; color: #243044; font: inherit; }
+.institute-wide { grid-column: 1 / -1; }
+.institute-card { display: flex; flex-direction: column; gap: 7px; text-align: left; width: 100%; padding: 16px; margin-top: 14px; border: 1px solid #e3e5e8; border-radius: 9px; background: white; color: #243044; cursor: pointer; }
+.institute-card.selected { background: #faf7ef; border-color: #b4985a; }
+.institute-card span, .institute-card small { color: #697586; }
+.institute-status { display: inline-block; background: #edf5ef; color: #32694b; border-radius: 20px; padding: 6px 12px; font-size: 12px; }
+.institute-error, .institute-success { padding: 18px; border-radius: 9px; margin-bottom: 20px; line-height: 1.6; overflow-wrap: anywhere; }
+.institute-error { background: #fff0ed; color: #963e30; border: 1px solid #efc7be; }
+.institute-success { background: #edf7f0; border: 1px solid #bfdcc9; color: #286344; }
+.institute-success p:last-child { margin-bottom: 0; }
+.institute-table { overflow-x: auto; }
+.institute-table table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+.institute-table td, .institute-table th { padding: 14px 10px; border-bottom: 1px solid #edf0f3; }
+.institute-table small { display: block; color: #647084; margin-top: 4px; }
+.institute-form button:disabled, .institute-card:disabled { opacity: .6; cursor: wait; }
+.institute-picker { padding: 14px 18px; }
+.institute-picker label { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 600; }
+.institute-picker select { min-width: min(100%, 380px); border: 1px solid #d5dae1; border-radius: 7px; padding: 10px 12px; background: white; font: inherit; }
+/* Each Super Admin sidebar item is a focused page. The selected institute
+   dropdown above remains visible while its private data is loaded below. */
+.section-institute_departments .institute-list,
+.section-institute_add_employee .institute-list,
+.section-institute_employees .institute-list { display: none; }
+.section-institute_departments .institute-layout { display: block; }
+.section-institute_add_employee .institute-layout { display: block; }
+.section-institute_employees .institute-layout { display: block; }
+.section-institute_departments .institute-layout > div > section:not(:nth-child(2)),
+.section-institute_add_employee .institute-layout > div > section:not(:nth-child(3)),
+.section-institute_employees .institute-layout > div > section:not(:nth-child(4)) { display: none; }
+/* The Institutes page is intentionally only for institute records. Department
+   and employee management live on their own sidebar pages. */
+.section-institutes .institute-layout > div > section:nth-child(n+2) { display: none; }
+/* In the Departments page, select/assign the HOD before reviewing the table. */
+.section-institute_departments .institute-panel:has(> .institute-table) { display: flex; flex-direction: column; }
+.section-institute_departments .institute-panel:has(> .institute-table) > form:first-of-type { order: 1; }
+.section-institute_departments .institute-panel:has(> .institute-table) > form:last-of-type { order: 2; }
+.section-institute_departments .institute-panel:has(> .institute-table) > .institute-table { order: 3; }
+@media (max-width: 780px) { .institute-layout, .institute-form { grid-template-columns: 1fr; } .institute-panel { padding: 18px; } }

@@ -1,0 +1,21 @@
+FACULTY ONBOARDING AND COURSE ASSIGNMENT
+
+1. Open the correct institute workspace as Super Admin, or sign in as that institute's HR Manager.
+2. Open Human Resources and the Faculty account form. Create/select the active academic department first.
+3. Enter name, personal email, mobile, department, faculty designation and assigned initial password. Complete personal, employment, salary/bank and document sections. Upload the required photograph and appropriate supporting documents.
+4. Salary fields are monthly INR: basic + HRA + other allowances = gross. The server checks exact two-decimal amounts. Add joining date, employment type, work location, reporting manager, probation and additional offer terms as applicable. PF/ESI fields record applicability; this form does not calculate statutory deductions or net pay.
+5. Submit onboarding. The account, payroll profile, salary structure, registration documents and generated offer PDF are stored. A single onboarding email is queued for the faculty recipient. Generic employee creation outside this detailed faculty form does not generate an offer letter.
+6. The PDF includes position, department, employment details, monthly salary components, gross and annualized amounts, entered PF/ESI applicability and terms, and signature/acceptance spaces. It excludes username/password, bank/tax IDs and unrelated personal documents. It is not a digitally signed document or a completed candidate-offer-acceptance workflow.
+7. The email body includes generated employee ID as username, assigned initial password and configured sign-in URL; the salary offer PDF is attached. Credentials are encrypted while queued and removed from the outbox after successful delivery. They are not put into audit records, notification bodies or PDF. Protect recipient email correctness. No live email was sent during tests.
+8. To download the PDF as HR/Super Admin, enter Employee ID under Find an existing employee, choose View registration, and download generated_offer: Faculty-Offer-Letter.pdf.
+
+COURSE ASSIGNMENT
+9. As Super Admin, open the institute's Academics workspace. Ensure the programme, course, curriculum/course offering and section exist for the academic year/term. A course-catalog row alone is not a class assignment.
+10. Open Course offerings, select the offering, and use its readiness/details panel's Assign faculty action. Select the section and the onboarded faculty member, then confirm. The faculty must be active, have a teaching designation and belong to the section's department.
+11. This sets section ownership and active teaching allocation. It replaces the existing primary teacher for that section. Set the timetable separately; allocation does not schedule a class automatically. The teacher signs in to see assigned classes and teaching tasks.
+12. For the governed academic process, HOD/Academic Coordinator use Faculty Allocation to submit a proposal and Dean Academics reviews it. This is separate from the authorized Super Admin assignment path; HR onboarding does not grant HR permission to assign courses.
+
+EMAIL OPERATIONS
+Configure SMTP_HOST/PORT/FROM and required authentication/TLS in private backend environment, and APP_PUBLIC_URL for sign-in links. Install updated requirements and restart API plus worker. The worker sends only after the onboarding transaction commits, retries failures and reports queued/sent/failure status through existing email tracking. Queued does not mean delivered.
+The API and worker must share the same JWT_SECRET because the encrypted pending onboarding payload uses a purpose-specific key derived from it. Drain pending credential emails before secret rotation, or retain a controlled migration/decryption strategy; changing the key prevents pending payloads from decrypting.
+No new database migration is required: generated letters use existing FacultyDocument storage and the delivery queue uses existing OutboundEmail fields.

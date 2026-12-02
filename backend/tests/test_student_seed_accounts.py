@@ -44,8 +44,10 @@ class StudentSeedAccountTests(unittest.TestCase):
         self.assertIsNotNone(self.session.get(UserRole, "ur_student_stu_other"))
 
         _seed_student_portal_accounts(self.session)
-        self.assertEqual(self.session.query(User).count(), 2)
-        self.assertEqual(self.session.query(UserRole).count(), 1)
+        # Both students have a roll-number login; the shared showcase identity
+        # remains linked, so there are three users and two individual roles.
+        self.assertEqual(self.session.query(User).count(), 3)
+        self.assertEqual(self.session.query(UserRole).count(), 2)
 
     def test_shared_student_login_works_without_roll_number_alias(self):
         result = login(LoginIn(username="student", password="demo123"), s=self.session)

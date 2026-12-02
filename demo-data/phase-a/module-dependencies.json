@@ -1,0 +1,529 @@
+{
+  "academic-calendar": [
+    "AcademicCalendarEntry",
+    "AcademicProposal",
+    "AcademicProposalVersion"
+  ],
+  "academic-governance": [
+    "AcademicMilestone",
+    "AcademicProposal",
+    "AcademicProposalEvent",
+    "AcademicProposalVersion",
+    "CalendarImpactTask",
+    "CalendarVersion",
+    "Course",
+    "CourseCompletion",
+    "CurriculumSnapshot",
+    "CurriculumVersion",
+    "DeliveryException",
+    "Department",
+    "FacultyAllocation",
+    "FacultyAvailability",
+    "FacultyConflictException",
+    "FacultyWorkloadRule",
+    "Program",
+    "ProgramAssessment",
+    "Section",
+    "StaffMember",
+    "SyllabusProgress",
+    "TeachingPlan",
+    "TimetableEntry",
+    "TimetableException"
+  ],
+  "academic-rollover": [
+    "AcademicProgressionPolicy",
+    "AcademicRollover",
+    "AcademicRolloverDecision",
+    "AcademicYear",
+    "FeeInvoice",
+    "Semester",
+    "Student",
+    "StudentAcademicHistory",
+    "StudentSubjectResult"
+  ],
+  "academic_calendar": [],
+  "academics": [
+    "AcademicCalendarEntry",
+    "AcademicCommittee",
+    "AcademicProposal",
+    "AcademicProposalVersion",
+    "AcademicQualityReview",
+    "AcademicYear",
+    "Announcement",
+    "Assessment",
+    "AssessmentOutcomeMapping",
+    "Assignment",
+    "AttendanceRecord",
+    "ClassSession",
+    "CommitteeActionItem",
+    "CommitteeMeeting",
+    "CommitteeMember",
+    "CommitteeResolution",
+    "CorrectiveAction",
+    "Course",
+    "CourseCompletion",
+    "CourseOffering",
+    "CourseOutcome",
+    "CurriculumExecutionIssue",
+    "CurriculumVersion",
+    "DeanScopeAssignment",
+    "Department",
+    "DepartmentHODAppointment",
+    "Enrollment",
+    "FacultyAllocation",
+    "HODInput",
+    "Mark",
+    "NextSemesterPlan",
+    "OutcomeAttainmentTarget",
+    "OutcomeMapping",
+    "Program",
+    "ProgramAssessment",
+    "ProgramOutcome",
+    "QualityEffectivenessMeasurement",
+    "ResultSheet",
+    "School",
+    "Section",
+    "Semester",
+    "StaffMember",
+    "Student",
+    "StudentSection",
+    "StudentSectionMember",
+    "StudentSubjectResult",
+    "TeachingAllocation",
+    "TimetableConflict",
+    "TimetableEntry",
+    "TimetableException",
+    "TimetablePlanWorkflow"
+  ],
+  "accountant_report": [],
+  "admin": [
+    "Department",
+    "DepartmentHODAppointment",
+    "StaffMember"
+  ],
+  "administration": [
+    "AdministrativeApprovalPolicy",
+    "AdministrativeEvidencePolicy",
+    "AdministrativeRoutingRule",
+    "AdministrativeSlaPolicy",
+    "BudgetLine"
+  ],
+  "administrative-evidence": [
+    "AdministrativeClosure",
+    "AdministrativeEvidence",
+    "AdministrativeRequirement"
+  ],
+  "administrative-plans": [
+    "AdministrativePlan",
+    "AdministrativePlanActivity",
+    "AdministrativePlanTransition",
+    "AdministrativeRequirement"
+  ],
+  "administrative-requirements": [
+    "AdministrativeApproval",
+    "AdministrativeApprovalPolicy",
+    "AdministrativeAssignment",
+    "AdministrativeClosure",
+    "AdministrativeComment",
+    "AdministrativeEvidence",
+    "AdministrativeExecution",
+    "AdministrativeFinanceCommitment",
+    "AdministrativeFinanceReservation",
+    "AdministrativePlan",
+    "AdministrativeRequirement",
+    "AdministrativeSla",
+    "AdministrativeTransition",
+    "BudgetLine"
+  ],
+  "admissions": [
+    "AdmissionChallan",
+    "AdmissionConversion",
+    "AdmissionCounsellingSession",
+    "AdmissionCycle",
+    "AdmissionCycleProgram",
+    "AdmissionDocumentRequirement",
+    "AdmissionEligibilityRule",
+    "AdmissionFinanceClearance",
+    "AdmissionOffer",
+    "AdmissionQuota",
+    "AdmissionSeatAllocation",
+    "AdmissionSeatPool",
+    "AdmissionWorkflowLink",
+    "ApplicantAccessToken",
+    "ApplicantFeeAssignment",
+    "Application",
+    "ApplicationAssessment",
+    "ApplicationCounselling",
+    "ApplicationDocument",
+    "ApplicationEligibilityCheck",
+    "ApplicationPreference",
+    "ApplicationStatusHistory",
+    "Department",
+    "EligibilityEvaluationRun",
+    "Enrollment",
+    "FeeInvoice",
+    "HostelAllocation",
+    "Payment",
+    "Program",
+    "Section",
+    "Student",
+    "TransportRequest"
+  ],
+  "analytics": [],
+  "announcements": [],
+  "approval-history": [],
+  "approvals": [
+    "NOT_ALLOWED"
+  ],
+  "assessments": [],
+  "assets": [
+    "Asset"
+  ],
+  "assignments": [],
+  "attendance": [
+    "AttendanceCondonationRequest",
+    "AttendanceCorrectionRequest",
+    "AttendanceRecord",
+    "ClassSession",
+    "Course",
+    "Enrollment",
+    "Section",
+    "StaffMember",
+    "Student"
+  ],
+  "audit": [],
+  "auth": [
+    "Student"
+  ],
+  "authz": [
+    "DENY",
+    "NOT_ALLOWED"
+  ],
+  "bop": [],
+  "calendar": [
+    "AcademicCalendarEntry",
+    "Announcement",
+    "BookLoan",
+    "CalendarEvent",
+    "FeeInvoice",
+    "PlacementDrive"
+  ],
+  "campus": [],
+  "campus-leadership": [
+    "Department",
+    "StaffMember"
+  ],
+  "campus-reports": [
+    "CampusReport",
+    "CampusReportSnapshot"
+  ],
+  "catalog": [],
+  "compliance-requirements": [
+    "ComplianceRequirement"
+  ],
+  "course_materials": [],
+  "curriculum": [
+    "AcademicProposal",
+    "AcademicProposalVersion",
+    "Course",
+    "CurriculumVersion",
+    "Department",
+    "Program"
+  ],
+  "dashboard": [],
+  "delegation": [],
+  "delegations": [
+    "NOT_ALLOWED"
+  ],
+  "digital_id": [],
+  "directory": [],
+  "discipline": [
+    "Complaint",
+    "Student"
+  ],
+  "escalations": [
+    "EscalationEvent",
+    "EscalationRecord",
+    "RiskRecord"
+  ],
+  "examinations": [],
+  "exams": [
+    "Assessment",
+    "Course",
+    "Department",
+    "Enrollment",
+    "ExamScheduleEntry",
+    "Mark",
+    "ResultSheet",
+    "Student"
+  ],
+  "faculty": [
+    "Assignment",
+    "AssignmentEvaluation",
+    "AssignmentSubmission",
+    "AttendanceRecord",
+    "Enrollment",
+    "LeaveRequest",
+    "ResearchMilestone",
+    "ResearchProgress",
+    "ResearchProject",
+    "ResearchPublication",
+    "Student",
+    "TimetableEntry"
+  ],
+  "faculty-staff": [
+    "Department",
+    "Enrollment",
+    "LeaveRequest",
+    "Section",
+    "StaffMember"
+  ],
+  "fee-structures": [
+    "Campus",
+    "FeeInvoice",
+    "FeeStructure",
+    "FeeStructureLine",
+    "Student"
+  ],
+  "fees": [
+    "AcademicCalendarEntry",
+    "AcademicYear",
+    "AdmissionCycle",
+    "Batch",
+    "Campus",
+    "Course",
+    "CourseOffering",
+    "FeeHead",
+    "Program",
+    "Semester",
+    "Student",
+    "StudentType"
+  ],
+  "finance": [
+    "AttendanceCondonationRequest",
+    "BudgetLine",
+    "FeeChallan",
+    "FeeInvoice",
+    "FeeWaiverRequest",
+    "FinanceAdjustment",
+    "FinanceDayClose",
+    "FinanceInvoiceReview",
+    "FinanceReconciliation",
+    "FinanceRefund",
+    "Payment",
+    "PaymentProof",
+    "Student",
+    "VendorPayment"
+  ],
+  "frontdesk": [],
+  "frontdesk_appointments": [],
+  "frontdesk_calls": [],
+  "frontdesk_dashboard": [],
+  "frontdesk_delegations": [],
+  "frontdesk_directory": [],
+  "frontdesk_helpdesk": [],
+  "frontdesk_verify": [],
+  "frontdesk_visitors": [],
+  "governance": [
+    "GovernanceComplianceMetric",
+    "GovernancePerformanceMetric"
+  ],
+  "grievance": [
+    "Complaint"
+  ],
+  "health": [],
+  "hostel": [
+    "AdmissionServiceRequest",
+    "HostelAllocation",
+    "HostelRoom"
+  ],
+  "hr": [
+    "JobPosting",
+    "LeaveRequest",
+    "StaffMember"
+  ],
+  "institutes": [
+    "Department",
+    "FacultyDocument",
+    "FacultyRegistration",
+    "StaffMember"
+  ],
+  "integrations": [],
+  "jobs": [],
+  "leave": [],
+  "library": [
+    "Book",
+    "BookLoan",
+    "Student"
+  ],
+  "marks_entry": [],
+  "matrices": [
+    "SCOPE_LEVELS"
+  ],
+  "me": [],
+  "mentoring": [],
+  "messages": [],
+  "my_schedule": [],
+  "notifications": [],
+  "overview": [
+    "AcademicCalendarEntry",
+    "Accreditation",
+    "Application",
+    "Assessment",
+    "Asset",
+    "AttendanceRecord",
+    "Book",
+    "Complaint",
+    "Course",
+    "Department",
+    "FeeInvoice",
+    "FinancialEntry",
+    "InstitutionSnapshot",
+    "LeaveRequest",
+    "Mark",
+    "OutstandingFeeSnapshot",
+    "Partner",
+    "PlacementDrive",
+    "Program",
+    "ResearchProject",
+    "ResultSheet",
+    "School",
+    "Section",
+    "StaffMember",
+    "Student"
+  ],
+  "payroll": [],
+  "placements": [
+    "PlacementDrive",
+    "Student"
+  ],
+  "portal": [
+    "AcademicCalendarEntry",
+    "Announcement",
+    "Assessment",
+    "Assignment",
+    "AssignmentSubmission",
+    "AttendanceRecord",
+    "Book",
+    "BookLoan",
+    "ClassSession",
+    "ClassSessionCheckIn",
+    "Course",
+    "CourseMaterial",
+    "CourseOffering",
+    "Department",
+    "Enrollment",
+    "FacultyRegistration",
+    "FeeChallan",
+    "FeeInvoice",
+    "FeeStructure",
+    "LeaveRequest",
+    "Mark",
+    "MentorAssignment",
+    "MentoringCase",
+    "MentoringFollowUp",
+    "MentoringNote",
+    "Payment",
+    "PaymentProof",
+    "PayrollEmployee",
+    "PayrollEntry",
+    "PayrollPaymentPosting",
+    "PayrollRun",
+    "PayrollSalaryStructure",
+    "RazorpayOrder",
+    "ResearchProject",
+    "ResearchPublication",
+    "Section",
+    "Semester",
+    "StaffCheckIn",
+    "StaffMember",
+    "Student",
+    "StudentCalendarEvent",
+    "StudentCourseViewPreference",
+    "TimetableEntry",
+    "TimetablePlanWorkflow"
+  ],
+  "principal": [
+    "ComplianceRequirement",
+    "EscalationRecord",
+    "Student"
+  ],
+  "procurement": [
+    "Asset"
+  ],
+  "program_proposals": [],
+  "programs": [
+    "AcademicProposal",
+    "AcademicProposalVersion",
+    "AcademicYear",
+    "Course",
+    "Department",
+    "Program",
+    "Semester",
+    "StaffMember"
+  ],
+  "research": [
+    "ResearchProject"
+  ],
+  "risks": [
+    "RiskCorrectiveAction",
+    "RiskRecord"
+  ],
+  "rollover": [],
+  "scores": [],
+  "sms": [],
+  "specialist": [
+    "AdministrativeExecution",
+    "AdministrativeRequirement",
+    "AdministrativeTransition",
+    "FacilityWorkOrder",
+    "HRPromotionRequest",
+    "HRStaffingRequest",
+    "ITServiceRequest",
+    "ProcurementRequisition"
+  ],
+  "stats": [],
+  "student": [
+    "Course",
+    "CourseOffering",
+    "Enrollment",
+    "Section",
+    "StaffMember",
+    "Student"
+  ],
+  "students": [
+    "AttendanceRecord",
+    "Department",
+    "Enrollment",
+    "Mark",
+    "Program",
+    "Section",
+    "Student",
+    "StudentSubjectResult"
+  ],
+  "transport": [
+    "AdmissionServiceRequest",
+    "Student",
+    "TransportAllocation",
+    "TransportDriver",
+    "TransportRequest",
+    "TransportRoute",
+    "TransportStop",
+    "TransportTrip",
+    "TransportVehicle"
+  ],
+  "vice-chairman": [
+    "CampusReport",
+    "CampusReportDecision",
+    "CampusReportSnapshot"
+  ],
+  "workflows": [
+    "AttendanceCorrectionRequest",
+    "NOT_ALLOWED",
+    "Student"
+  ],
+  "workspace": [
+    "PayrollEmployee",
+    "StaffMember"
+  ]
+}

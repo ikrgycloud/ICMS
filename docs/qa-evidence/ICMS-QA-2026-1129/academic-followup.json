@@ -1,0 +1,19 @@
+[
+  {
+    "feature": "HOD/programme browser continuation",
+    "result": "BLOCKED",
+    "evidence": "page.waitForResponse: Timeout 15000ms exceeded while waiting for event \"response\""
+  },
+  {
+    "feature": "HR browser continuation",
+    "result": "BLOCKED",
+    "evidence": "locator.selectOption: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Department', { exact: true })\u001b[22m\n"
+  },
+  {
+    "feature": "Section invalid year validation through UI",
+    "result": "PASS",
+    "evidence": {
+      "status": 422
+    }
+  }
+]

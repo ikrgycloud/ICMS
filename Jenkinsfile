@@ -179,7 +179,7 @@ echo "===== START DATABASE AND APPLICATION ====="
 
 docker compose \
   -f docker-compose.prod.yml \
-  up -d db backend frontend
+  up -d db backend worker frontend
 
 echo "===== WAIT FOR BACKEND HEALTH ====="
 

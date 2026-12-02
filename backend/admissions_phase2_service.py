@@ -102,6 +102,13 @@ def validate_submission(session, application):
     if not (application.applicant_name or "").strip(): missing.append("applicant_name")
     if not (application.email or "").strip(): missing.append("email")
     if not (application.phone or "").strip(): missing.append("phone")
+    profile = json.loads(application.profile_json or "{}")
+    if profile.get("basic_form_version") == 1:
+        if not application.date_of_birth: missing.append("date of birth")
+        if not (application.gender or "").strip(): missing.append("gender")
+        required_fields = {"nationality": "nationality", "permanent_address": "permanent address", "present_address": "present address", "state": "state", "district": "district", "pin_code": "PIN code", "father_name": "father's name", "father_phone": "father's mobile number", "mother_name": "mother's name", "ssc_board": "SSC board", "ssc_hall_ticket": "SSC hall ticket", "ssc_year": "SSC passing year", "ssc_marks": "SSC marks / GPA", "previous_qualification": "previous qualification", "previous_institution": "previous institution", "previous_hall_ticket": "previous hall ticket", "previous_year": "previous passing year", "previous_marks": "previous marks / percentage", "admission_type": "admission type", "admission_quota": "admission quota", "signature_name": "signature name", "signature_date": "signature date"}
+        missing.extend(label for key, label in required_fields.items() if not str(profile.get(key) or "").strip())
+        if not profile.get("declaration_agreed"): missing.append("declaration agreement")
     preferences = session.query(D.ApplicationPreference).filter_by(application_id=application.id).all()
     if not preferences: missing.append("at least one programme preference")
     required = (session.query(D.AdmissionDocumentRequirement)

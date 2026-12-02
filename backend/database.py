@@ -10,6 +10,10 @@ import re
 from datetime import datetime, timedelta
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import sessionmaker
+from dotenv import load_dotenv
+from tenancy_context import database_engine
+
+load_dotenv()
 
 from models import (Base, Tenant, OrgScope, Person, User, Role, Permission,
                     RolePermission, ApprovalLimit, UserRole, Designation, AuthorityMembership)
@@ -19,6 +23,7 @@ import domain_models  # noqa: F401
 import administration_models  # noqa: F401
 import specialist_models  # noqa: F401
 from authority import pwhash, VERBS, scope_covers
+import email_notifications  # Register transactional notification-to-email hooks.
 from matrices import (rbac_for, APPROVAL_LIMITS, scope_for, APPROVAL_MATRIX)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,6 +33,8 @@ with open(os.path.join(HERE, "catalog.json")) as f:
 OFFICES = CATALOG["offices"]
 LEVELS = CATALOG["levels"]
 TENANT = "t_main"
+SUPER_ADMIN_ROLE = "Super Admin"
+SUPER_ADMIN_USERNAME = "superadmin"
 CAMPUS_SCOPES = [
     "Main Campus",
     "North Campus",
@@ -53,7 +60,20 @@ if not DATABASE_URL.startswith("sqlite"):
         "pool_recycle": int(os.environ.get("DB_POOL_RECYCLE_SECONDS", "1800")),
     })
 engine = create_engine(DATABASE_URL, **engine_options)
-SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+class RoutedSessionFactory(sessionmaker):
+    """Keep existing modules on the database selected for this request.
+
+    ContextVars also propagate into FastAPI's synchronous endpoint threads.
+    Never mutate the shared sessionmaker or global engine for a request.
+    """
+    def __call__(self, **kwargs):
+        selected = database_engine.get()
+        if selected is not None:
+            kwargs.setdefault("bind", selected)
+        return super().__call__(**kwargs)
+
+
+SessionLocal = RoutedSessionFactory(bind=engine, autoflush=False, autocommit=False)
 
 
 def ensure_additive_schema():
@@ -115,6 +135,47 @@ def demo_data_enabled() -> bool:
     if configured is not None:
         return configured.strip().lower() in {"1", "true", "yes", "on"}
     return os.environ.get("ICMS_ENVIRONMENT", "development").lower() in {"development", "dev", "test", "testing"}
+
+
+def ensure_super_admin_identity():
+    """Install the Super Admin role and optionally bootstrap its first account.
+
+    This is intentionally safe to call at every production startup. A password
+    is never invented for a production system; administrators must supply the
+    one-time bootstrap secret through the server environment.
+    """
+    with SessionLocal() as s:
+        role_id = "role_super_admin"
+        if not s.get(Role, role_id):
+            s.add(Role(id=role_id, tenant_id=TENANT, office_n=28,
+                       name=SUPER_ADMIN_ROLE, category=LEVELS["7"]["name"]))
+        for verb in VERBS:
+            permission_id = f"rp_super_admin_{verb}"
+            if not s.get(RolePermission, permission_id):
+                s.add(RolePermission(id=permission_id, role_id=role_id, office_n=28,
+                                     action=verb, authority=rbac_for(28, 7, verb)))
+        password = os.environ.get("SUPERADMIN_INITIAL_PASSWORD", "")
+        if not password and demo_data_enabled():
+            password = "demo123"
+        user = s.query(User).filter_by(username=SUPER_ADMIN_USERNAME).first()
+        if not user and password:
+            person_id, user_id = "person_superadmin", "user_superadmin"
+            if not s.get(Person, person_id):
+                s.add(Person(id=person_id, tenant_id=TENANT, name=SUPER_ADMIN_ROLE,
+                             email=os.environ.get("SUPERADMIN_EMAIL", "").strip(), contact=""))
+            s.flush()
+            if not s.get(Designation, "desg_superadmin"):
+                s.add(Designation(id="desg_superadmin", person_id=person_id, title=SUPER_ADMIN_ROLE,
+                                  employee_id="SUPERADMIN"))
+            user = User(id=user_id, tenant_id=TENANT, person_id=person_id,
+                        username=SUPER_ADMIN_USERNAME, password_hash=pwhash(password), mfa_enabled=True,
+                        office_n=28, role=SUPER_ADMIN_ROLE, scope_level="global", scope_ref="scope_global")
+            s.add(user)
+            s.flush()
+        if user and user.role == SUPER_ADMIN_ROLE and not s.get(UserRole, "ur_superadmin"):
+            s.add(UserRole(id="ur_superadmin", user_id=user.id, role_id=role_id,
+                           org_scope_id="scope_global"))
+        s.commit()
 
 
 def ensure_versioned_migrations():
@@ -205,6 +266,20 @@ def seed():
                         s.add(RolePermission(id=rpid, role_id=role_id,
                                              office_n=o["n"], action=v, authority=auth))
 
+        # Super Admin is a deliberately separate platform role.  It uses the
+        # System Administrator office's technical scope, but is not an
+        # interchangeable role for ordinary System Administrator accounts.
+        super_role_id = "role_super_admin"
+        if not s.get(Role, super_role_id):
+            s.add(Role(id=super_role_id, tenant_id=TENANT, office_n=28,
+                       name=SUPER_ADMIN_ROLE, category=LEVELS["7"]["name"]))
+        for verb in VERBS:
+            permission_id = f"rp_super_admin_{verb}"
+            if not s.get(RolePermission, permission_id):
+                s.add(RolePermission(id=permission_id, role_id=super_role_id,
+                                     office_n=28, action=verb,
+                                     authority=rbac_for(28, 7, verb)))
+
         # Flush the shared reference data before inserting rows that depend on it.
         # SessionLocal has autoflush disabled, so PostgreSQL cannot otherwise
         # guarantee that foreign-key parents are inserted first.
@@ -250,6 +325,27 @@ def seed():
             if not s.get(UserRole, urid):
                 s.add(UserRole(id=urid, user_id=uid, role_id=f"role_{n}_0",
                                org_scope_id="scope_global"))
+
+        # Create the dedicated account only when an administrator supplies an
+        # initial password. Development keeps the documented demo credential.
+        # Production never receives a hard-coded privileged password.
+        initial_superadmin_password = os.environ.get("SUPERADMIN_INITIAL_PASSWORD", "")
+        if not initial_superadmin_password and demo_data_enabled():
+            initial_superadmin_password = "demo123"
+        if initial_superadmin_password and not s.query(User).filter_by(username=SUPER_ADMIN_USERNAME).first():
+            person_id = "person_superadmin"
+            user_id = "user_superadmin"
+            s.add(Person(id=person_id, tenant_id=TENANT, name=SUPER_ADMIN_ROLE,
+                         email=os.environ.get("SUPERADMIN_EMAIL", "").strip(), contact=""))
+            s.flush()
+            s.add(Designation(id="desg_superadmin", person_id=person_id, title=SUPER_ADMIN_ROLE,
+                              employee_id="SUPERADMIN"))
+            s.add(User(id=user_id, tenant_id=TENANT, person_id=person_id,
+                       username=SUPER_ADMIN_USERNAME, password_hash=pwhash(initial_superadmin_password),
+                       mfa_enabled=True, office_n=28, role=SUPER_ADMIN_ROLE,
+                       scope_level="global", scope_ref="scope_global"))
+            s.add(UserRole(id="ur_superadmin", user_id=user_id, role_id=super_role_id,
+                           org_scope_id="scope_global"))
 
         # A public-facing applicant account demonstrates the admissions portal.
         # It is deliberately distinct from a Student Portal account: it can only

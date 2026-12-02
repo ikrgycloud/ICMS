@@ -133,7 +133,7 @@ class MarksSubmissionTests(unittest.TestCase):
         self.assertTrue(any(item["decision"] == "RETURN" for item in resubmitted["submission"]["history"]))
 
     def test_student_sees_only_published_marks(self):
-        student_user = self.db.query(User).filter(User.username == "25ECE072").one()
+        student_user = self.db.query(User).filter(User.username.ilike("25ece072")).one()
         student = self.db.query(D.Student).filter(D.Student.user_id == student_user.id).one()
         section_id = (self.db.query(D.Enrollment.section_id)
                       .join(D.Section, D.Section.id == D.Enrollment.section_id)

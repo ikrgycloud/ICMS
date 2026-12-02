@@ -1,0 +1,49 @@
+[
+  {
+    "feature": "Independent Principal HOD approval",
+    "result": "PASS",
+    "evidence": {
+      "status": 200,
+      "record": {
+        "appointment": {
+          "id": "e26fd8046075",
+          "department_id": "0804730953c8",
+          "department": "Computer Science and Engineering - QA (ICMS-QA-2026-1129)",
+          "staff_id": "6421823158b04083b73ae81b5642dde2",
+          "staff": "Demo Faculty CSE 05",
+          "status": "APPROVED",
+          "rationale": "ICMS-QA-2026-1129: eligible existing synthetic professor nominated to head the QA department.",
+          "effective_from": "2026-11-29T11:24:23.345912",
+          "status_version": 2,
+          "decision_reason": ""
+        }
+      }
+    }
+  },
+  {
+    "feature": "Approved HOD receives new role and department scope",
+    "result": "PASS",
+    "evidence": {
+      "office_n": 10,
+      "scope_level": "department",
+      "scope_ref": "0804730953c8"
+    }
+  },
+  {
+    "feature": "HOD/programme browser continuation",
+    "result": "BLOCKED",
+    "evidence": "page.waitForResponse: Timeout 15000ms exceeded while waiting for event \"response\""
+  },
+  {
+    "feature": "HR browser continuation",
+    "result": "BLOCKED",
+    "evidence": "locator.selectOption: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Department', { exact: true })\u001b[22m\n"
+  },
+  {
+    "feature": "Section invalid year validation through UI",
+    "result": "PASS",
+    "evidence": {
+      "status": 422
+    }
+  }
+]

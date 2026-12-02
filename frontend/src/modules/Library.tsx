@@ -10,6 +10,10 @@ export default function Library({ caps }: { caps: any }) {
   const [decision, setDecision] = useState<any>(null)
   const [issue, setIssue] = useState<any>(null)
   const [borrower, setBorrower] = useState('')
+  const [adding, setAdding] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [bookForm, setBookForm] = useState({ title: '', author: '', category: '', isbn: '', copies_total: '1' })
 
   function load() {
     api.books(q).then(setBooks).catch(() => {})
@@ -28,11 +32,21 @@ export default function Library({ caps }: { caps: any }) {
     catch (e: any) { setDecision({ outcome: 'DENY', reason: e.message }) }
   }
 
+  async function addBook(e: React.FormEvent) {
+    e.preventDefault(); setSaving(true); setError('')
+    try {
+      await api.addBook({ ...bookForm, copies_total: Number(bookForm.copies_total) })
+      setBookForm({ title: '', author: '', category: '', isbn: '', copies_total: '1' })
+      setAdding(false); setQ(''); api.books().then(setBooks)
+    } catch (e: any) { setError(e.message || 'Unable to add book') }
+    finally { setSaving(false) }
+  }
+
   if (!books) return <Spinner />
 
   return (
     <div className="fade-in">
-      <PageHead title="Library" sub="Catalogue and circulation" />
+      <PageHead title="Library" sub="Catalogue and circulation" right={books.can_add ? <button className="btn btn-crimson" onClick={() => { setAdding(true); setError('') }}>+ Add book</button> : undefined} />
       <div className="tabs">
         <button className={`tab ${tab === 'catalog' ? 'on' : ''}`} onClick={() => setTab('catalog')}>Catalogue</button>
         <button className={`tab ${tab === 'loans' ? 'on' : ''}`} onClick={() => setTab('loans')}>Active loans ({loans?.loans.length || 0})</button>
@@ -98,6 +112,17 @@ export default function Library({ caps }: { caps: any }) {
           <p className="hint">Due date is set to 14 days from today.</p>
         </Modal>
       )}
+      {adding && <Modal title="Add book" onClose={() => setAdding(false)}>
+        <form onSubmit={addBook}>
+          {error && <p role="alert">{error}</p>}
+          <div className="form-row"><label>Title *</label><input className="inp" required maxLength={200} value={bookForm.title} onChange={e => setBookForm({ ...bookForm, title: e.target.value })} /></div>
+          <div className="form-row"><label>Author *</label><input className="inp" required maxLength={200} value={bookForm.author} onChange={e => setBookForm({ ...bookForm, author: e.target.value })} /></div>
+          <div className="form-row"><label>Category</label><input className="inp" maxLength={100} value={bookForm.category} onChange={e => setBookForm({ ...bookForm, category: e.target.value })} /></div>
+          <div className="form-row"><label>ISBN</label><input className="inp" maxLength={30} value={bookForm.isbn} onChange={e => setBookForm({ ...bookForm, isbn: e.target.value })} /></div>
+          <div className="form-row"><label>Number of copies *</label><input className="inp" type="number" required min="1" max="10000" step="1" value={bookForm.copies_total} onChange={e => setBookForm({ ...bookForm, copies_total: e.target.value })} /></div>
+          <button className="btn btn-crimson" disabled={saving}>{saving ? 'Saving…' : 'Add book'}</button>
+        </form>
+      </Modal>}
       {decision && <DecisionToast decision={decision} onClose={() => setDecision(null)} />}
     </div>
   )

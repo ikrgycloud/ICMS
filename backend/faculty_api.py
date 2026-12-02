@@ -14,6 +14,7 @@ from matrices import rbac_for, scope_for, approval_limit_for, APPROVAL_LIMITS
 from capabilities import (modules_for_office, module_meta, MODULE_ACTIONS,
                            MODULES, action_allowed_for_office)
 import domain_models as D
+from teaching import department_head_staff
 from teaching import (active_allocations_for_faculty, active_allocation_for_section,
                       faculty_active_sections, faculty_owns_section, faculty_workload,
                       class_session_for_timetable, sync_section_faculty,
@@ -422,6 +423,12 @@ def _session_or_404(s, session_id: str):
 
 
 def _checkin_window_open(session: D.ClassSession, now: datetime):
+    # Demo walkthroughs can run an assigned session outside its scheduled hour.
+    # Both check-in and attendance saving must apply the same demo policy.
+    from database import demo_data_enabled
+    if demo_data_enabled():
+        return True
+
     early = int(os.environ.get("ICMS_SESSION_CHECKIN_EARLY_MINUTES", "60"))
     late = int(os.environ.get("ICMS_SESSION_CHECKIN_LATE_MINUTES", "240"))
     if not session.scheduled_start or not session.scheduled_end:
@@ -502,7 +509,7 @@ def _correction_reviewer(s, request, stage):
         return staff.user_id if staff else ""
     if stage == 2:
         department = s.query(D.Department).get(section.dept_id)
-        staff = s.query(D.StaffMember).get(department.hod_person_id) if department else None
+        staff = department_head_staff(s, department)
         return staff.user_id if staff else ""
     if stage == 3:
         user = s.query(User).filter(User.office_n == 5, User.status == "active").first()
@@ -744,7 +751,7 @@ def _marks_reviewer(s, assessment, stage):
         return coordinator.id if coordinator else ""
     if stage == 2:
         department = s.query(D.Department).get(section.dept_id)
-        staff = s.query(D.StaffMember).get(department.hod_person_id) if department else None
+        staff = department_head_staff(s, department)
         return staff.user_id if staff else ""
     if stage == 3:
         controller = s.query(User).filter(User.office_n == 16, User.status == "active").first()
@@ -894,7 +901,7 @@ def _leave_reviewer(s, row, stage):
     staff = s.query(D.StaffMember).get(row.staff_id)
     if stage == 1:
         department = s.query(D.Department).get(staff.dept_id) if staff else None
-        hod = s.query(D.StaffMember).get(department.hod_person_id) if department else None
+        hod = department_head_staff(s, department)
         return hod.user_id if hod and hod.user_id else ""
     if stage == 2:
         reviewer = s.query(User).filter(User.office_n == 5, User.status == "active").first()

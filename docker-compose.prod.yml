@@ -33,11 +33,25 @@ services:
     container_name: icms-backend
     restart: unless-stopped
 
-    environment:
+    environment: &backend-environment
       DATABASE_URL: ${DATABASE_URL}
+      INSTITUTE_DATABASE_ADMIN_URL: ${INSTITUTE_DATABASE_ADMIN_URL:-}
       JWT_SECRET: ${JWT_SECRET}
       ICMS_ENVIRONMENT: production
       CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS}
+      SMTP_ENABLED: ${SMTP_ENABLED:-true}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_TLS: ${SMTP_TLS:-true}
+      SMTP_SSL: ${SMTP_SSL:-false}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-}
+      # One-time privileged account bootstrap. Supply privately for the first
+      # deployment, then remove it after the Super Admin has signed in.
+      SUPERADMIN_INITIAL_PASSWORD: ${SUPERADMIN_INITIAL_PASSWORD:-}
+      SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:-}
       # Razorpay credentials are provided by the deployment environment and
       # must never be baked into the image or committed to this repository.
       RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
@@ -61,6 +75,10 @@ services:
     expose:
       - "8000"
 
+    volumes:
+      - icms_private_uploads:/app/uploads
+      - icms_private_evidence:/app/evidence-store
+
     healthcheck:
       test:
         [
@@ -77,6 +95,21 @@ services:
     networks:
       - icms-network
 
+
+  worker:
+    image: ${BACKEND_IMAGE}
+    container_name: icms-worker
+    restart: unless-stopped
+    environment: *backend-environment
+    command: python worker.py
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - icms_private_uploads:/app/uploads
+      - icms_private_evidence:/app/evidence-store
+    networks:
+      - icms-network
 
   frontend:
     image: ${FRONTEND_IMAGE}
@@ -97,3 +130,7 @@ services:
 networks:
   icms-network:
     driver: bridge
+
+volumes:
+  icms_private_uploads:
+  icms_private_evidence:

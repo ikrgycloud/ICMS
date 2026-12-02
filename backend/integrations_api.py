@@ -15,9 +15,11 @@ communications, library federation, biometric attendance, HR/payroll, BI.
 from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+from sqlalchemy import case, not_, update
 
 from core import db, auth, write_audit
 from database import office
+from models import IntegrationState
 
 router = APIRouter(prefix="/api/integrations")
 
@@ -74,14 +76,14 @@ CONNECTORS = [
      "protocol": "CSV / REST"},
 ]
 
-# in-memory status store (demo). key -> {enabled, last_sync, health}
-_STATUS = {c["key"]: {"enabled": True, "health": "healthy",
-                      "last_sync": datetime.utcnow().isoformat()}
-           for c in CONNECTORS}
-# a couple degraded/disabled for realism
-_STATUS["biometric"]["health"] = "degraded"
-_STATUS["antiplag"]["enabled"] = False
-_STATUS["antiplag"]["health"] = "disabled"
+def _state(row):
+    return {'enabled': row.enabled if row else False,
+            'health': row.health if row else 'unconfigured',
+            'last_sync': row.last_sync.isoformat() if row and row.last_sync else None,
+            # Catalogue actions have no execution adapter. Real provider flows
+            # elsewhere must not be misrepresented by a simulated healthy card.
+            'implementation': 'configuration_only', 'can_sync': False,
+            'setup_message': 'Catalogue sync is not implemented. Use the dedicated provider workflow where available.'}
 
 
 def _can_manage(ctx, conn):
@@ -92,12 +94,13 @@ def _can_manage(ctx, conn):
 @router.get("")
 def list_integrations(ctx=Depends(auth), s=Depends(db)):
     items = []
+    states = {row.key: row for row in s.query(IntegrationState).filter_by(tenant_id=ctx['tenant_id']).all()}
     for c in CONNECTORS:
-        st = _STATUS[c["key"]]
+        st = _state(states.get(c['key']))
         items.append({**c, **st, "can_manage": _can_manage(ctx, c),
                       "owner_office_name": office(c["owner_office"]).get("name", "")})
     # summary
-    healthy = sum(1 for k in _STATUS if _STATUS[k]["health"] == "healthy")
+    healthy = sum(1 for item in items if item['health'] == 'healthy')
     return {"integrations": items,
             "summary": {"total": len(CONNECTORS), "healthy": healthy,
                         "categories": len(set(c["category"] for c in CONNECTORS))},
@@ -115,15 +118,30 @@ def toggle_integration(body: ToggleIn, ctx=Depends(auth), s=Depends(db)):
         raise HTTPException(404, "Unknown connector")
     if not _can_manage(ctx, conn):
         raise HTTPException(403, "Only the owning office or IT/SysAdmin may manage this connector")
-    st = _STATUS[body.key]
-    st["enabled"] = not st["enabled"]
-    st["health"] = "healthy" if st["enabled"] else "disabled"
-    st["last_sync"] = datetime.utcnow().isoformat()
-    write_audit(s, ctx["sub"], ctx.get("role", ""), ctx["office_n"],
-                "integration.toggle", f"connector:{body.key}", "",
-                "enabled" if st["enabled"] else "disabled",
-                f"{conn['name']} {'enabled' if st['enabled'] else 'disabled'}")
-    return {"key": body.key, **st}
+    dialect = s.get_bind().dialect.name
+    if dialect == 'postgresql':
+        from sqlalchemy.dialects.postgresql import insert
+    elif dialect == 'sqlite':
+        from sqlalchemy.dialects.sqlite import insert
+    else:
+        raise HTTPException(503, 'Connector preferences require a supported database')
+    try:
+        s.execute(insert(IntegrationState).values(tenant_id=ctx['tenant_id'], key=body.key,
+                  enabled=False, health='unconfigured').on_conflict_do_nothing(index_elements=['tenant_id', 'key']))
+        # Invert in SQL to avoid lost updates when requests overlap.
+        enabled = s.execute(update(IntegrationState).where(IntegrationState.tenant_id == ctx['tenant_id'],
+            IntegrationState.key == body.key).values(enabled=not_(IntegrationState.enabled),
+            health=case((IntegrationState.enabled, 'disabled'), else_='unconfigured'), updated_at=datetime.utcnow())
+            .returning(IntegrationState.enabled)).scalar_one()
+        audit = write_audit(s, ctx['sub'], ctx.get('role', ''), ctx['office_n'], 'integration.toggle',
+                    f'connector:{body.key}', 'disabled' if enabled else 'enabled', 'enabled' if enabled else 'disabled',
+                    f'{conn["name"]}: preference updated; execution adapter is not configured', commit=False)
+        audit.tenant_id = ctx['tenant_id']
+        s.commit()
+    except Exception:
+        s.rollback()
+        raise
+    return {'key': body.key, **_state(s.get(IntegrationState, (ctx['tenant_id'], body.key)))}
 
 
 @router.post("/sync")
@@ -133,11 +151,4 @@ def sync_integration(body: ToggleIn, ctx=Depends(auth), s=Depends(db)):
         raise HTTPException(404, "Unknown connector")
     if not _can_manage(ctx, conn):
         raise HTTPException(403, "Not authorized to sync this connector")
-    st = _STATUS[body.key]
-    st["last_sync"] = datetime.utcnow().isoformat()
-    if st["enabled"]:
-        st["health"] = "healthy"
-    write_audit(s, ctx["sub"], ctx.get("role", ""), ctx["office_n"],
-                "integration.sync", f"connector:{body.key}", "", "synced",
-                f"Manual sync: {conn['name']}")
-    return {"key": body.key, **st}
+    raise HTTPException(501, 'This catalogue connector has no sync adapter. No external data was synchronized.')

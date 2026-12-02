@@ -1,6 +1,7 @@
 """Provider-neutral local development evidence storage adapter."""
 import hashlib, os, re
 from pathlib import Path
+from tenancy_context import database_id
 
 class EvidenceStorageAdapter:
     def __init__(self, root=None):
@@ -10,6 +11,8 @@ class EvidenceStorageAdapter:
             raise RuntimeError("Local evidence storage is not permitted in production")
         if provider!="local": raise RuntimeError(f"Evidence storage provider '{provider}' is not configured")
         self.root=Path(root or os.environ.get("EVIDENCE_STORAGE_DIR","./evidence-store")).resolve()
+        if database_id.get():
+            self.root = self.root / database_id.get()
     def _safe_key(self,key):
         if not key or Path(key).is_absolute() or "\\" in key or ".." in Path(key).parts: raise ValueError("Unsafe evidence storage key")
         path=(self.root/key).resolve()

@@ -1,0 +1,121 @@
+[
+  {
+    "feature": "Approved HOD receives new role and department scope",
+    "result": "PASS",
+    "evidence": {
+      "office_n": 10,
+      "scope_level": "department",
+      "scope_ref": "0804730953c8"
+    }
+  },
+  {
+    "feature": "New department HOD creates programme draft",
+    "result": "PASS",
+    "evidence": {
+      "status": 200,
+      "record": {
+        "proposal": {
+          "id": "8837111248d0",
+          "type": "program",
+          "title": "Programme proposal: BT-CSE-QA-001 — B.Tech Computer Science and Engineering - QA",
+          "state": "DRAFT",
+          "version_no": 1,
+          "status_version": 0,
+          "due_at": "2026-12-14T11:26:15.797664",
+          "submitted_by": "employee_d5036a6197d24ecab4618f1a5630e6a6",
+          "submitted_office_n": 10,
+          "implementation_ref": "",
+          "payload": {
+            "program_id": "",
+            "code": "BT-CSE-QA-001",
+            "name": "B.Tech Computer Science and Engineering - QA",
+            "dept_code": "CSE-QA-001",
+            "level": "UG",
+            "duration_years": 4,
+            "effective_term": "2026-Odd",
+            "rationale": "ICMS-QA-2026-1129 synthetic programme; semester 3 section capacity 30; independent academic review required.",
+            "dept_id": "0804730953c8",
+            "feasibility": {
+              "active_faculty": 1,
+              "available_courses": 0,
+              "ready": true
+            }
+          },
+          "allocation": null,
+          "events": [
+            {
+              "from": "",
+              "to": "DRAFT",
+              "reason": "ICMS-QA-2026-1129 synthetic programme; semester 3 section capacity 30; independent academic review required.",
+              "actor_id": "employee_d5036a6197d24ecab4618f1a5630e6a6",
+              "office_n": 10,
+              "at": "2026-11-29T11:26:15.835496"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "feature": "Programme draft submits for independent review",
+    "result": "PASS",
+    "evidence": "Source row shows SUBMITTED"
+  },
+  {
+    "feature": "Dean receives original programme and feasibility review",
+    "result": "PASS",
+    "evidence": "Independent source proposal opens; evidence screenshot retained"
+  },
+  {
+    "feature": "Programme approval prerequisites",
+    "result": "NEEDS REVIEW",
+    "evidence": "Feasibility, faculty and infrastructure readiness need substantiation; not checked simply to force approval. Programme remains unapproved."
+  },
+  {
+    "feature": "Named faculty minimal-input validation without side effects",
+    "result": "PASS",
+    "evidence": {
+      "creation_requests": 0,
+      "missing_required_fields": [
+        "Mobile number",
+        "Temporary password",
+        "Father's name *",
+        "Mother's name *",
+        "Date of birth *",
+        "Gender *",
+        "Nationality *",
+        "Permanent address *",
+        "Present address *",
+        "State *",
+        "District *",
+        "City / village *",
+        "PIN code *",
+        "Emergency contact name *",
+        "Emergency contact number *",
+        "Relationship *",
+        "Employee type *",
+        "Date of joining *",
+        "Work location *",
+        "Salary structure *",
+        "Basic salary *",
+        "Bank account holder *",
+        "Bank account number *",
+        "IFSC code *",
+        "Bank name *",
+        "Photograph *"
+      ]
+    }
+  },
+  {
+    "feature": "Create requested faculty profile",
+    "result": "BLOCKED",
+    "evidence": "Missing required personal, contact, salary and bank details; required login password conflicts with no real login access instruction. No account submitted, no email sent."
+  },
+  {
+    "feature": "Section invalid year validation through UI",
+    "result": "PASS",
+    "evidence": {
+      "status": 422
+    }
+  }
+]

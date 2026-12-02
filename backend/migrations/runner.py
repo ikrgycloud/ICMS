@@ -174,6 +174,20 @@ MIGRATIONS.append(v0068_sections_query_indexes)
 MIGRATIONS.append(v0069_performance_query_indexes)
 MIGRATIONS.append(v0070_student_risk_query_indexes)
 MIGRATIONS.append(v0071_workflow_list_indexes)
+from migrations import v0072_outbound_email
+MIGRATIONS.append(v0072_outbound_email)
+from migrations import v0073_faculty_registration
+MIGRATIONS.append(v0073_faculty_registration)
+from migrations import v0074_student_sections
+MIGRATIONS.append(v0074_student_sections)
+from migrations import v0075_integration_state
+MIGRATIONS.append(v0075_integration_state)
+
+from migrations import v0076_campus_facilities
+MIGRATIONS.append(v0076_campus_facilities)
+
+from migrations import v0077_section_registered_rooms
+MIGRATIONS.append(v0077_section_registered_rooms)
 
 
 def upgrade(engine):

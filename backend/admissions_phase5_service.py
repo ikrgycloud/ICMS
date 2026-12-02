@@ -4,19 +4,60 @@ from email.message import EmailMessage
 import json
 import os
 import secrets
-import smtplib
+import logging
+from email_notifications import send_message
 
 from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
 
 import domain_models as D
-from admissions_service import transition_application
+from admissions_service import transition_application, is_institute_superadmin
 from core import uid, write_audit
 from models import Approval, Notification, Person, Role, User, UserRole, WorkflowInstance
 from authority import pwhash
+from tenancy_context import database_id
 
 
 ACTIVE_ALLOCATIONS = {"RESERVED", "ALLOCATED"}
+logger = logging.getLogger("icms.admissions")
+
+
+def _register_student_login(user, student):
+    if not database_id.get():
+        return
+    try:
+        from institutes import register_student_login
+        register_student_login(database_id.get(), user.id, user.username, student.roll_no)
+    except Exception:
+        # Admission is already committed; the institute code still permits login.
+        logger.exception("Could not register student login routing")
+
+
+def sync_settled_admission_payment(session, invoice, ctx):
+    """Reflect a settled finance payment in admissions without skipping review."""
+    if not invoice.application_id or invoice.invoice_type != "admission_fee" or not invoice.paid:
+        return
+    app = session.get(D.Application, invoice.application_id)
+    if not app or app.tenant_id != invoice.tenant_id or app.current_status != "PAYMENT_PENDING":
+        return
+    challan = session.query(D.AdmissionChallan).filter_by(invoice_id=invoice.id, application_id=app.id).first()
+    if challan:
+        challan.status = "PAID" if float(invoice.paid or 0) >= float(invoice.amount or 0) else "PENDING"
+    transition_application(session, ctx, app.id, "record_payment", app.status_version,
+                           "Settled finance payment recorded; awaiting Accounts verification",
+                           skip_capability=True, commit=False)
+
+
+def verified_admission_total(session, invoice_id):
+    """Count legacy verified payments and allocated successful finance payments once."""
+    payments = session.query(D.Payment).filter_by(invoice_id=invoice_id).all()
+    total = 0.0
+    for payment in payments:
+        if payment.status == "VERIFIED":
+            total += float(payment.amount or 0)
+        elif payment.status in {"success", "cleared"}:
+            total += sum(float(a.amount or 0) for a in session.query(D.PaymentAllocation).filter_by(payment_id=payment.id, invoice_id=invoice_id).all())
+    return round(total, 2)
 
 
 def _send_student_credentials(email, name, student_id, username, temporary_password, programme,
@@ -30,23 +71,26 @@ def _send_student_credentials(email, name, student_id, username, temporary_passw
     message["From"] = os.getenv("SMTP_FROM", "admissions@example.edu")
     message["To"] = email
     message["Subject"] = "ICMS student account activation"
+    institute_code = ""
+    if database_id.get():
+        from institutes import ControlSession
+        from institute_models import Institute
+        with ControlSession() as registry:
+            institute = registry.get(Institute, database_id.get())
+            institute_code = institute.code if institute else ""
     message.set_content(
         f"Hello {name},\n\n"
         f"{'Your provisional student account is ready. Complete the admission fee payment to finish enrollment.' if provisional else 'Your admission is complete.'}\n\n"
         f"Student ID / Roll number: {student_id}\nUsername: {username}\nTemporary password: {temporary_password}\n\n"
+        f"{f'Institute code: {institute_code}' + chr(10) + chr(10) if institute_code else ''}"
         f"Programme: {programme}\nCampus: {campus}\nAcademic section: {section}\n\n"
         f"Admission fee summary: {fee_summary}\n"
         f"Hostel request: {'Sent to Hostel Department' if hostel_requested else 'Not requested'}\n"
         f"Transport request: {'Sent to Transport Department' if transport_requested else 'Not requested'}\n\n"
         "Please sign in and change your password immediately. Keep these credentials private."
     )
-    with smtplib.SMTP(host, int(os.getenv("SMTP_PORT", "587")), timeout=10) as smtp:
-        if os.getenv("SMTP_TLS", "true").lower() == "true":
-            smtp.starttls()
-        if os.getenv("SMTP_USERNAME"):
-            smtp.login(os.getenv("SMTP_USERNAME"), os.getenv("SMTP_PASSWORD", ""))
-        smtp.send_message(message)
-    return True, "Credential email delivered"
+    delivered = send_message(message)
+    return delivered, "Credential email delivered" if delivered else "SMTP is disabled or not configured"
 
 
 def sync_admission_service_requests(session, app, student=None, allocation=None):
@@ -139,6 +183,7 @@ def provision_student_after_offer_acceptance(session, ctx, application_id, progr
                         batch=cycle.academic_year if cycle else str(datetime.utcnow().year), semester=1,
                         section=section.section_code, status="provisional", user_id=user.id)
     session.add(student)
+    user.scope_ref = student.id
     session.flush()
     session.add(D.Enrollment(id=uid(), tenant_id=app.tenant_id, student_id=student.id,
                 section_id=section.id, status="provisional"))
@@ -202,6 +247,7 @@ def provision_student_after_offer_acceptance(session, ctx, application_id, progr
     session.add(Notification(id=uid(), tenant_id=app.tenant_id, user_id=user.id, severity="info",
                 title="Student account created", body=f"Your roll number is {roll}. Admission fee payment is pending."))
     session.commit()
+    _register_student_login(user, student)
     fee_summary = f"Invoice {challan.challan_no}: Rs. {float(invoice.amount or 0):,.2f} due by {due_at.strftime('%d %b %Y')}. Components: " + "; ".join(f"{name}: Rs. {amount:,.2f}" for _, name, amount in assignments)
     try:
         delivered, note = _send_student_credentials(app.email, app.applicant_name, roll, username,
@@ -229,7 +275,7 @@ def _app(session, ctx, application_id, statuses=None, expected_version=None, loc
 
 
 def _office(ctx, allowed):
-    if ctx.get("office_n") not in allowed:
+    if ctx.get("office_n") not in allowed and not is_institute_superadmin(ctx):
         raise HTTPException(403, "Not authorized for this Phase 5 action")
 
 
@@ -360,16 +406,23 @@ def verify_payment(session, ctx, application_id, payment_id, expected_version, s
         return app, payment
     if status not in {"VERIFIED", "BOUNCED"}:
         raise HTTPException(422, "Unsupported verification status")
-    payment.status=status; payment.verified_by_user_id=ctx["sub"]; payment.verified_at=datetime.utcnow(); payment.verification_note=note
+    settled = payment.status in {"success", "cleared"} and session.query(D.PaymentAllocation).filter_by(payment_id=payment.id, invoice_id=invoice.id).first()
+    if payment.status != "RECORDED" and not settled:
+        raise HTTPException(409, "Payment is not available for Accounts verification")
+    if settled and status != "VERIFIED":
+        raise HTTPException(409, "A settled payment cannot be marked bounced here")
+    if not settled: payment.status=status
+    payment.verified_by_user_id=ctx["sub"] if session.get(User, ctx["sub"]) else None; payment.verified_at=datetime.utcnow(); payment.verification_note=note
     challan=session.query(D.AdmissionChallan).filter_by(invoice_id=invoice.id, payment_reference=payment.reference).first()
-    if challan: challan.status="PAID" if status == "VERIFIED" else "BOUNCED"; challan.verified_by_user_id=ctx["sub"]; challan.verified_at=datetime.utcnow()
+    if challan: challan.status="PAID" if status == "VERIFIED" else "BOUNCED"; challan.verified_by_user_id=ctx["sub"] if session.get(User, ctx["sub"]) else None; challan.verified_at=datetime.utcnow()
     if status != "VERIFIED": session.commit(); raise HTTPException(409, "Bounced payments cannot clear an admission")
-    invoice.paid=round(sum(float(p.amount or 0) for p in session.query(D.Payment).filter_by(invoice_id=invoice.id,status="VERIFIED").all()),2)
+    session.flush()
+    invoice.paid=verified_admission_total(session, invoice.id)
     invoice.status="paid" if invoice.paid >= invoice.amount else "partial"
     if invoice.paid < invoice.amount:
         session.commit(); raise HTTPException(409, "Verified payments do not settle the invoice")
     clearance=session.query(D.AdmissionFinanceClearance).filter_by(application_id=app.id).first() or D.AdmissionFinanceClearance(id=uid(),tenant_id=app.tenant_id,application_id=app.id,invoice_id=invoice.id)
-    clearance.accounts_status="VERIFIED"; clearance.accounts_user_id=ctx["sub"]; clearance.updated_at=datetime.utcnow(); session.add(clearance); session.commit()
+    clearance.accounts_status="VERIFIED"; clearance.accounts_user_id=ctx["sub"] if session.get(User, ctx["sub"]) else None; clearance.updated_at=datetime.utcnow(); session.add(clearance); session.commit()
     app=transition_application(session,ctx,app.id,"verify_accounts",app.status_version,"Accounts verified settled payment",skip_capability=True)
     write_audit(session,ctx["sub"],ctx["sub"],ctx["office_n"],"admission.payment.verify",f"payment:{payment.id}","RECORDED","VERIFIED",note)
     return app,payment
@@ -383,12 +436,12 @@ def clear_finance(session, ctx, application_id, expected_version):
     if app.current_status != "ACCOUNTS_VERIFIED": raise HTTPException(409,"Application is not at the required Phase 5 stage")
     invoice=session.query(D.FeeInvoice).filter_by(application_id=app.id,invoice_type="admission_fee").first()
     if not invoice: raise HTTPException(409,"Applicant invoice is required")
-    verified=sum(float(p.amount or 0) for p in session.query(D.Payment).filter_by(invoice_id=invoice.id,status="VERIFIED").all())
+    verified=verified_admission_total(session, invoice.id)
     assignments=session.query(D.ApplicantFeeAssignment).filter_by(application_id=app.id).all()
     waived=sum(float(x.waived_amount or 0) for x in assignments); payable=round(sum(float(x.amount or 0)-float(x.waived_amount or 0) for x in assignments),2); balance=round(payable-verified,2)
     if balance > 0: raise HTTPException(409,"Verified payment does not settle the calculated balance")
     row=session.query(D.AdmissionFinanceClearance).filter_by(application_id=app.id).first() or D.AdmissionFinanceClearance(id=uid(),tenant_id=app.tenant_id,application_id=app.id,invoice_id=invoice.id)
-    row.accounts_status="VERIFIED";row.finance_status="CLEARED";row.finance_user_id=ctx["sub"];row.total_payable=payable;row.total_paid=verified;row.total_waived=waived;row.balance=balance;row.cleared_at=datetime.utcnow();row.updated_at=datetime.utcnow();session.add(row);session.commit()
+    row.accounts_status="VERIFIED";row.finance_status="CLEARED";row.finance_user_id=ctx["sub"] if session.get(User,ctx["sub"]) else None;row.total_payable=payable;row.total_paid=verified;row.total_waived=waived;row.balance=balance;row.cleared_at=datetime.utcnow();row.updated_at=datetime.utcnow();session.add(row);session.commit()
     app=transition_application(session,ctx,app.id,"clear_finance",app.status_version,"Finance clearance calculated server-side",skip_capability=True)
     write_audit(session,ctx["sub"],ctx["sub"],ctx["office_n"],"admission.finance.clear",f"application:{app.id}","ACCOUNTS_VERIFIED","FINANCE_CLEARED",str(payable))
     return app,row
@@ -480,6 +533,7 @@ def convert_to_student(session,ctx,application_id,expected_version):
         if not role: role=Role(id=uid(),tenant_id=app.tenant_id,office_n=36,name="Student",category="individual");session.add(role);session.flush()
         session.add(UserRole(id=uid(),user_id=user.id,role_id=role.id,org_scope_id=app.tenant_id))
         student=D.Student(id=uid(),tenant_id=app.tenant_id,roll_no=roll,name=app.applicant_name,email=app.email,program_id=app.selected_program_id,dept_id=program.dept_id if program else None,campus=app.campus,batch=cycle.academic_year if cycle else str(datetime.utcnow().year),semester=1,user_id=user.id);session.add(student);session.flush()
+        user.scope_ref = student.id
         section=session.query(D.Section).filter_by(tenant_id=app.tenant_id,dept_id=student.dept_id).first()
         if not section:
             raise HTTPException(409,"An academic section is required before student conversion")
@@ -503,6 +557,7 @@ def convert_to_student(session,ctx,application_id,expected_version):
         session.add(Notification(id=uid(),tenant_id=app.tenant_id,user_id=user.id,severity="info",title="Enrollment confirmed",body=f"Your student identifier is {roll}"))
         write_audit(session,ctx["sub"],ctx["sub"],ctx["office_n"],"admission.convert",f"application:{app.id}","READY_TO_ADMIT","ENROLLED",roll,commit=False)
         session.commit()
+        _register_student_login(user, student)
         invoice = session.query(D.FeeInvoice).filter_by(application_id=app.id, invoice_type="admission_fee").first()
         fee_components = session.query(D.ApplicantFeeAssignment).filter_by(application_id=app.id).all()
         component_summary = "; ".join(

@@ -14,7 +14,7 @@ class AttendanceCorrectionTests(unittest.TestCase):
     def setUpClass(cls):
         cls.db = SessionLocal()
         cls.tokens = {name: cls._login(name) for name in (
-            "aarav_kulkarni", "assistant_professor", "hod", "vice_principal", "lecturer", "professor"
+            "aarav_kulkarni", "assistant_professor", "hod", "vice_principal", "lecturer"
         )}
         cls.session_id = "verify_phase2_session"
         cls.record_id = "verify_phase2_attendance"
@@ -114,7 +114,7 @@ class AttendanceCorrectionTests(unittest.TestCase):
     def test_request_validation_guards(self):
         self.assertEqual(self._request("POST", "/attendance/corrections", self.tokens["aarav_kulkarni"], {"attendance_record_id": self.record_id, "requested_status":"present", "reason":"same"})[0], 422)
         self.assertEqual(self._request("POST", "/attendance/corrections", self.tokens["aarav_kulkarni"], {"attendance_record_id": self.record_id, "requested_status":"absent", "reason":""})[0], 422)
-        self.assertEqual(self._request("POST", "/attendance/corrections", self.tokens["professor"], {"attendance_record_id": self.record_id, "requested_status":"absent", "reason":"other professor"})[0], 403)
+        self.assertEqual(self._request("POST", "/attendance/corrections", self.tokens["lecturer"], {"attendance_record_id": self.record_id, "requested_status":"absent", "reason":"other faculty"})[0], 403)
         record = self.db.query(D.AttendanceRecord).get(self.record_id)
         session = self.db.query(D.ClassSession).get(self.session_id)
         record.finalized_at = None; session.status = "checked_in"; self.db.commit()

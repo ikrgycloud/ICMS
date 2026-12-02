@@ -1,0 +1,2288 @@
+[
+  {
+    "name": "PlanIn",
+    "source": "backend/administration_api.py:78",
+    "fields": [
+      "title: str",
+      "period_start: str = ''",
+      "period_end: str = ''",
+      "objectives: str = ''",
+      "school_id: str = ''",
+      "department_id: str = ''",
+      "expected_version: Optional[int] = None"
+    ]
+  },
+  {
+    "name": "ActivityIn",
+    "source": "backend/administration_api.py:80",
+    "fields": [
+      "title: str",
+      "milestone: str = ''",
+      "responsible_office_n: Optional[int] = None",
+      "due_at: Optional[datetime] = None"
+    ]
+  },
+  {
+    "name": "RequirementIn",
+    "source": "backend/administration_api.py:81",
+    "fields": [
+      "title: str",
+      "category: str",
+      "description: str = ''",
+      "justification: str = ''",
+      "subcategory: str = ''",
+      "school_id: str = ''",
+      "department_id: str = ''",
+      "plan_id: Optional[str] = None",
+      "quantity: int = Field(default=1, ge=1)",
+      "estimated_cost: float = Field(default=0, ge=0)",
+      "priority: str = 'MEDIUM'",
+      "urgency: str = 'NORMAL'",
+      "due_at: Optional[datetime] = None",
+      "expected_version: Optional[int] = None"
+    ]
+  },
+  {
+    "name": "ActionIn",
+    "source": "backend/administration_api.py:84",
+    "fields": [
+      "expected_version: int",
+      "reason: str = ''"
+    ]
+  },
+  {
+    "name": "EvidenceIn",
+    "source": "backend/administration_api.py:87",
+    "fields": [
+      "expected_version: int",
+      "evidence_type: str",
+      "description: str = ''",
+      "file_name: str = ''",
+      "checksum: str = ''"
+    ]
+  },
+  {
+    "name": "PolicyIn",
+    "source": "backend/administration_api.py:89",
+    "fields": [
+      "category: str",
+      "approver_office_n: int",
+      "escalate_to_office_n: Optional[int] = None",
+      "min_amount: float = 0",
+      "max_amount: Optional[float] = None",
+      "school_id: str = ''",
+      "department_id: str = ''",
+      "priority: str = ''",
+      "policy_priority: int = 0"
+    ]
+  },
+  {
+    "name": "RoutingRuleIn",
+    "source": "backend/administration_api.py:90",
+    "fields": [
+      "category: str",
+      "responsible_office_n: int",
+      "sla_hours: int = Field(default=72, ge=1, le=8760)",
+      "school_id: str = ''"
+    ]
+  },
+  {
+    "name": "SlaPolicyIn",
+    "source": "backend/administration_api.py:92",
+    "fields": [
+      "category: str",
+      "duration_hours: int = Field(ge=1, le=8760)",
+      "school_id: str = ''",
+      "department_id: str = ''",
+      "priority: str = ''",
+      "responsible_office_n: Optional[int] = None",
+      "approaching_percent: int = Field(default=80, ge=1, le=99)",
+      "policy_priority: int = 0",
+      "pause_allowed: bool = False"
+    ]
+  },
+  {
+    "name": "EvidencePolicyIn",
+    "source": "backend/administration_api.py:93",
+    "fields": [
+      "category: str",
+      "required_types: list",
+      "school_id: str = ''",
+      "department_id: str = ''",
+      "priority: str = ''",
+      "responsible_office_n: Optional[int] = None",
+      "policy_priority: int = 0"
+    ]
+  },
+  {
+    "name": "AdministrationDelegationIn",
+    "source": "backend/administration_api.py:94",
+    "fields": [
+      "to_user_id: str",
+      "authority: str = 'approve:administration'",
+      "school_id: str = ''",
+      "department_id: str = ''",
+      "category: str = ''",
+      "priority: str = ''",
+      "start: datetime",
+      "end: datetime",
+      "reason: str = ''"
+    ]
+  },
+  {
+    "name": "AdmissionActionIn",
+    "source": "backend/admissions_schemas.py:4",
+    "fields": [
+      "action: str",
+      "expected_status_version: int = Field(ge=0)",
+      "reason: str = ''"
+    ]
+  },
+  {
+    "name": "LegacyAdmissionDecisionIn",
+    "source": "backend/admissions_schemas.py:10",
+    "fields": [
+      "application_id: str",
+      "action: str",
+      "expected_status_version: int | None = Field(default=None, ge=0)"
+    ]
+  },
+  {
+    "name": "CycleIn",
+    "source": "backend/admissions_schemas.py:16",
+    "fields": [
+      "name: str",
+      "academic_year: str",
+      "campus: str = ''",
+      "application_open_date: str | None = None",
+      "application_close_date: str | None = None",
+      "status: str = 'DRAFT'",
+      "configuration: dict = {}"
+    ]
+  },
+  {
+    "name": "CycleProgramIn",
+    "source": "backend/admissions_schemas.py:26",
+    "fields": [
+      "program_id: str",
+      "campus: str = ''",
+      "application_fee: float = 0",
+      "admission_fee: float = 0",
+      "intake: int = 0",
+      "entrance_required: bool = False",
+      "counselling_required: bool = False",
+      "active: bool = True"
+    ]
+  },
+  {
+    "name": "ApplicantStartIn",
+    "source": "backend/admissions_schemas.py:37",
+    "fields": [
+      "cycle_program_id: str",
+      "applicant_name: str",
+      "email: str",
+      "phone: str = ''"
+    ]
+  },
+  {
+    "name": "ApplicantLookupIn",
+    "source": "backend/admissions_schemas.py:46",
+    "fields": [
+      "application_no: str",
+      "email: str"
+    ]
+  },
+  {
+    "name": "ApplicantProfileIn",
+    "source": "backend/admissions_schemas.py:51",
+    "fields": [
+      "applicant_name: str",
+      "email: str",
+      "phone: str = ''",
+      "date_of_birth: str | None = None",
+      "gender: str = ''",
+      "profile: dict = {}",
+      "expected_status_version: int = Field(ge=0)"
+    ]
+  },
+  {
+    "name": "PreferenceIn",
+    "source": "backend/admissions_schemas.py:61",
+    "fields": [
+      "program_id: str",
+      "expected_status_version: int = Field(ge=0)"
+    ]
+  },
+  {
+    "name": "PreferenceOrderIn",
+    "source": "backend/admissions_schemas.py:66",
+    "fields": [
+      "preference_ids: list[str]",
+      "expected_status_version: int = Field(ge=0)"
+    ]
+  },
+  {
+    "name": "DocumentIn",
+    "source": "backend/admissions_schemas.py:71",
+    "fields": [
+      "requirement_id: str | None = None",
+      "document_type: str",
+      "storage_key: str",
+      "file_name: str",
+      "mime_type: str",
+      "checksum: str = ''",
+      "content_base64: str = ''",
+      "expected_status_version: int = Field(ge=0)"
+    ]
+  },
+  {
+    "name": "JoiningPreferencesIn",
+    "source": "backend/admissions_schemas.py:82",
+    "fields": [
+      "hostel_required: bool = False",
+      "transport_required: bool = False",
+      "pickup_point: str = ''",
+      "expected_status_version: int = Field(ge=0)"
+    ]
+  },
+  {
+    "name": "ApplicantSubmitIn",
+    "source": "backend/admissions_schemas.py:89",
+    "fields": [
+      "expected_status_version: int = Field(ge=0)"
+    ]
+  },
+  {
+    "name": "EligibilityRuleIn",
+    "source": "backend/admissions_schemas.py:92",
+    "fields": [
+      "cycle_id: str",
+      "program_id: str | None = None",
+      "quota_code: str = ''",
+      "rule_key: str",
+      "criteria: dict",
+      "active: bool = True"
+    ]
+  },
+  {
+    "name": "QuotaIn",
+    "source": "backend/admissions_schemas.py:100",
+    "fields": [
+      "cycle_id: str",
+      "program_id: str | None = None",
+      "code: str",
+      "name: str",
+      "category_code: str = ''",
+      "description: str = ''",
+      "priority: int = 0",
+      "active: bool = True"
+    ]
+  },
+  {
+    "name": "EligibilityEvaluateIn",
+    "source": "backend/admissions_schemas.py:110",
+    "fields": [
+      "expected_status_version: int = Field(ge=0)"
+    ]
+  },
+  {
+    "name": "AssessmentIn",
+    "source": "backend/admissions_schemas.py:113",
+    "fields": [
+      "assessment_type: str",
+      "score: float | None = None",
+      "max_score: float | None = None",
+      "percentile: float | None = None",
+      "source: str = 'staff'",
+      "expected_status_version: int = Field(ge=0)"
+    ]
+  },
+  {
+    "name": "CounsellingSessionIn",
+    "source": "backend/admissions_schemas.py:121",
+    "fields": [
+      "cycle_id: str",
+      "campus: str = ''",
+      "scheduled_at: str | None = None",
+      "mode: str = 'offline'",
+      "location: str = ''"
+    ]
+  },
+  {
+    "name": "CounsellingIn",
+    "source": "backend/admissions_schemas.py:128",
+    "fields": [
+      "session_id: str | None = None",
+      "attendance_status: str = 'attended'",
+      "recommended_program_id: str | None = None",
+      "recommended_quota_id: str | None = None",
+      "preference_rank: int | None = None",
+      "remarks: str = ''",
+      "expected_status_version: int = Field(ge=0)"
+    ]
+  },
+  {
+    "name": "SeatPoolIn",
+    "source": "backend/admissions_schemas.py:137",
+    "fields": [
+      "cycle_id: str",
+      "campus: str",
+      "program_id: str",
+      "quota_id: str | None = None",
+      "category_code: str = ''",
+      "intake_key: str = ''",
+      "capacity: int = Field(ge=0)",
+      "status: str = 'open'"
+    ]
+  },
+  {
+    "name": "AllocationIn",
+    "source": "backend/admissions_schemas.py:147",
+    "fields": [
+      "seat_pool_id: str",
+      "expected_status_version: int = Field(ge=0)",
+      "round_no: int = Field(default=1, ge=1)"
+    ]
+  },
+  {
+    "name": "OfferActionIn",
+    "source": "backend/admissions_schemas.py:152",
+    "fields": [
+      "expected_status_version: int = Field(ge=0)",
+      "expiry_days: int = Field(default=7, ge=1, le=90)"
+    ]
+  },
+  {
+    "name": "FinalClassAllocationIn",
+    "source": "backend/admissions_schemas.py:157",
+    "fields": [
+      "program_id: str",
+      "campus: str",
+      "section_id: str",
+      "group_name: str = ''",
+      "expected_status_version: int = Field(ge=0)"
+    ]
+  },
+  {
+    "name": "FeeResolutionIn",
+    "source": "backend/admissions_schemas.py:165",
+    "fields": [
+      "expected_status_version: int = Field(ge=0)",
+      "fee_structure_id: str | None = None",
+      "due_date: str | None = None"
+    ]
+  },
+  {
+    "name": "ApplicantInvoiceIn",
+    "source": "backend/admissions_schemas.py:171",
+    "fields": [
+      "expected_status_version: int = Field(ge=0)",
+      "due_date: str | None = None"
+    ]
+  },
+  {
+    "name": "ApplicantPaymentIn",
+    "source": "backend/admissions_schemas.py:176",
+    "fields": [
+      "expected_status_version: int = Field(ge=0)",
+      "amount: float = Field(gt=0)",
+      "reference: str",
+      "method: str = 'challan'",
+      "challan_id: str | None = None"
+    ]
+  },
+  {
+    "name": "PaymentVerificationIn",
+    "source": "backend/admissions_schemas.py:184",
+    "fields": [
+      "expected_status_version: int = Field(ge=0)",
+      "status: str = 'VERIFIED'",
+      "note: str = ''"
+    ]
+  },
+  {
+    "name": "FinalAdmissionIn",
+    "source": "backend/admissions_schemas.py:190",
+    "fields": [
+      "expected_status_version: int = Field(ge=0)"
+    ]
+  },
+  {
+    "name": "ConvertApplicantIn",
+    "source": "backend/admissions_schemas.py:194",
+    "fields": [
+      "expected_status_version: int = Field(ge=0)"
+    ]
+  },
+  {
+    "name": "DeanScopeAssignmentIn",
+    "source": "backend/domain_api.py:719",
+    "fields": [
+      "dean_user_id: str",
+      "school_id: str = ''",
+      "dept_id: str = ''",
+      "program_id: str = ''",
+      "section_id: str = ''",
+      "effective_from: datetime | None = None",
+      "effective_to: datetime | None = None"
+    ]
+  },
+  {
+    "name": "HODAppointmentIn",
+    "source": "backend/domain_api.py:729",
+    "fields": [
+      "department_id: str",
+      "staff_id: str",
+      "rationale: str = Field(min_length=10, max_length=1000)",
+      "effective_from: datetime | None = None"
+    ]
+  },
+  {
+    "name": "HODAppointmentDecisionIn",
+    "source": "backend/domain_api.py:736",
+    "fields": [
+      "expected_status_version: int = Field(ge=1)",
+      "reason: str = Field(default='', max_length=1000)"
+    ]
+  },
+  {
+    "name": "CalendarEventIn",
+    "source": "backend/domain_api.py:1749",
+    "fields": [
+      "title: str",
+      "category: str = 'Institution'",
+      "audience: str = 'all'",
+      "start_at: str",
+      "end_at: str = ''",
+      "all_day: bool = True",
+      "location: str = ''",
+      "description: str = ''",
+      "color: str = ''",
+      "status: str = 'published'"
+    ]
+  },
+  {
+    "name": "AcademicCalendarIn",
+    "source": "backend/domain_api.py:1762",
+    "fields": [
+      "term: str = ''",
+      "academic_year: str = ''",
+      "program_id: str | None = None",
+      "department_id: str | None = None",
+      "student_year: int | None = Field(default=None, ge=1, le=4)",
+      "title: str",
+      "category: str = 'Teaching'",
+      "campus: str = 'All Campuses'",
+      "start_date: str",
+      "end_date: str = ''",
+      "start_time: str = ''",
+      "end_time: str = ''",
+      "description: str = ''",
+      "status: str = 'published'"
+    ]
+  },
+  {
+    "name": "AcademicProposalTransitionIn",
+    "source": "backend/domain_api.py:2065",
+    "fields": [
+      "expected_status_version: int = Field(ge=0)",
+      "reason: str = ''"
+    ]
+  },
+  {
+    "name": "AcademicCalendarDecisionIn",
+    "source": "backend/domain_api.py:2392",
+    "fields": [
+      "action: str",
+      "reason: str = ''",
+      "expected_version: int | None = None"
+    ]
+  },
+  {
+    "name": "StudentIn",
+    "source": "backend/domain_api.py:2485",
+    "fields": [
+      "name: str",
+      "roll_no: str = ''",
+      "email: str = ''",
+      "dept_code: str = 'CSE'",
+      "batch: str = '2025'",
+      "semester: int = 1",
+      "program_level: str = 'UG'"
+    ]
+  },
+  {
+    "name": "FacultyAllocationProposalIn",
+    "source": "backend/domain_api.py:2971",
+    "fields": [
+      "section_id: str",
+      "faculty_person_id: str",
+      "rationale: str = ''"
+    ]
+  },
+  {
+    "name": "CampusReportIn",
+    "source": "backend/domain_api.py:3162",
+    "fields": [
+      "report_type: str = Field(min_length=3, max_length=80)",
+      "period_start: date",
+      "period_end: date",
+      "title: str = Field(min_length=3, max_length=500)",
+      "expected_version: int | None = Field(default=None, ge=1)"
+    ]
+  },
+  {
+    "name": "CampusReportDecisionIn",
+    "source": "backend/domain_api.py:3170",
+    "fields": [
+      "action: str = Field(min_length=1, max_length=20)",
+      "reason: str = Field(min_length=3, max_length=4000)",
+      "expected_version: int = Field(ge=1)"
+    ]
+  },
+  {
+    "name": "RiskIn",
+    "source": "backend/domain_api.py:3309",
+    "fields": [
+      "title: str = Field(min_length=1, max_length=500)",
+      "description: str = ''",
+      "category: str",
+      "severity: str",
+      "likelihood: str",
+      "impact: str",
+      "priority: str",
+      "owner_id: str | None = None",
+      "due_at: str | None = None",
+      "expected_version: int | None = None"
+    ]
+  },
+  {
+    "name": "RiskActionIn",
+    "source": "backend/domain_api.py:3322",
+    "fields": [
+      "description: str = Field(min_length=1)",
+      "owner_id: str | None = None",
+      "due_at: str | None = None"
+    ]
+  },
+  {
+    "name": "RiskReasonIn",
+    "source": "backend/domain_api.py:3328",
+    "fields": [
+      "reason: str = Field(min_length=1)",
+      "resolution_notes: str = ''"
+    ]
+  },
+  {
+    "name": "CampusEscalationIn",
+    "source": "backend/domain_api.py:3337",
+    "fields": [
+      "risk_id: str = Field(min_length=1, max_length=80)",
+      "reason: str = Field(min_length=10, max_length=5000)"
+    ]
+  },
+  {
+    "name": "QualityReviewIn",
+    "source": "backend/domain_api.py:3716",
+    "fields": [
+      "title: str",
+      "scope_level: str = 'department'",
+      "scope_ref: str = ''",
+      "metric_key: str",
+      "metric_value: float | None = None",
+      "threshold: float | None = None",
+      "deviation: str = ''",
+      "root_cause: str = ''",
+      "owner_id: str = ''",
+      "due_at: str = ''",
+      "effectiveness_measure: str = ''",
+      "source_key: str = Field(default='', max_length=160)"
+    ]
+  },
+  {
+    "name": "CorrectiveActionIn",
+    "source": "backend/domain_api.py:3731",
+    "fields": [
+      "title: str",
+      "owner_id: str",
+      "deadline: str",
+      "priority: str = 'medium'",
+      "escalation_target: str = ''"
+    ]
+  },
+  {
+    "name": "QualityReviewTransitionIn",
+    "source": "backend/domain_api.py:3790",
+    "fields": [
+      "target_state: str",
+      "expected_status_version: int = Field(ge=0)",
+      "effectiveness_result: str = ''",
+      "reason: str = ''"
+    ]
+  },
+  {
+    "name": "EffectivenessMeasurementIn",
+    "source": "backend/domain_api.py:3797",
+    "fields": [
+      "measure: str",
+      "result: str",
+      "value: float | None = None"
+    ]
+  },
+  {
+    "name": "ActionUpdateIn",
+    "source": "backend/domain_api.py:3870",
+    "fields": [
+      "evidence: str = ''",
+      "expected_status_version: int = Field(ge=0)",
+      "progress: float = Field(default=100, ge=0, le=100)",
+      "owner_acknowledged: bool = False",
+      "verification_result: str = ''"
+    ]
+  },
+  {
+    "name": "DepartmentIn",
+    "source": "backend/domain_api.py:3907",
+    "fields": [
+      "code: str = Field(min_length=2, max_length=32)",
+      "name: str = Field(min_length=2, max_length=160)",
+      "school_id: str"
+    ]
+  },
+  {
+    "name": "DepartmentUpdateIn",
+    "source": "backend/domain_api.py:3913",
+    "fields": [
+      "name: str = Field(min_length=2, max_length=160)"
+    ]
+  },
+  {
+    "name": "DepartmentArchiveIn",
+    "source": "backend/domain_api.py:3917",
+    "fields": [
+      "reason: str = Field(min_length=10, max_length=1000)"
+    ]
+  },
+  {
+    "name": "AcademicUnitIn",
+    "source": "backend/domain_api.py:3921",
+    "fields": [
+      "code: str = Field(min_length=2, max_length=32)",
+      "name: str = Field(min_length=3, max_length=160)"
+    ]
+  },
+  {
+    "name": "ProgramIn",
+    "source": "backend/domain_api.py:4064",
+    "fields": [
+      "effective_term: str = ''",
+      "rationale: str = ''",
+      "department_id: str",
+      "code: str",
+      "name: str",
+      "level: str = 'UG'",
+      "duration_years: int = Field(ge=1, le=10)"
+    ]
+  },
+  {
+    "name": "CourseIn",
+    "source": "backend/domain_api.py:4189",
+    "fields": [
+      "code: str",
+      "title: str",
+      "dept_code: str",
+      "credits: int = 3",
+      "semester: int = 1",
+      "program: str = 'B.Tech'",
+      "regulation: str = 'R2023'",
+      "course_type: str = 'Core'",
+      "category: str = 'Professional Core'",
+      "ltp: str = '3-0-0'",
+      "prerequisite: str = ''",
+      "description: str = ''"
+    ]
+  },
+  {
+    "name": "CurriculumProposalIn",
+    "source": "backend/domain_api.py:4204",
+    "fields": [
+      "course_id: str = ''",
+      "code: str",
+      "title: str",
+      "dept_code: str",
+      "program_id: str",
+      "credits: int = Field(default=3, ge=1, le=30)",
+      "semester: int = Field(default=1, ge=1, le=16)",
+      "regulation: str = 'R2023'",
+      "course_type: str = 'Core'",
+      "category: str = 'Professional Core'",
+      "ltp: str = '3-0-0'",
+      "prerequisite: str = ''",
+      "description: str = ''",
+      "effective_term: str",
+      "rationale: str = ''"
+    ]
+  },
+  {
+    "name": "CurriculumMaterializeIn",
+    "source": "backend/domain_api.py:4222",
+    "fields": [
+      "program_id: str"
+    ]
+  },
+  {
+    "name": "ProgramProposalIn",
+    "source": "backend/domain_api.py:4226",
+    "fields": [
+      "program_id: str = ''",
+      "code: str",
+      "name: str",
+      "dept_code: str",
+      "level: str = 'UG'",
+      "duration_years: int = Field(default=4, ge=1, le=10)",
+      "effective_term: str",
+      "rationale: str = ''"
+    ]
+  },
+  {
+    "name": "CommitteeIn",
+    "source": "backend/domain_api.py:4336",
+    "fields": [
+      "name: str",
+      "committee_type: str",
+      "chair_id: str = ''",
+      "permissions: list[str] = ['view', 'record', 'assign', 'verify']",
+      "school_id: str = ''",
+      "dept_id: str = ''"
+    ]
+  },
+  {
+    "name": "CommitteeUpdateIn",
+    "source": "backend/domain_api.py:4339",
+    "fields": [
+      "name: str",
+      "committee_type: str",
+      "chair_id: str = ''",
+      "status: str = 'active'",
+      "permissions: list[str] = ['view', 'record', 'assign', 'verify']"
+    ]
+  },
+  {
+    "name": "MeetingIn",
+    "source": "backend/domain_api.py:4341",
+    "fields": [
+      "committee_id: str",
+      "meeting_at: str",
+      "agenda: str = ''"
+    ]
+  },
+  {
+    "name": "ResolutionIn",
+    "source": "backend/domain_api.py:4342",
+    "fields": [
+      "title: str",
+      "decision: str",
+      "linked_proposal_id: str = ''",
+      "linked_quality_action_id: str = ''",
+      "linked_planning_item_id: str = ''"
+    ]
+  },
+  {
+    "name": "CommitteeTransitionIn",
+    "source": "backend/domain_api.py:4406",
+    "fields": [
+      "target_status: str",
+      "reason: str = ''",
+      "content: str = ''"
+    ]
+  },
+  {
+    "name": "MemberIn",
+    "source": "backend/domain_api.py:4460",
+    "fields": [
+      "user_id: str",
+      "role: str = 'member'"
+    ]
+  },
+  {
+    "name": "CommitteeActionIn",
+    "source": "backend/domain_api.py:4485",
+    "fields": [
+      "title: str",
+      "owner_id: str",
+      "deadline: str = ''"
+    ]
+  },
+  {
+    "name": "OutcomeIn",
+    "source": "backend/domain_api.py:4609",
+    "fields": [
+      "code: str",
+      "description: str",
+      "program_id: str = ''",
+      "course_id: str = ''"
+    ]
+  },
+  {
+    "name": "PlanIn",
+    "source": "backend/domain_api.py:4641",
+    "fields": [
+      "source_term: str",
+      "target_term: str",
+      "summary: str = ''",
+      "risks: list[str] = []",
+      "actions: list[str] = []",
+      "dependencies: list[str] = []",
+      "evidence_links: list[str] = []",
+      "quality_review_ids: list[str] = []",
+      "corrective_action_ids: list[str] = []",
+      "curriculum_revision_ids: list[str] = []",
+      "program_change_ids: list[str] = []",
+      "faculty_allocation_ids: list[str] = []",
+      "calendar_milestone_ids: list[str] = []",
+      "timetable_resource_ids: list[str] = []"
+    ]
+  },
+  {
+    "name": "CourseOfferingIn",
+    "source": "backend/domain_api.py:4971",
+    "fields": [
+      "course_id: str",
+      "program_id: str",
+      "curriculum_version_id: str = ''",
+      "academic_year: str",
+      "term: str",
+      "semester: int",
+      "course_start_date: str | None = None",
+      "expected_completion_date: str | None = None"
+    ]
+  },
+  {
+    "name": "CourseOfferingStatusIn",
+    "source": "backend/domain_api.py:4984",
+    "fields": [
+      "status: str"
+    ]
+  },
+  {
+    "name": "HODInputIn",
+    "source": "backend/domain_api.py:5139",
+    "fields": [
+      "required_faculty_count: int = Field(ge=0)",
+      "required_sections: int = Field(ge=0)",
+      "expected_capacity: int = Field(ge=0)",
+      "delivery_type: str = 'theory'",
+      "remarks: str = ''"
+    ]
+  },
+  {
+    "name": "FacultyAllocationIn",
+    "source": "backend/domain_api.py:5147",
+    "fields": [
+      "faculty_id: str",
+      "section_id: str = ''"
+    ]
+  },
+  {
+    "name": "CurriculumExecutionIssueIn",
+    "source": "backend/domain_api.py:5291",
+    "fields": [
+      "offering_id: str = ''",
+      "course_id: str = ''",
+      "curriculum_version_id: str = ''",
+      "issue_type: str",
+      "description: str = ''",
+      "responsible_role: str = 'Curriculum Officer'",
+      "status: str = 'Open'"
+    ]
+  },
+  {
+    "name": "CurriculumExecutionUpdateIn",
+    "source": "backend/domain_api.py:5300",
+    "fields": [
+      "course_start_date: str | None = None",
+      "expected_completion_date: str | None = None",
+      "execution_duration_months: int | None = Field(default=None, ge=1, le=60)",
+      "execution_status: str = ''",
+      "execution_remarks: str = ''",
+      "lab_marks: int | None = Field(default=None, ge=0)",
+      "mid_marks: int | None = Field(default=None, ge=0)",
+      "semester_marks: int | None = Field(default=None, ge=0)",
+      "mid1_completion_percentage: int | None = Field(default=None, ge=0, le=100)",
+      "mid2_remaining_syllabus_percentage: int | None = Field(default=None, ge=0, le=100)"
+    ]
+  },
+  {
+    "name": "SectionIn",
+    "source": "backend/domain_api.py:5836",
+    "fields": [
+      "course_id: str",
+      "offering_id: str = Field(min_length=1)",
+      "section_code: str = Field(default='A', min_length=1, max_length=12)",
+      "faculty_id: str = ''",
+      "room: str = ''",
+      "schedule: str = 'Mon/Wed 10:00'",
+      "capacity: int = Field(default=60, ge=1, le=1000)"
+    ]
+  },
+  {
+    "name": "TimetableChangeIn",
+    "source": "backend/domain_api.py:5914",
+    "fields": [
+      "timetable_entry_id: str",
+      "class_session_id: str = ''",
+      "change_type: str",
+      "reason: str",
+      "room: str = ''",
+      "start_time: str = ''",
+      "end_time: str = ''",
+      "expected_version: int = Field(ge=1)"
+    ]
+  },
+  {
+    "name": "ConflictResolveIn",
+    "source": "backend/domain_api.py:6189",
+    "fields": [
+      "note: str = ''"
+    ]
+  },
+  {
+    "name": "TimetableEntryIn",
+    "source": "backend/domain_api.py:6208",
+    "fields": [
+      "day_of_week: int",
+      "start_time: str",
+      "end_time: str",
+      "room: str = ''",
+      "building: str = ''",
+      "effective_from: str = ''",
+      "effective_to: str = ''"
+    ]
+  },
+  {
+    "name": "AssignmentIn",
+    "source": "backend/domain_api.py:6734",
+    "fields": [
+      "title: str",
+      "description: str = ''",
+      "due_at: str = ''",
+      "status: str = 'published'",
+      "reference_url: str = ''"
+    ]
+  },
+  {
+    "name": "AnnouncementIn",
+    "source": "backend/domain_api.py:6791",
+    "fields": [
+      "title: str",
+      "body: str",
+      "audience: str = 'department'",
+      "department_id: str | None = None",
+      "program_id: str | None = None",
+      "section_id: str | None = None",
+      "student_id: str | None = None",
+      "expires_at: str = ''"
+    ]
+  },
+  {
+    "name": "DirectMessageIn",
+    "source": "backend/domain_api.py:6802",
+    "fields": [
+      "recipient_id: str",
+      "title: str = Field(min_length=2, max_length=200)",
+      "body: str = Field(min_length=1, max_length=2000)"
+    ]
+  },
+  {
+    "name": "MarkAttendanceIn",
+    "source": "backend/domain_api.py:6963",
+    "fields": [
+      "section_id: str",
+      "session_id: str = ''",
+      "class_session_id: str",
+      "present_ids: list[str] = []",
+      "absent_ids: list[str] = []",
+      "statuses: dict[str, str] = {}",
+      "on_date: str = ''"
+    ]
+  },
+  {
+    "name": "AssessmentUpsertIn",
+    "source": "backend/domain_api.py:7336",
+    "fields": [
+      "section_id: str",
+      "name: str",
+      "max_marks: float = 100",
+      "assessment_type: str = 'quiz'",
+      "scheduled_at: str = ''",
+      "end_at: str = ''",
+      "published: bool = True",
+      "instructions: str = ''",
+      "academic_year: str = ''"
+    ]
+  },
+  {
+    "name": "EnterMarksIn",
+    "source": "backend/domain_api.py:7412",
+    "fields": [
+      "assessment_id: str",
+      "marks: dict"
+    ]
+  },
+  {
+    "name": "PublishMarksIn",
+    "source": "backend/domain_api.py:7463",
+    "fields": [
+      "assessment_id: str"
+    ]
+  },
+  {
+    "name": "PublishResultIn",
+    "source": "backend/domain_api.py:7500",
+    "fields": [
+      "section_id: str"
+    ]
+  },
+  {
+    "name": "ProgressionPolicyIn",
+    "source": "backend/domain_api.py:7566",
+    "fields": [
+      "max_backlogs: int = Field(..., ge=0, le=20)",
+      "minimum_attendance_pct: float = Field(..., ge=0, le=100)",
+      "fee_policy: str"
+    ]
+  },
+  {
+    "name": "ExamTimetableUpsertIn",
+    "source": "backend/domain_api.py:7644",
+    "fields": [
+      "section_id: str",
+      "assessment_id: str = ''",
+      "academic_year: str = ''",
+      "semester: int | None = None",
+      "exam_type: str = 'exam'",
+      "start_at: str = ''",
+      "end_at: str = ''",
+      "venue: str = ''",
+      "mode: str = 'Offline'",
+      "status: str = 'scheduled'",
+      "note: str = ''"
+    ]
+  },
+  {
+    "name": "RolloverStartIn",
+    "source": "backend/domain_api.py:7795",
+    "fields": [
+      "source_academic_year: str",
+      "source_semester: int",
+      "target_academic_year: str",
+      "target_semester: int"
+    ]
+  },
+  {
+    "name": "RolloverDecisionIn",
+    "source": "backend/domain_api.py:7802",
+    "fields": [
+      "student_id: str",
+      "decision: str",
+      "note: str = ''"
+    ]
+  },
+  {
+    "name": "RolloverActionIn",
+    "source": "backend/domain_api.py:7808",
+    "fields": [
+      "version_no: int = Field(..., ge=1)",
+      "reason: str = Field('', max_length=2000)"
+    ]
+  },
+  {
+    "name": "RecordPaymentIn",
+    "source": "backend/domain_api.py:8245",
+    "fields": [
+      "invoice_id: str",
+      "amount: float",
+      "method: str = 'cash'",
+      "reference: str = ''",
+      "expected_workflow_version: int | None = None"
+    ]
+  },
+  {
+    "name": "CondonationInvoiceIn",
+    "source": "backend/domain_api.py:8253",
+    "fields": [
+      "request_id: str",
+      "amount: float",
+      "expected_workflow_version: int | None = None"
+    ]
+  },
+  {
+    "name": "ClearPaymentIn",
+    "source": "backend/domain_api.py:8401",
+    "fields": [
+      "action: str",
+      "remarks: str = ''"
+    ]
+  },
+  {
+    "name": "WaiveIn",
+    "source": "backend/domain_api.py:8447",
+    "fields": [
+      "invoice_id: str",
+      "amount: float",
+      "reason: str = ''"
+    ]
+  },
+  {
+    "name": "FeeWaiverResubmitIn",
+    "source": "backend/domain_api.py:8453",
+    "fields": [
+      "reason: str = Field(min_length=1)"
+    ]
+  },
+  {
+    "name": "InvoiceReviewIn",
+    "source": "backend/domain_api.py:8457",
+    "fields": [
+      "decision: str = 'approved'",
+      "remarks: str = ''"
+    ]
+  },
+  {
+    "name": "FinanceAdjustmentIn",
+    "source": "backend/domain_api.py:8462",
+    "fields": [
+      "invoice_id: str",
+      "adjustment_type: str = 'credit'",
+      "amount: float = Field(gt=0)",
+      "reason: str = ''"
+    ]
+  },
+  {
+    "name": "FinanceReconciliationIn",
+    "source": "backend/domain_api.py:8469",
+    "fields": [
+      "period_start: date | None = None",
+      "period_end: date | None = None",
+      "notes: str = ''"
+    ]
+  },
+  {
+    "name": "FinanceRefundIn",
+    "source": "backend/domain_api.py:8475",
+    "fields": [
+      "invoice_id: str",
+      "amount: float = Field(gt=0)",
+      "reason: str = ''"
+    ]
+  },
+  {
+    "name": "FinanceRefundDecisionIn",
+    "source": "backend/domain_api.py:8481",
+    "fields": [
+      "decision: str = 'approved'",
+      "remarks: str = ''"
+    ]
+  },
+  {
+    "name": "VendorPaymentIn",
+    "source": "backend/domain_api.py:8486",
+    "fields": [
+      "vendor_name: str",
+      "invoice_ref: str = ''",
+      "amount: float = Field(gt=0)",
+      "notes: str = ''"
+    ]
+  },
+  {
+    "name": "VendorPaymentApprovalIn",
+    "source": "backend/domain_api.py:8493",
+    "fields": [
+      "approval_reference: str = ''"
+    ]
+  },
+  {
+    "name": "FinanceDayCloseIn",
+    "source": "backend/domain_api.py:8497",
+    "fields": [
+      "notes: str = ''"
+    ]
+  },
+  {
+    "name": "FeeHeadIn",
+    "source": "backend/domain_api.py:9078",
+    "fields": [
+      "code: str = Field(min_length=1, max_length=60)",
+      "name: str = Field(min_length=1, max_length=160)",
+      "description: str = ''",
+      "category: str = 'OTHER'",
+      "is_mandatory: bool = True",
+      "display_order: int = 0"
+    ]
+  },
+  {
+    "name": "FeeHeadStatusIn",
+    "source": "backend/domain_api.py:9087",
+    "fields": [
+      "is_active: bool"
+    ]
+  },
+  {
+    "name": "FeeStructureLineIn",
+    "source": "backend/domain_api.py:9091",
+    "fields": [
+      "fee_head_id: str",
+      "amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2)",
+      "installment_no: int = Field(default=1, ge=1)",
+      "installment_name: str = ''",
+      "due_date: date | None = None",
+      "is_mandatory: bool = True",
+      "description: str = ''"
+    ]
+  },
+  {
+    "name": "FeeStructureIn",
+    "source": "backend/domain_api.py:9106",
+    "fields": [
+      "name: str = Field(default='', max_length=160)",
+      "code: str = Field(default='', max_length=80)",
+      "academic_year_id: str",
+      "semester_id: str",
+      "campus_id: str",
+      "program_id: str",
+      "batch_id: str",
+      "student_type_id: str",
+      "version: int = Field(default=1, ge=1)",
+      "effective_from: date | None = None",
+      "effective_to: date | None = None",
+      "description: str = ''",
+      "notes: str = ''",
+      "lines: list[FeeStructureLineIn] = Field(min_length=1)"
+    ]
+  },
+  {
+    "name": "BookCreate",
+    "source": "backend/domain_api.py:9513",
+    "fields": [
+      "title: str = Field(min_length=1, max_length=200)",
+      "author: str = Field(min_length=1, max_length=200)",
+      "category: str = Field(default='', max_length=100)",
+      "isbn: str = Field(default='', max_length=30)",
+      "copies_total: int = Field(ge=1, le=10000)"
+    ]
+  },
+  {
+    "name": "IssueBookIn",
+    "source": "backend/domain_api.py:9552",
+    "fields": [
+      "book_id: str",
+      "borrower: str",
+      "borrower_name: str = ''"
+    ]
+  },
+  {
+    "name": "LeaveDecisionIn",
+    "source": "backend/domain_api.py:9667",
+    "fields": [
+      "leave_id: str",
+      "action: str"
+    ]
+  },
+  {
+    "name": "TransportRouteIn",
+    "source": "backend/domain_api.py:9782",
+    "fields": [
+      "name: str",
+      "route_code: str = ''",
+      "vehicle_no: str = ''",
+      "seats: int = Field(40, ge=1, le=200)"
+    ]
+  },
+  {
+    "name": "TransportStopIn",
+    "source": "backend/domain_api.py:9788",
+    "fields": [
+      "route_id: str",
+      "name: str",
+      "sequence: int = Field(1, ge=1)",
+      "address: str = ''",
+      "pickup_time: str = ''",
+      "drop_time: str = ''",
+      "latitude: float | None = None",
+      "longitude: float | None = None"
+    ]
+  },
+  {
+    "name": "TransportVehicleIn",
+    "source": "backend/domain_api.py:9798",
+    "fields": [
+      "number: str = ''",
+      "vehicle_number: str = ''",
+      "kind: str = 'Bus'",
+      "capacity: int = Field(40, ge=1, le=200)",
+      "status: str = 'available'",
+      "driver_id: str | None = None"
+    ]
+  },
+  {
+    "name": "TransportDriverIn",
+    "source": "backend/domain_api.py:9806",
+    "fields": [
+      "name: str",
+      "employee_id: str = ''",
+      "phone: str = ''",
+      "license_no: str = ''",
+      "license_number: str = ''",
+      "license_expiry: date | None = None",
+      "vehicle_id: str | None = None"
+    ]
+  },
+  {
+    "name": "TransportRequestIn",
+    "source": "backend/domain_api.py:9815",
+    "fields": [
+      "route_id: str",
+      "stop_id: str = ''",
+      "pickup_stop_id: str = ''"
+    ]
+  },
+  {
+    "name": "TransportAllocationIn",
+    "source": "backend/domain_api.py:9820",
+    "fields": [
+      "student_id: str",
+      "route_id: str",
+      "stop_id: str = ''",
+      "pickup_stop_id: str = ''",
+      "vehicle_id: str",
+      "driver_id: str | None = None"
+    ]
+  },
+  {
+    "name": "TransportTripIn",
+    "source": "backend/domain_api.py:10111",
+    "fields": [
+      "vehicle_id: str",
+      "driver_id: str",
+      "trip_type: str"
+    ]
+  },
+  {
+    "name": "TransportLocationIn",
+    "source": "backend/domain_api.py:10116",
+    "fields": [
+      "vehicle_id: str",
+      "trip_id: str",
+      "latitude: float",
+      "longitude: float"
+    ]
+  },
+  {
+    "name": "PlacementDriveCreate",
+    "source": "backend/domain_api.py:10290",
+    "fields": [
+      "company: str = Field(min_length=1, max_length=200)",
+      "role: str = Field(min_length=1, max_length=200)",
+      "ctc: float = Field(ge=0, le=10000, allow_inf_nan=False)",
+      "date: date",
+      "eligible_cgpa: float = Field(ge=0, le=10, allow_inf_nan=False)"
+    ]
+  },
+  {
+    "name": "ComplaintIn",
+    "source": "backend/domain_api.py:10337",
+    "fields": [
+      "kind: str = 'Grievance'",
+      "subject: str",
+      "detail: str = ''"
+    ]
+  },
+  {
+    "name": "ResolveIn",
+    "source": "backend/domain_api.py:10357",
+    "fields": [
+      "complaint_id: str",
+      "status: str = 'resolved'"
+    ]
+  },
+  {
+    "name": "GovernanceKpisIn",
+    "source": "backend/domain_api.py:10621",
+    "fields": [
+      "students: int",
+      "faculty: int",
+      "student_faculty_ratio: float = 0",
+      "fee_collection_pct: float",
+      "research_grants: float",
+      "placement_offers: int",
+      "average_cgpa: float"
+    ]
+  },
+  {
+    "name": "GovernanceBudgetIn",
+    "source": "backend/domain_api.py:10631",
+    "fields": [
+      "total: float",
+      "utilized: float"
+    ]
+  },
+  {
+    "name": "GovernanceComplianceMetricIn",
+    "source": "backend/domain_api.py:10636",
+    "fields": [
+      "id: str",
+      "category: str = 'all'",
+      "label: str",
+      "score: float",
+      "status: str = 'healthy'"
+    ]
+  },
+  {
+    "name": "GovernanceComplianceIn",
+    "source": "backend/domain_api.py:10644",
+    "fields": [
+      "score: float = 0",
+      "label: str = ''",
+      "items: list[GovernanceComplianceMetricIn]"
+    ]
+  },
+  {
+    "name": "GovernancePerformanceMetricIn",
+    "source": "backend/domain_api.py:10650",
+    "fields": [
+      "id: str",
+      "area: str",
+      "metric: str",
+      "current_value: str",
+      "target_value: str",
+      "status: str",
+      "trend_pct: float",
+      "trend_direction: str = 'up'",
+      "icon: str = ''"
+    ]
+  },
+  {
+    "name": "GovernanceDashboardUpdateIn",
+    "source": "backend/domain_api.py:10662",
+    "fields": [
+      "kpis: GovernanceKpisIn",
+      "budget: GovernanceBudgetIn",
+      "compliance: GovernanceComplianceIn",
+      "performance_summary: list[GovernancePerformanceMetricIn]",
+      "last_updated: date | None = None"
+    ]
+  },
+  {
+    "name": "TeachingAllocationIn",
+    "source": "backend/faculty_api.py:149",
+    "fields": [
+      "faculty_id: str",
+      "course_id: str",
+      "section_id: str",
+      "academic_year: str = ''",
+      "term: str = ''",
+      "allocation_type: str = 'primary'",
+      "lecture_hours: float = 0",
+      "lab_hours: float = 0",
+      "tutorial_hours: float = 0",
+      "workload_units: float = 0",
+      "effective_from: str = ''",
+      "effective_to: str = ''",
+      "is_coordinator: bool = False"
+    ]
+  },
+  {
+    "name": "TeachingAllocationUpdate",
+    "source": "backend/faculty_api.py:165",
+    "fields": [
+      "faculty_id: str",
+      "allocation_type: str = 'primary'",
+      "lecture_hours: float = 0",
+      "lab_hours: float = 0",
+      "tutorial_hours: float = 0",
+      "workload_units: float = 0",
+      "effective_from: str = ''",
+      "effective_to: str = ''",
+      "is_coordinator: bool = False"
+    ]
+  },
+  {
+    "name": "FacultyAssignmentIn",
+    "source": "backend/faculty_api.py:287",
+    "fields": [
+      "section_id: str",
+      "title: str",
+      "instructions: str = ''",
+      "max_marks: float",
+      "due_at: str",
+      "allow_late: bool = True",
+      "action: str = 'draft'"
+    ]
+  },
+  {
+    "name": "AssignmentEvaluationIn",
+    "source": "backend/faculty_api.py:297",
+    "fields": [
+      "action: str",
+      "marks_awarded: float | None = None",
+      "feedback: str = ''",
+      "internal_comment: str = ''"
+    ]
+  },
+  {
+    "name": "AttendanceCorrectionIn",
+    "source": "backend/faculty_api.py:534",
+    "fields": [
+      "attendance_record_id: str",
+      "requested_status: str",
+      "reason: str"
+    ]
+  },
+  {
+    "name": "CorrectionDecisionIn",
+    "source": "backend/faculty_api.py:540",
+    "fields": [
+      "action: str",
+      "comment: str = ''"
+    ]
+  },
+  {
+    "name": "AttendanceCondonationIn",
+    "source": "backend/faculty_api.py:545",
+    "fields": [
+      "student_id: str",
+      "section_id: str",
+      "attendance_percent: float",
+      "reason: str",
+      "amount: float = 0"
+    ]
+  },
+  {
+    "name": "PublishMarksIn",
+    "source": "backend/faculty_api.py:722",
+    "fields": [
+      "assessment_id: str"
+    ]
+  },
+  {
+    "name": "MarksDecisionIn",
+    "source": "backend/faculty_api.py:827",
+    "fields": [
+      "action: str",
+      "comment: str = ''"
+    ]
+  },
+  {
+    "name": "FacultyLeaveIn",
+    "source": "backend/faculty_api.py:871",
+    "fields": [
+      "kind: str",
+      "from_date: str",
+      "to_date: str",
+      "half_day: bool = False",
+      "reason: str",
+      "action: str = 'draft'"
+    ]
+  },
+  {
+    "name": "LeaveWorkflowDecisionIn",
+    "source": "backend/faculty_api.py:880",
+    "fields": [
+      "action: str",
+      "comment: str = ''"
+    ]
+  },
+  {
+    "name": "ResearchProjectIn",
+    "source": "backend/faculty_api.py:1096",
+    "fields": [
+      "title: str",
+      "category: str = ''",
+      "summary: str = ''",
+      "start_date: str = ''",
+      "expected_end_date: str = ''",
+      "agency: str = ''",
+      "grant_amount: float = 0"
+    ]
+  },
+  {
+    "name": "ResearchProgressIn",
+    "source": "backend/faculty_api.py:1106",
+    "fields": [
+      "content: str"
+    ]
+  },
+  {
+    "name": "ResearchMilestoneIn",
+    "source": "backend/faculty_api.py:1110",
+    "fields": [
+      "title: str",
+      "due_date: str = ''"
+    ]
+  },
+  {
+    "name": "ResearchPublicationIn",
+    "source": "backend/faculty_api.py:1115",
+    "fields": [
+      "title: str",
+      "publication_type: str = 'journal'",
+      "venue: str = ''",
+      "authors: str = ''",
+      "publication_date: str = ''",
+      "doi_url: str = ''",
+      "volume_issue_pages: str = ''"
+    ]
+  },
+  {
+    "name": "FacultySelfCheckInIn",
+    "source": "backend/faculty_portal_api.py:102",
+    "fields": [
+      "note: str = ''"
+    ]
+  },
+  {
+    "name": "StudentAssignmentSubmissionIn",
+    "source": "backend/faculty_portal_api.py:125",
+    "fields": [
+      "submission_text: str = ''"
+    ]
+  },
+  {
+    "name": "CourseMaterialIn",
+    "source": "backend/faculty_portal_api.py:218",
+    "fields": [
+      "section_id: str",
+      "title: str",
+      "description: str = ''",
+      "material_type: str = 'document'",
+      "resource_url: str = ''",
+      "topic: str = ''",
+      "status: str = 'draft'"
+    ]
+  },
+  {
+    "name": "MentoringCaseIn",
+    "source": "backend/faculty_portal_api.py:303",
+    "fields": [
+      "category: str",
+      "risk_level: str",
+      "summary: str",
+      "action_plan: str = ''",
+      "follow_up_date: str = ''"
+    ]
+  },
+  {
+    "name": "MentoringCaseUpdateIn",
+    "source": "backend/faculty_portal_api.py:311",
+    "fields": [
+      "category: str | None = None",
+      "risk_level: str | None = None",
+      "summary: str | None = None",
+      "action_plan: str | None = None",
+      "follow_up_date: str | None = None"
+    ]
+  },
+  {
+    "name": "MentoringNoteIn",
+    "source": "backend/faculty_portal_api.py:319",
+    "fields": [
+      "content: str"
+    ]
+  },
+  {
+    "name": "MentoringFollowUpIn",
+    "source": "backend/faculty_portal_api.py:323",
+    "fields": [
+      "scheduled_for: str"
+    ]
+  },
+  {
+    "name": "MentoringFollowUpCompleteIn",
+    "source": "backend/faculty_portal_api.py:327",
+    "fields": [
+      "outcome: str"
+    ]
+  },
+  {
+    "name": "MentoringReferralIn",
+    "source": "backend/faculty_portal_api.py:331",
+    "fields": [
+      "reason: str"
+    ]
+  },
+  {
+    "name": "VisitorIn",
+    "source": "backend/frontdesk_api.py:71",
+    "fields": [
+      "name: str",
+      "contact: str = ''",
+      "email: str = ''",
+      "category: str = 'General Visitor'",
+      "purpose: str = ''",
+      "host_name: str = ''",
+      "host_user_id: str = ''",
+      "department: str = ''",
+      "mode: str = 'walk_in'",
+      "expected_at: datetime | None = None"
+    ]
+  },
+  {
+    "name": "VisitorUpdateIn",
+    "source": "backend/frontdesk_api.py:73",
+    "fields": [
+      "name: str",
+      "contact: str = ''",
+      "email: str = ''",
+      "category: str = 'General Visitor'",
+      "purpose: str = ''",
+      "host_name: str = ''",
+      "department: str = ''",
+      "expected_at: datetime | None = None"
+    ]
+  },
+  {
+    "name": "StatusIn",
+    "source": "backend/frontdesk_api.py:75",
+    "fields": [
+      "status: str"
+    ]
+  },
+  {
+    "name": "AppointmentIn",
+    "source": "backend/frontdesk_api.py:76",
+    "fields": [
+      "visitor_name: str",
+      "contact: str = ''",
+      "host_name: str = ''",
+      "host_user_id: str = ''",
+      "department: str = ''",
+      "purpose: str = ''",
+      "location: str = ''",
+      "starts_at: datetime",
+      "ends_at: datetime | None = None",
+      "notes: str = ''"
+    ]
+  },
+  {
+    "name": "TicketIn",
+    "source": "backend/frontdesk_api.py:78",
+    "fields": [
+      "requester: str",
+      "contact: str = ''",
+      "source: str = 'walk_in'",
+      "category: str = 'General'",
+      "subject: str = ''",
+      "description: str = ''",
+      "assigned_office: str = ''",
+      "assigned_person: str = ''",
+      "priority: str = 'normal'"
+    ]
+  },
+  {
+    "name": "TicketUpdateIn",
+    "source": "backend/frontdesk_api.py:80",
+    "fields": [
+      "status: str | None = None",
+      "note: str = ''",
+      "resolution: str = ''"
+    ]
+  },
+  {
+    "name": "CallIn",
+    "source": "backend/frontdesk_api.py:81",
+    "fields": [
+      "caller: str = ''",
+      "contact: str = ''",
+      "purpose: str = ''",
+      "recipient: str = ''",
+      "department: str = ''",
+      "outcome: str = 'MESSAGE_TAKEN'",
+      "message: str = ''",
+      "notes: str = ''"
+    ]
+  },
+  {
+    "name": "TransitionIn",
+    "source": "backend/governance_api.py:26",
+    "fields": [
+      "target_state: str",
+      "expected_status_version: int = Field(ge=0)",
+      "reason: str = ''",
+      "reviewer_id: str = ''",
+      "evidence_document_ids: list[str] = []"
+    ]
+  },
+  {
+    "name": "ReviewerIn",
+    "source": "backend/governance_api.py:34",
+    "fields": [
+      "reviewer_id: str",
+      "expected_status_version: int = Field(ge=0)",
+      "reason: str = 'Reviewer assignment'"
+    ]
+  },
+  {
+    "name": "DocumentIn",
+    "source": "backend/governance_api.py:40",
+    "fields": [
+      "owner_entity_type: str",
+      "owner_entity_id: str",
+      "file_name: str",
+      "mime_type: str = 'application/octet-stream'",
+      "size_bytes: int = Field(default=0, ge=0)",
+      "object_storage_key: str",
+      "checksum: str",
+      "access_scope: str = 'governance'"
+    ]
+  },
+  {
+    "name": "ControlledRecordIn",
+    "source": "backend/governance_api.py:51",
+    "fields": [
+      "record_type: str",
+      "entity_ref: str",
+      "payload: dict = {}",
+      "effective_from: str = ''"
+    ]
+  },
+  {
+    "name": "ExceptionTransitionIn",
+    "source": "backend/governance_api.py:58",
+    "fields": [
+      "target_state: str",
+      "expected_status_version: int = Field(ge=0)",
+      "assigned_to: str = ''",
+      "reason: str = ''",
+      "evidence_document_ids: list[str] = []"
+    ]
+  },
+  {
+    "name": "CurriculumVersionIn",
+    "source": "backend/governance_api.py:66",
+    "fields": [
+      "program_id: str = ''",
+      "regulation: str",
+      "effective_term: str",
+      "course_ids: list[str] = []",
+      "source_proposal_id: str = ''"
+    ]
+  },
+  {
+    "name": "ProgramAssessmentIn",
+    "source": "backend/governance_api.py:74",
+    "fields": [
+      "proposal_id: str",
+      "capacity: int = Field(ge=0)",
+      "intake: int = Field(ge=0)",
+      "faculty_workload: float = Field(ge=0)",
+      "faculty_ready: bool = False",
+      "infrastructure_ready: bool = False",
+      "infrastructure_requirements: list[str] = []"
+    ]
+  },
+  {
+    "name": "CalendarVersionIn",
+    "source": "backend/governance_api.py:84",
+    "fields": [
+      "term: str",
+      "snapshot: list[dict] = []",
+      "source_proposal_id: str = ''"
+    ]
+  },
+  {
+    "name": "FacultyAvailabilityIn",
+    "source": "backend/governance_api.py:90",
+    "fields": [
+      "faculty_id: str",
+      "term: str",
+      "available_units: float = Field(ge=0)",
+      "unavailable_slots: list[dict] = []"
+    ]
+  },
+  {
+    "name": "WorkloadRuleIn",
+    "source": "backend/governance_api.py:97",
+    "fields": [
+      "term: str",
+      "min_units: float = Field(ge=0)",
+      "max_units: float = Field(ge=0)",
+      "overload_threshold: float = Field(ge=0)",
+      "underload_threshold: float = Field(ge=0)"
+    ]
+  },
+  {
+    "name": "FacultyConflictIn",
+    "source": "backend/governance_api.py:105",
+    "fields": [
+      "faculty_id: str",
+      "assignment_ids: list[str] = []",
+      "reason: str",
+      "evidence_document_ids: list[str] = []"
+    ]
+  },
+  {
+    "name": "TeachingPlanIn",
+    "source": "backend/governance_api.py:112",
+    "fields": [
+      "section_id: str",
+      "term: str",
+      "objectives: str = ''"
+    ]
+  },
+  {
+    "name": "ProgressIn",
+    "source": "backend/governance_api.py:118",
+    "fields": [
+      "topic: str",
+      "planned_date: str = ''",
+      "completed_date: str = ''",
+      "status: str = 'planned'",
+      "evidence_document_ids: list[str] = []"
+    ]
+  },
+  {
+    "name": "MilestoneIn",
+    "source": "backend/governance_api.py:126",
+    "fields": [
+      "term: str",
+      "title: str",
+      "due_at: str",
+      "owner_id: str = ''"
+    ]
+  },
+  {
+    "name": "CompletionIn",
+    "source": "backend/governance_api.py:133",
+    "fields": [
+      "section_id: str",
+      "term: str",
+      "completion_pct: float = Field(ge=0, le=100)"
+    ]
+  },
+  {
+    "name": "DeliveryExceptionIn",
+    "source": "backend/governance_api.py:139",
+    "fields": [
+      "section_id: str = ''",
+      "kind: str",
+      "description: str = ''",
+      "owner_id: str = ''"
+    ]
+  },
+  {
+    "name": "InstituteIn",
+    "source": "backend/institutes.py:208",
+    "fields": [
+      "name: str = Field(min_length=2, max_length=200)",
+      "location: str = Field(min_length=2, max_length=200)",
+      "address: str = Field(default='', max_length=500)",
+      "email: str = Field(default='', max_length=200)",
+      "phone: str = Field(default='', max_length=40)"
+    ]
+  },
+  {
+    "name": "EmployeeIn",
+    "source": "backend/institutes.py:228",
+    "fields": [
+      "name: str = Field(min_length=2, max_length=200)",
+      "email: str = Field(default='', max_length=200)",
+      "phone: str = Field(default='', max_length=40)",
+      "office_n: int",
+      "department_id: str = Field(default='', max_length=100)",
+      "password: str = Field(min_length=8, max_length=128)"
+    ]
+  },
+  {
+    "name": "FacultyFile",
+    "source": "backend/institutes.py:257",
+    "fields": [
+      "kind: str = Field(min_length=1, max_length=80)",
+      "filename: str = Field(min_length=1, max_length=255)",
+      "content_type: str",
+      "data: str = Field(max_length=7000000)"
+    ]
+  },
+  {
+    "name": "DepartmentIn",
+    "source": "backend/institutes.py:276",
+    "fields": [
+      "name: str = Field(min_length=2, max_length=160)",
+      "code: str = Field(min_length=2, max_length=30)"
+    ]
+  },
+  {
+    "name": "HODReassignmentIn",
+    "source": "backend/institutes.py:295",
+    "fields": [
+      "new_employee_id: str = Field(min_length=1, max_length=100)",
+      "previous_hod_office_n: int",
+      "previous_hod_department_id: str = Field(default='', max_length=100)"
+    ]
+  },
+  {
+    "name": "EmployeeUpdateIn",
+    "source": "backend/institutes.py:309",
+    "fields": [
+      "name: str = Field(min_length=2, max_length=200)",
+      "email: str = Field(default='', max_length=200)",
+      "phone: str = Field(default='', max_length=40)",
+      "office_n: int",
+      "department_id: str = Field(default='', max_length=100)",
+      "status: str = Field(default='active', pattern='^(active|inactive)$')"
+    ]
+  },
+  {
+    "name": "RetryEmailIn",
+    "source": "backend/institutes.py:582",
+    "fields": [
+      "employee_id: str | None = Field(default=None, max_length=100)"
+    ]
+  },
+  {
+    "name": "ToggleIn",
+    "source": "backend/integrations_api.py:110",
+    "fields": [
+      "key: str"
+    ]
+  },
+  {
+    "name": "LoginIn",
+    "source": "backend/main.py:669",
+    "fields": [
+      "username: str",
+      "password: str",
+      "demo_context: str | None = None",
+      "institute_code: str | None = None"
+    ]
+  },
+  {
+    "name": "SwitchRoleIn",
+    "source": "backend/main.py:948",
+    "fields": [
+      "role: str"
+    ]
+  },
+  {
+    "name": "BopPayload",
+    "source": "backend/main.py:1469",
+    "fields": [
+      "title: str = ''",
+      "planning_period: str = ''",
+      "strategic_alignment: str = ''",
+      "initiatives: list[str] = []",
+      "activities: list[str] = []",
+      "responsible_areas: list[str] = []",
+      "resources: list[str] = []",
+      "timeline: str = ''",
+      "kpi_references: list[str] = []",
+      "risks: list[str] = []",
+      "notes: str = ''",
+      "expected_version: int | None = None"
+    ]
+  },
+  {
+    "name": "StartWF",
+    "source": "backend/main.py:1638",
+    "fields": [
+      "process_key: str",
+      "title: str",
+      "amount: float | None = None",
+      "source_type: str = ''",
+      "source_id: str = ''"
+    ]
+  },
+  {
+    "name": "DecideWF",
+    "source": "backend/main.py:1728",
+    "fields": [
+      "workflow_id: str",
+      "action: str",
+      "reason: str = ''",
+      "expected_version: int | None = None"
+    ]
+  },
+  {
+    "name": "ChairmanStartWF",
+    "source": "backend/main.py:2144",
+    "fields": [
+      "process_key: str",
+      "title: str",
+      "semester_key: str = ''",
+      "semester_label: str = ''",
+      "notes: str = ''",
+      "amount: float | None = None"
+    ]
+  },
+  {
+    "name": "DelegateIn",
+    "source": "backend/main.py:2329",
+    "fields": [
+      "to_username: str",
+      "authority: str = '*'",
+      "days: int = 7",
+      "limit: float | None = None",
+      "reason: str = ''"
+    ]
+  },
+  {
+    "name": "DelegationAttachmentIn",
+    "source": "backend/main.py:2395",
+    "fields": [
+      "name: str = ''",
+      "mime_type: str = ''",
+      "size: int | None = None",
+      "data_b64: str = ''"
+    ]
+  },
+  {
+    "name": "ChairmanDelegationIn",
+    "source": "backend/main.py:2402",
+    "fields": [
+      "subject: str",
+      "policy_type_key: str",
+      "new_policy_type: str = ''",
+      "description: str = ''",
+      "to_user_id: str",
+      "delegation_scope_key: str",
+      "access_key: str",
+      "start: str",
+      "end: str",
+      "delegated_to_type: str = ''",
+      "limit: float | None = None",
+      "review_frequency_key: str = ''",
+      "notes: str = ''",
+      "attachment: DelegationAttachmentIn | None = None"
+    ]
+  },
+  {
+    "name": "CheckIn",
+    "source": "backend/main.py:2768",
+    "fields": [
+      "action: str",
+      "resource: str = '*'",
+      "amount: float | None = None"
+    ]
+  },
+  {
+    "name": "OfflineProofIn",
+    "source": "backend/portal_api.py:407",
+    "fields": [
+      "challan_id: str",
+      "method: str",
+      "amount: float",
+      "reference_number: str",
+      "transaction_date: date",
+      "bank_name: str = ''",
+      "remarks: str = ''",
+      "file_name: str = ''",
+      "file_type: str = ''",
+      "file_data: str = ''"
+    ]
+  },
+  {
+    "name": "StudentCalendarEventIn",
+    "source": "backend/portal_api.py:2100",
+    "fields": [
+      "title: str",
+      "note: str = ''",
+      "start_at: str",
+      "end_at: str"
+    ]
+  },
+  {
+    "name": "StudentCourseViewUpdateIn",
+    "source": "backend/portal_api.py:2107",
+    "fields": [
+      "faculty: str = ''",
+      "schedule: str = ''"
+    ]
+  },
+  {
+    "name": "RazorpayOrderIn",
+    "source": "backend/portal_api.py:2756",
+    "fields": [
+      "invoice_id: str",
+      "amount: float | None = None"
+    ]
+  },
+  {
+    "name": "RazorpayVerifyIn",
+    "source": "backend/portal_api.py:2762",
+    "fields": [
+      "invoice_id: str",
+      "razorpay_order_id: str",
+      "razorpay_payment_id: str",
+      "razorpay_signature: str"
+    ]
+  },
+  {
+    "name": "FacultyProfileUpdateIn",
+    "source": "backend/portal_api.py:4157",
+    "fields": [
+      "email: str | None = Field(default=None, max_length=255)",
+      "phone: str | None = Field(default=None, max_length=50)",
+      "office_hours: str | None = Field(default=None, max_length=255)"
+    ]
+  },
+  {
+    "name": "SmsSendIn",
+    "source": "backend/sms_api.py:33",
+    "fields": [
+      "to: str = Field(..., description='Recipient phone number in E.164 format')",
+      "body: str = Field(..., min_length=1, max_length=1600)"
+    ]
+  },
+  {
+    "name": "CreateIn",
+    "source": "backend/specialist_api.py:34",
+    "fields": [
+      "assignee_id: str = ''",
+      "specialist_category: str = ''"
+    ]
+  },
+  {
+    "name": "UpdateIn",
+    "source": "backend/specialist_api.py:35",
+    "fields": [
+      "expected_version: int",
+      "status: str",
+      "notes: str = ''",
+      "external_reference: str = ''"
+    ]
+  },
+  {
+    "name": "PromotionIn",
+    "source": "backend/specialist_api.py:37",
+    "fields": [
+      "staff_id: str",
+      "proposed_title: str",
+      "effective_date: datetime"
+    ]
+  },
+  {
+    "name": "StudentSectionIn",
+    "source": "backend/student_sections_api.py:67",
+    "fields": [
+      "program_id: str",
+      "academic_year: str = Field(min_length=1, max_length=32)",
+      "term: str = Field(min_length=1, max_length=64)",
+      "semester: int = Field(ge=1, le=20)",
+      "code: str = Field(min_length=1, max_length=12)",
+      "capacity: int = Field(default=60, ge=1, le=1000)"
+    ]
+  },
+  {
+    "name": "SubjectLinksIn",
+    "source": "backend/student_sections_api.py:76",
+    "fields": [
+      "offering_ids: list[str] = Field(min_length=1, max_length=50)"
+    ]
+  },
+  {
+    "name": "MembersIn",
+    "source": "backend/student_sections_api.py:80",
+    "fields": [
+      "student_ids: list[str] = Field(min_length=1, max_length=1000)"
+    ]
+  }
+]

@@ -14,7 +14,7 @@ applies uniformly.
 """
 from datetime import datetime, date
 from sqlalchemy import (Column, Integer, String, Boolean, Float, DateTime,
-                        Date, Text, ForeignKey, Index, UniqueConstraint)
+                        Date, Text, LargeBinary, ForeignKey, Index, UniqueConstraint)
 from models import Base
 
 
@@ -183,6 +183,33 @@ class ClassSessionCheckIn(Base):
     checked_in_at = Column(DateTime, default=datetime.utcnow); created_by = Column(String, default="")
 
 
+class StudentSection(Base):
+    """A program/semester student cohort shared by several subject classes."""
+    __tablename__ = "student_sections"
+    __table_args__ = (UniqueConstraint("tenant_id", "program_id", "academic_year", "term", "semester", "code", name="uq_student_section_context"),)
+    id = Column(String, primary_key=True)
+    tenant_id = Column(String, index=True, nullable=False)
+    program_id = Column(String, ForeignKey("programs.id"), nullable=False)
+    dept_id = Column(String, ForeignKey("departments.id"), nullable=False)
+    school_id = Column(String, ForeignKey("schools.id"), nullable=True)
+    academic_year = Column(String, nullable=False)
+    term = Column(String, nullable=False)
+    semester = Column(Integer, nullable=False)
+    code = Column(String, nullable=False)
+    room_id = Column(String, ForeignKey('campus_building_rooms.id'), nullable=True)
+    capacity = Column(Integer, nullable=False, default=60)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class StudentSectionMember(Base):
+    __tablename__ = "student_section_members"
+    __table_args__ = (UniqueConstraint("student_section_id", "student_id", name="uq_student_section_member"),)
+    id = Column(String, primary_key=True)
+    tenant_id = Column(String, nullable=False, index=True)
+    student_section_id = Column(String, ForeignKey("student_sections.id"), nullable=False, index=True)
+    student_id = Column(String, ForeignKey("students.id"), nullable=False, index=True)
+
+
 class Section(Base):
     """A running class: a course offered in a term by a faculty member."""
     __tablename__ = "sections"
@@ -194,11 +221,13 @@ class Section(Base):
     tenant_id = Column(String, index=True)
     course_id = Column(String, ForeignKey("courses.id"))
     offering_id = Column(String, ForeignKey("course_offerings.id"), nullable=True, index=True)
+    student_section_id = Column(String, ForeignKey("student_sections.id"), nullable=True, index=True)
     dept_id = Column(String, ForeignKey("departments.id"))
     school_id = Column(String, ForeignKey("schools.id"), nullable=True, index=True)
     term = Column(String)              # 2025-Odd
     section_code = Column(String)      # A / B
     faculty_person_id = Column(String, nullable=True)
+    room_id = Column(String, ForeignKey('campus_building_rooms.id'), nullable=True)
     room = Column(String, default="")
     schedule = Column(String, default="")   # "Mon 10:00, Wed 10:00"
     capacity = Column(Integer, default=60)
@@ -330,6 +359,26 @@ class StaffMember(Base):
     status = Column(String, default="active")
     date_joined = Column(Date, default=date.today)
     user_id = Column(String, nullable=True)
+
+
+class FacultyRegistration(Base):
+    __tablename__ = "faculty_registrations"
+    id = Column(String, primary_key=True)
+    tenant_id = Column(String, nullable=False, index=True)
+    staff_id = Column(String, ForeignKey("staff_members.id"), nullable=False, unique=True)
+    details_json = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class FacultyDocument(Base):
+    __tablename__ = "faculty_documents"
+    id = Column(String, primary_key=True)
+    tenant_id = Column(String, nullable=False, index=True)
+    staff_id = Column(String, ForeignKey("staff_members.id"), nullable=False, index=True)
+    kind = Column(String, nullable=False)
+    filename = Column(String, nullable=False)
+    content_type = Column(String, nullable=False)
+    content = Column(LargeBinary, nullable=False)
 
 
 class PayrollEmployee(Base):
@@ -2837,3 +2886,27 @@ class StudentIdentityCard(Base):
     verification_token = Column(String, unique=True, index=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow)
+
+
+class CampusBuilding(Base):
+    __tablename__ = 'campus_buildings'
+    __table_args__ = (UniqueConstraint('tenant_id', 'campus_id', 'code'),)
+    id = Column(String, primary_key=True)
+    tenant_id = Column(String, nullable=False, index=True)
+    campus_id = Column(String, ForeignKey('org_scopes.id'), nullable=False, index=True)
+    code = Column(String(30), nullable=False)
+    name = Column(String(120), nullable=False)
+    floors = Column(Integer, nullable=False, default=1)
+
+
+class CampusBuildingRoom(Base):
+    __tablename__ = 'campus_building_rooms'
+    __table_args__ = (UniqueConstraint('building_id', 'number'),)
+    id = Column(String, primary_key=True)
+    tenant_id = Column(String, nullable=False, index=True)
+    building_id = Column(String, ForeignKey('campus_buildings.id'), nullable=False, index=True)
+    number = Column(String(30), nullable=False)
+    floor = Column(Integer, nullable=False, default=0)
+    kind = Column(String(30), nullable=False, default='Classroom')
+    capacity = Column(Integer, nullable=False, default=0)
+    department_id = Column(String, ForeignKey('departments.id'), nullable=True, index=True)

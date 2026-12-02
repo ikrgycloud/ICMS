@@ -1,0 +1,13 @@
+{
+  "reference_sha256": "0350577aaa1757c16a30701cfae90821a8a092443897c1afd1bae01d92f2269c",
+  "reference_lines_read": 20654,
+  "offices": 43,
+  "role_entries": 271,
+  "approval_processes": 27,
+  "routes": 680,
+  "schemas": 214,
+  "models_including_registry": 242,
+  "classification_policy": "Static evidence is unverified. Promote only after named tests pass. Prior runs are historical evidence, not current verification.",
+  "duplicate_routes": [],
+  "duplicate_dictionary_keys": []
+}

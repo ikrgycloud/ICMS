@@ -1,0 +1,60 @@
+.payroll-panel {
+  container-type: inline-size;
+}
+
+.payroll-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 20px;
+}
+
+.payroll-summary-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line, #e4e7ec);
+  border-radius: 10px;
+  background: var(--paper, #fff);
+}
+
+.payroll-summary-card dt {
+  margin: 0;
+  color: var(--txt-soft, #4a5361);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.payroll-summary-card dd {
+  margin: 0;
+  color: var(--txt, #14181f);
+  font-size: 24px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.payroll-currency {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--txt-soft, #4a5361);
+}
+
+@container (min-width: 1200px) {
+  .payroll-summary { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+@container (max-width: 640px) {
+  .payroll-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .payroll-summary-card { padding: 14px; }
+  .payroll-summary-card dd { font-size: 21px; }
+}
+
+@container (max-width: 340px) {
+  .payroll-summary { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,27 @@
+.employee-onboarding { min-width: 0; }
+.onboarding-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.onboarding-heading h3 { margin:6px 0; font-size:22px; }
+.onboarding-eyebrow { color:var(--crimson); font-size:10px; font-weight:800; letter-spacing:.12em; }
+.onboarding-required { color:var(--txt-mute); font-size:12px; white-space:nowrap; }
+.employee-onboarding > .hint { max-width:850px; line-height:1.7; }
+.onboarding-lookup { margin:20px 0; padding:16px; border:1px solid var(--line); border-radius:12px; background:var(--paper); }
+.onboarding-lookup > div { align-items:center; }
+.onboarding-lookup .inp { max-width:380px; min-width:0; }
+.onboarding-lookup .btn { flex-shrink:0; }
+.onboarding-nav { display:flex; flex-wrap:wrap; gap:8px; padding:0 0 18px; }
+.onboarding-nav button { padding:8px 12px; border:1px solid var(--line); border-radius:7px; color:var(--txt); font-size:12px; text-decoration:none; background:var(--paper); cursor:pointer; font-family:inherit; }
+.onboarding-nav button:hover, .onboarding-nav button:focus-visible { border-color:var(--crimson); color:var(--crimson); }
+.onboarding-form { display:grid; gap:18px; }
+.onboarding-section { min-width:0; padding:20px; border:1px solid var(--line); border-radius:12px; scroll-margin-top:24px; }
+.onboarding-section h4 { margin:0 0 16px; padding-bottom:12px; border-bottom:1px solid var(--line); font-size:15px; }
+.onboarding-section > .hint { margin:-4px 0 18px; line-height:1.6; }
+.onboarding-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px 20px; }
+.onboarding-form label { display:flex; flex-direction:column; gap:7px; min-width:0; font-size:12px; font-weight:600; }
+.onboarding-form .inp, .onboarding-form .select { min-width:0; font-weight:400; }
+.onboarding-form input[readonly] { color:var(--txt-mute); background:var(--paper); }
+.onboarding-salary-note { margin:0 0 18px; padding:12px 14px; background:var(--paper); border-left:3px solid var(--crimson); font-size:12px; line-height:1.6; }
+.onboarding-actions { padding:18px 20px; border:1px solid var(--line); border-radius:12px; background:var(--paper); }
+.onboarding-actions .hint { line-height:1.6; margin:0 0 14px; }
+@media(max-width:1100px) { .onboarding-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px) { .onboarding-grid { grid-template-columns:minmax(0,1fr); } .onboarding-section { padding:14px; } .onboarding-lookup > div { flex-wrap:wrap; } .onboarding-lookup .inp { max-width:none; } .onboarding-heading { align-items:flex-start; } .onboarding-heading h3 { font-size:19px; } .onboarding-actions .btn { width:100%; } .onboarding-section > div { max-width:100%; } }
+.onboarding-salary-component { display:grid; gap:12px; padding:14px; border:1px solid var(--line); border-radius:9px; min-width:0; }

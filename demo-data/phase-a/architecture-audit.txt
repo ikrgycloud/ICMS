@@ -1,0 +1,35 @@
+ICMS PHASE A — INITIAL ARCHITECTURE AUDIT
+Snapshot: 2026-11-28. Read-only discovery completed before implementation.
+
+CURRENT ARCHITECTURE
+React/Vite frontend; FastAPI application with domain-specific routers; SQLAlchemy models and versioned migrations; shared authority/workflow primitives. This is a modular monolith, not independently deployed services. Management registry and login-routing directory live in the management database. InstituteDatabaseMiddleware verifies token/login routing before selecting a request-local physical institute database. Institute databases share the internal t_main tenant value but are physically separate. Workers iterate institute contexts for jobs, SLAs and notification outboxes. Files use institute-aware storage adapters. Existing email/SMS/payment adapters are distinct from the simulated integration catalogue.
+
+INVENTORY AND COVERAGE
+The complete reference was consumed and hashed by maintenance/audit_workflows.py. Exact counts and source inventories are in inventory-summary.json and the adjacent coverage files. There are 43 offices, 271 internal role entries, 27 declared approval processes, 680 static routes, 214 direct BaseModel schemas, and 241 persistent models including the two management-registry models. Earlier inventory counted 239 operational Base models only. Static source presence is classified as implemented but unverified; it is not an end-to-end success claim. Screen/test mapping is explicitly name-based until manually reconciled. Missing candidates are not proof of missing functionality.
+
+PRIORITY FINDINGS BEFORE CHANGES
+A-001 HIGH: academic programme/course/offering/section deletes commit without an audit record; their dependency checks cover only a subset of referenced records. Source: domain_api.py delete_programme/delete_course/delete_course_offering/delete_section. Fix tenant-scoped lookup, complete database reference checks, transactionally coupled audit, and meaningful rollback/dependency tests.
+A-002 HIGH: auth checks active user and tenant but does not compare persisted office/scope with signed claims after HR/HOD reassignment. Previously issued tokens may retain old authority. Source: core.auth and institutes reassignment/edit paths. Verify supported role-switch semantics before implementing revocation checks.
+A-003 MEDIUM: test environment is not established before backend/conftest.py imports database; broad unittest discovery can import database before tenant_tests/test_institutes.py configures isolation. Root conftest swallows seed failures. Fix deterministic disposable bootstrap and no silent fixture failure.
+A-004 MEDIUM: tests/conftest sets ICMS_TEST_SKIP_STARTUP_SEED but main._startup does not read it. API repeats slow seed, times out readiness and can alter prepared fixtures. Several tests use ICMS_API_URL or hardcoded Docker ports rather than the harness API URL. Preserve real startup behavior and make the test fixture explicit.
+A-005 MEDIUM: institute browser acceptance test expects obsolete heading and a single role combobox. Current UI has separate institute/department/add-employee/employee views. Fix selectors and verify three employee roles against disposable API.
+A-006 POLICY DRIFT: tenant test rejects office 1 employee creation while current form/API allow Chairman. Treat as test-policy drift, not permission to remove currently supported roles.
+A-007 HIGH, LATER INTEGRATION PHASE: integration catalogue state is module-global, shared across institutes in a process and lost on restart; sync only changes health/timestamp. Do not represent it as real provider execution. Implement durable institute-scoped connector state and provider adapters in reviewable increments.
+A-008 UNVERIFIED: audit hash writer selects last row without a serialization strategy. Parallel writer correctness needs PostgreSQL verification before asserting tamper-evident chain reliability.
+A-009 UNVERIFIED: posted financial effects, source transitions, notification helpers with internal commit, and audit writes must be reviewed per workflow for transaction boundaries. No broad replacement is justified solely by static calls.
+A-010 SOURCE DEFECT: duplicate academics dictionary key in capabilities.py shadows the first declaration. Remove only the redundant declaration, preserving effective runtime mapping. Duplicate left/right keys in timetable conflict payload require comparison of actual expressions before correction.
+
+KNOWN LIMITS
+Prior build/RBAC and selected browser CRUD checks passed. Prior tenant suite: 38 pass, 1 policy-expectation failure. Prior broad backend suite: 80 pass, 6 fail, 34 errors, 17 skip; port/credential/fixture problems are not automatically 40 product defects. No claim yet of full workflow verification, live integrations, performance validation, PostgreSQL concurrency, backup restore, or production readiness.
+
+INCREMENTAL TARGET-ARCHITECTURE PLAN
+1. Stabilize authorization, contracts, migrations, outbox/idempotency and tests inside current modular monolith.
+2. Define domain ownership, cross-domain references, service contracts and migration ownership without moving data yet. Keep central identity routing distinct from institute-local profiles and authority. Record that current identity is not fully centralized as requested target architecture.
+3. Introduce logical service boundaries and authenticated internal interfaces in-process, retaining compatibility with existing external APIs. Enforce tenant context at every boundary.
+4. Choose one low-coupling domain for extraction only after transactional dependencies are documented. Provide institute-plus-service database registry, independent migration tracking, service credentials and readiness. Do not create empty databases and claim service isolation.
+5. Backfill into disposable target databases; compare row counts/checksums/invariants; exercise event replay and idempotency; verify backups/restores and rollback before switching traffic. Preserve financial and published academic history.
+6. Move further domains incrementally after the first extraction meets contract, isolation, migration, recovery and observability gates. Cross-service transactions need durable outbox/saga semantics, not assumptions of a single SQL transaction.
+No database split, production migration or deployment is performed by this audit.
+
+NEXT IMPLEMENTATION
+Start with A-001 through A-006 and verified authority regressions; run isolated tests, update completion evidence and then proceed to the next scoped phase. Keep all unverified catalog duties visible in coverage records.

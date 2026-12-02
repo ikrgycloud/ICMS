@@ -1,0 +1,262 @@
+{
+  "messages": {
+    "label": "Messages",
+    "icon": "Msg",
+    "group": "Workspace"
+  },
+  "announcements": {
+    "label": "Announcements",
+    "icon": "Ann",
+    "group": "Workspace"
+  },
+  "assignments": {
+    "label": "Assignments",
+    "icon": "Asn",
+    "group": "Academics"
+  },
+  "assessments": {
+    "label": "Assessments",
+    "icon": "Asm",
+    "group": "Academics"
+  },
+  "marks_entry": {
+    "label": "Marks Entry",
+    "icon": "Mrk",
+    "group": "Academics"
+  },
+  "course_materials": {
+    "label": "Course Materials",
+    "icon": "Mat",
+    "group": "Academics"
+  },
+  "mentoring": {
+    "label": "Mentoring",
+    "icon": "Mtr",
+    "group": "Academics"
+  },
+  "payroll": {
+    "label": "Payroll",
+    "icon": "Pay",
+    "group": "Operations"
+  },
+  "leave": {
+    "label": "Leave Requests",
+    "icon": "Lve",
+    "group": "Operations"
+  },
+  "digital_id": {
+    "label": "Digital ID",
+    "icon": "ID",
+    "group": "Reference"
+  },
+  "frontdesk_dashboard": {
+    "label": "Dashboard",
+    "icon": "\u25c6",
+    "group": "Front Desk"
+  },
+  "frontdesk_visitors": {
+    "label": "Visitor Management",
+    "icon": "\u25c9",
+    "group": "Front Desk"
+  },
+  "frontdesk_appointments": {
+    "label": "Appointments",
+    "icon": "\u25f7",
+    "group": "Front Desk"
+  },
+  "frontdesk_helpdesk": {
+    "label": "Helpdesk",
+    "icon": "?",
+    "group": "Front Desk"
+  },
+  "frontdesk_calls": {
+    "label": "Telephony / Calls",
+    "icon": "\u260e",
+    "group": "Front Desk"
+  },
+  "frontdesk_directory": {
+    "label": "Directory",
+    "icon": "\u25a6",
+    "group": "Front Desk"
+  },
+  "frontdesk_delegations": {
+    "label": "Delegations",
+    "icon": "\u2933",
+    "group": "Front Desk"
+  },
+  "frontdesk_verify": {
+    "label": "Verify / Scan",
+    "icon": "\u2317",
+    "group": "Front Desk"
+  },
+  "curriculum": {
+    "label": "Curriculum",
+    "icon": "Curr",
+    "group": "Academics"
+  },
+  "program_proposals": {
+    "label": "Programme Requests",
+    "icon": "Curr",
+    "group": "Academics"
+  },
+  "rollover": {
+    "label": "Academic Rollover",
+    "icon": "Rollover",
+    "group": "Academics"
+  },
+  "overview": {
+    "label": "Overview",
+    "icon": "\u25c6",
+    "group": "Workspace"
+  },
+  "my_schedule": {
+    "label": "My Schedule",
+    "icon": "\ud83d\udcc5",
+    "group": "Workspace"
+  },
+  "calendar": {
+    "label": "Calendar",
+    "icon": "\ud83d\udcc6",
+    "group": "Workspace"
+  },
+  "academic_calendar": {
+    "label": "Academic Calendar",
+    "icon": "\ud83d\uddd3",
+    "group": "Academics"
+  },
+  "students": {
+    "label": "Students",
+    "icon": "\ud83c\udf93",
+    "group": "Academics"
+  },
+  "academics": {
+    "label": "Academics",
+    "icon": "\ud83d\udcda",
+    "group": "Academics"
+  },
+  "attendance": {
+    "label": "Attendance",
+    "icon": "\u2714",
+    "group": "Academics"
+  },
+  "examinations": {
+    "label": "Examinations",
+    "icon": "\ud83d\udcdd",
+    "group": "Academics"
+  },
+  "scores": {
+    "label": "Scores",
+    "icon": "\ud83d\udcca",
+    "group": "Academics"
+  },
+  "admissions": {
+    "label": "Admissions",
+    "icon": "\ud83d\udce5",
+    "group": "Academics"
+  },
+  "research": {
+    "label": "Research",
+    "icon": "\ud83d\udd2c",
+    "group": "Academics"
+  },
+  "placements": {
+    "label": "Placements",
+    "icon": "\ud83d\udcbc",
+    "group": "Academics"
+  },
+  "library": {
+    "label": "Library",
+    "icon": "\ud83d\udcd6",
+    "group": "Services"
+  },
+  "hostel": {
+    "label": "Hostel",
+    "icon": "\ud83c\udfe0",
+    "group": "Services"
+  },
+  "transport": {
+    "label": "Transport",
+    "icon": "\ud83d\ude8c",
+    "group": "Services"
+  },
+  "grievance": {
+    "label": "Grievance",
+    "icon": "\u2696",
+    "group": "Services"
+  },
+  "finance": {
+    "label": "Finance",
+    "icon": "\u20b9",
+    "group": "Operations"
+  },
+  "hr": {
+    "label": "Human Resources",
+    "icon": "\ud83d\udc65",
+    "group": "Operations"
+  },
+  "procurement": {
+    "label": "Procurement",
+    "icon": "\ud83d\udce6",
+    "group": "Operations"
+  },
+  "assets": {
+    "label": "Assets",
+    "icon": "\ud83d\udda5",
+    "group": "Operations"
+  },
+  "workflows": {
+    "label": "Workflows",
+    "icon": "\u21c5",
+    "group": "Authority"
+  },
+  "delegation": {
+    "label": "Delegation",
+    "icon": "\u2933",
+    "group": "Authority"
+  },
+  "approvals": {
+    "label": "Approvals",
+    "icon": "\u2705",
+    "group": "Authority"
+  },
+  "audit": {
+    "label": "Audit",
+    "icon": "\u26d3",
+    "group": "Authority"
+  },
+  "directory": {
+    "label": "Directory",
+    "icon": "\u25a6",
+    "group": "Reference"
+  },
+  "matrices": {
+    "label": "Matrices",
+    "icon": "\u25a9",
+    "group": "Reference"
+  },
+  "governance": {
+    "label": "Governance",
+    "icon": "\ud83c\udfdb",
+    "group": "Authority"
+  },
+  "admin": {
+    "label": "System Admin",
+    "icon": "\u2699",
+    "group": "Authority"
+  },
+  "analytics": {
+    "label": "Analytics",
+    "icon": "\ud83d\udcca",
+    "group": "Workspace"
+  },
+  "accountant_report": {
+    "label": "Accountant Report",
+    "icon": "\u25a4",
+    "group": "Reports"
+  },
+  "integrations": {
+    "label": "Integrations",
+    "icon": "\ud83d\udd0c",
+    "group": "Platform"
+  }
+}

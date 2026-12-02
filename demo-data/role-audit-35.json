@@ -1,0 +1,17 @@
+[
+  {
+    "office": 35,
+    "role": "Front Office Manager",
+    "username": "demo-front-office",
+    "screens": [
+      "Home",
+      "Dashboard",
+      "Visitor Management",
+      "Appointments",
+      "Helpdesk",
+      "Telephony / Calls",
+      "Directory"
+    ],
+    "issues": []
+  }
+]

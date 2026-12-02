@@ -18,7 +18,7 @@ class MentoringCaseTests(unittest.TestCase):
             D.MentorAssignment.faculty_id == cls.mentor.id,
             D.MentorAssignment.status == "active").first().student_id
         cls.case_ids = []
-        cls.tokens = {name: cls._login(name) for name in ("aarav_kulkarni", "hod", "professor")}
+        cls.tokens = {name: cls._login(name) for name in ("aarav_kulkarni", "hod", "lecturer")}
         assigned_ids = {row.student_id for row in cls.db.query(D.MentorAssignment).filter(D.MentorAssignment.faculty_id == cls.mentor.id).all()}
         cls.foreign_student_id = cls.db.query(D.Student).filter(~D.Student.id.in_(assigned_ids)).first().id
 
@@ -77,7 +77,7 @@ class MentoringCaseTests(unittest.TestCase):
     def test_assigned_mentor_and_arbitrary_student_guards(self):
         self.assertEqual(self._request("GET", f"/portal/faculty/mentees/{self.foreign_student_id}", self.tokens["aarav_kulkarni"])[0], 403)
         self.assertEqual(self._request("POST", f"/portal/faculty/mentees/{self.foreign_student_id}/mentoring-cases", self.tokens["aarav_kulkarni"], {"category": "Other", "risk_level": "low", "summary": "Not assigned"})[0], 403)
-        self.assertEqual(self._request("GET", "/portal/faculty/mentoring-cases/phase6_case_low_open", self.tokens["professor"])[0], 403)
+        self.assertEqual(self._request("GET", "/portal/faculty/mentoring-cases/phase6_case_low_open", self.tokens["lecturer"])[0], 403)
         self.assertEqual(self._request("GET", "/portal/faculty/mentoring-cases?scope=inbox", self.tokens["aarav_kulkarni"])[0], 403)
 
 

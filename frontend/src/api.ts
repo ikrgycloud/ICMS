@@ -13,6 +13,7 @@ function cacheTtl(path: string) {
   // Identity and navigation configuration change rarely; notification counts
   // should remain fresh. Screen data gets a brief stale-while-revalidate-like
   // reuse window so moving back to a screen does not repeat the same API call.
+  if (path.startsWith('/portal/student/attendance') || path.startsWith('/hr/staff-attendance') || path.startsWith('/portal/faculty/attendance')) return 0
   if (path === '/me' || path === '/workspace') return 30_000
   if (path.startsWith('/notifications')) return 5_000
   return 15_000
@@ -53,6 +54,10 @@ function principalCampusTokenError() {
 }
 
 async function requestJson(path: string, opts: RequestInit = {}) {
+  const institute = new URLSearchParams(window.location.search).get('institute')
+  if (institute && path.startsWith('/admissions/')) {
+    path += `${path.includes('?') ? '&' : '?'}institute=${encodeURIComponent(institute)}`
+  }
   const method = String(opts.method || 'GET').toUpperCase()
   // Read operations are safe to retry when Docker/network routing briefly
   // reconnects. Mutating actions are intentionally never replayed.
@@ -88,7 +93,9 @@ async function requestJson(path: string, opts: RequestInit = {}) {
     }
   }
   if (!res.ok) {
-    if ([502, 503, 504].includes(res.status)) throw serviceUnavailableError(res.status)
+    const actionableServiceError = typeof data.detail === 'string' && (
+      path.startsWith('/portal/payroll/') || path.startsWith('/institutes/faculty-onboarding'))
+    if ([502, 503, 504].includes(res.status) && !actionableServiceError) throw serviceUnavailableError(res.status)
     const detail = Array.isArray(data.detail)
       ? data.detail.map((item: any) => {
           const field = Array.isArray(item.loc) ? item.loc.filter((part: any) => part !== 'body').join(' → ') : ''
@@ -171,6 +178,53 @@ async function downloadAcademicReport(type: string, format: string) {
 }
 
 export const api = {
+  unpaidFeeReport: (filters: Record<string,string>) => req(`/admin-reports/unpaid-fees?${new URLSearchParams(filters)}`),
+  adminReportCatalog: () => req('/admin-reports'),
+  downloadAdminReport: async (key: string, format: string, filters: Record<string,string> = {}) => {
+    const response = await fetch(`${BASE}/admin-reports/${encodeURIComponent(key)}/download?${new URLSearchParams({format,...filters})}`, { headers: { Authorization: `Bearer ${tok()}` } })
+    if (!response.ok) { const result = await response.json().catch(() => ({})); throw new Error(typeof result.detail === 'string' ? result.detail : 'Report download failed') }
+    const url = URL.createObjectURL(await response.blob()); const link = document.createElement('a'); link.href=url; link.download=`ICMS-${key}-report.${format}`; link.click(); URL.revokeObjectURL(url)
+  },
+  adminMarksOptions: () => req('/exams/admin-marks'),
+  adminAssessmentMarks: (id: string) => req(`/exams/admin-marks/${encodeURIComponent(id)}`),
+  downloadMonthlyTimetable: async (filters: { month: string; faculty_id?: string; department_id?: string; search?: string; on_date?: string }) => {
+    const response = await fetch(`${BASE}/academics/monthly-timetable/pdf?${new URLSearchParams(filters)}`, { headers: { Authorization: `Bearer ${tok()}` } })
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}))
+      throw new Error(typeof error.detail === 'string' ? error.detail : 'Could not download the monthly timetable PDF')
+    }
+    const url = URL.createObjectURL(await response.blob())
+    const link = document.createElement('a'); link.href = url; link.download = `ICMS-monthly-timetable-${filters.month}.pdf`; link.click(); URL.revokeObjectURL(url)
+  },
+  monthlyTimetable: (month: string) => req(`/academics/monthly-timetable?month=${encodeURIComponent(month)}`),
+  teacherAttendanceRegister: (month: string) => req(`/hr/staff-attendance?month=${encodeURIComponent(month)}`),
+  myTeacherAttendance: (month: string) => req(`/portal/faculty/attendance?month=${encodeURIComponent(month)}`),
+  excelImportCatalog: () => req('/excel-import/catalog'),
+  downloadExcelTemplate: async (id: string) => {
+    const response = await fetch(`${BASE}/excel-import/${encodeURIComponent(id)}/template`, { headers: { Authorization: `Bearer ${tok()}` } })
+    if (!response.ok) throw new Error('Unable to download Excel template')
+    const url = URL.createObjectURL(await response.blob())
+    const link = document.createElement('a'); link.href = url; link.download = `ICMS-${id}-template.xlsx`; link.click(); URL.revokeObjectURL(url)
+  },
+  previewExcelImport: async (id: string, file: File, attachments: File[] = []) => {
+    const form = new FormData(); form.append('file', file); attachments.forEach(item => form.append('attachments', item))
+    const response = await fetch(`${BASE}/excel-import/${encodeURIComponent(id)}/preview`, { method: 'POST', headers: { Authorization: `Bearer ${tok()}` }, body: form })
+    const result = await response.json()
+    if (!response.ok) throw new Error(typeof result.detail === 'string' ? result.detail : 'Excel preview failed. Check the template and required values.')
+    return result
+  },
+  createExcelImportRow: (path: string, body: any) => req(path, { method: 'POST', body: JSON.stringify(body) }),
+  sectionRoomOptions: (programId = '', offeringId = '') => req(`/campus-facilities/room-options?program_id=${encodeURIComponent(programId)}&offering_id=${encodeURIComponent(offeringId)}`),
+  campusFacilities: (campusId = '') => req(`/campus-facilities${campusId ? '?campus_id=' + encodeURIComponent(campusId) : ''}`),
+  saveCampusBuilding: (id: string, body: any) => req(`/campus-facilities/buildings${id ? '/' + encodeURIComponent(id) : ''}`, { method: id ? 'PUT' : 'POST', body: JSON.stringify(body) }),
+  saveCampusRoom: (building: string, id: string, body: any) => req(`/campus-facilities/buildings/${encodeURIComponent(building)}/rooms${id ? '/' + encodeURIComponent(id) : ''}`, { method: id ? 'PUT' : 'POST', body: JSON.stringify(body) }),
+  loadCampusFacilitiesDemo: (campusId = '') => req(`/campus-facilities/demo${campusId ? '?campus_id=' + encodeURIComponent(campusId) : ''}`, { method: 'POST' }),
+  campusGroups: () => req('/campus-groups'),
+  campusGroup: (id: string) => req(`/campus-groups/${encodeURIComponent(id)}`),
+  createCampusGroup: (body: any) => req('/campus-groups', { method: 'POST', body: JSON.stringify(body) }),
+  linkCampusCollege: (id: string, institute_id: string) => req(`/campus-groups/${encodeURIComponent(id)}/colleges`, { method: 'POST', body: JSON.stringify({ institute_id }) }),
+  grantCampusLeader: (id: string, body: any) => req(`/campus-groups/${encodeURIComponent(id)}/leaders`, { method: 'POST', body: JSON.stringify(body) }),
+  revokeCampusLeader: (id: string, institute: string, user: string) => req(`/campus-groups/${encodeURIComponent(id)}/leaders/${encodeURIComponent(institute)}/${encodeURIComponent(user)}`, { method: 'DELETE' }),
   frontdeskDashboard: () => req('/frontdesk/dashboard'),
   frontdeskVisitors: (status = '', q = '') => req(`/frontdesk/visitors?status=${encodeURIComponent(status)}&q=${encodeURIComponent(q)}`),
   createFrontdeskVisitor: (body: any) => req('/frontdesk/visitors', { method: 'POST', body: JSON.stringify(body) }),
@@ -187,8 +241,29 @@ export const api = {
   frontdeskDirectory: () => req('/frontdesk/directory'),
   frontdeskEmployees: () => req('/frontdesk/employees'),
   frontdeskDelegations: () => req('/frontdesk/delegations'),
-  login: (username: string, password: string) =>
-    req('/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) }),
+  login: (username: string, password: string, institute_code = '') =>
+    req('/auth/login', { method: 'POST', body: JSON.stringify({ username, password, institute_code: institute_code || undefined }) }),
+  institutes: () => req('/institutes'),
+  instituteWorkspaceOptions: () => req('/institutes/workspace-options'),
+  publicInstituteOptions: () => req('/institutes/public-options'),
+  switchInstituteWorkspace: (id: string) => req(`/institutes/workspace-options/${id}/switch`, { method: 'POST' }),
+  emailNotificationStatus: () => req('/institutes/email-status'),
+  retryInstituteEmail: (id: string, employee_id?: string) => req(`/institutes/${id}/retry-email`, { method: 'POST', body: JSON.stringify({ employee_id }) }),
+  createInstitute: (body: any) => req('/institutes', { method: 'POST', body: JSON.stringify(body) }),
+  openInstituteWorkspace: (id: string) => req(`/institutes/${id}/open-workspace`, { method: 'POST' }),
+  retryInstitute: (id: string) => req(`/institutes/${id}/retry`, { method: 'POST' }),
+  instituteEmployees: (id: string) => req(`/institutes/${id}/employees`),
+  createInstituteEmployee: (id: string, body: any) => req(`/institutes/${id}/employees`, { method: 'POST', body: JSON.stringify(body) }),
+  instituteDepartments: (id: string) => req(`/institutes/${id}/departments`),
+  facultyOnboardingOptions: () => req('/institutes/faculty-onboarding/options'),
+  facultyRegistration: (id: string) => req(`/institutes/faculty-onboarding/${encodeURIComponent(id)}`),
+  createFacultyAccount: (body: any) => req('/institutes/faculty-onboarding', { method: 'POST', body: JSON.stringify(body) }),
+  createInstituteDepartment: (id: string, body: any) => req(`/institutes/${id}/departments`, { method: 'POST', body: JSON.stringify(body) }),
+  updateInstituteDepartment: (id: string, departmentId: string, body: any) => req(`/institutes/${id}/departments/${departmentId}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deactivateInstituteDepartment: (id: string, departmentId: string) => req(`/institutes/${id}/departments/${departmentId}`, { method: 'DELETE' }),
+  reassignInstituteHod: (id: string, departmentId: string, body: any) => req(`/institutes/${id}/departments/${departmentId}/reassign-hod`, { method: 'POST', body: JSON.stringify(body) }),
+  updateInstituteEmployee: (id: string, employeeId: string, body: any) => req(`/institutes/${id}/employees/${encodeURIComponent(employeeId)}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deactivateInstituteEmployee: (id: string, employeeId: string) => req(`/institutes/${id}/employees/${encodeURIComponent(employeeId)}`, { method: 'DELETE' }),
   me: () => req('/me'),
   stats: () => req('/stats'),
   catalog: () => req('/catalog'),
@@ -223,10 +298,12 @@ export const api = {
   workflows: (scope = 'all') => req(`/workflows?scope=${scope}`),
   workflow: (id: string) => req(`/workflows/${id}`),
   payrollRuns: () => req('/portal/payroll/runs'),
+  paySalary: (entryId: string) => req(`/portal/payroll/entries/${encodeURIComponent(entryId)}/pay`, { method: 'POST' }),
+  reconcileSalary: (entryId: string) => req(`/portal/payroll/entries/${encodeURIComponent(entryId)}/reconcile`, { method: 'POST' }),
   createPayrollRun: (body: any) => req('/portal/payroll/runs', { method: 'POST', body: JSON.stringify(body) }),
   payrollRunDetails: (runId: string) => req(`/portal/payroll/runs/${encodeURIComponent(runId)}`),
-  updatePayrollEntryStatus: (entryId: string, status: string) =>
-    req(`/portal/payroll/entries/${encodeURIComponent(entryId)}/status`, { method: 'POST', body: JSON.stringify({ status }) }),
+  updatePayrollEntryStatus: (entryId: string, status: string, reference = '') =>
+    req(`/portal/payroll/entries/${encodeURIComponent(entryId)}/status`, { method: 'POST', body: JSON.stringify({ status, reference }) }),
   chairmanApprovals: (params: Record<string, any> = {}) => {
     const qs = new URLSearchParams()
     Object.entries(params).forEach(([key, value]) => {
@@ -403,10 +480,16 @@ export const api = {
   createCurriculumProposal: (body: any) => req('/curriculum/proposals', { method: 'POST', body: JSON.stringify(body) }),
   submitCurriculumProposal: (id: string, expected_status_version: number) => req(`/curriculum/proposals/${id}/submit`, { method: 'POST', body: JSON.stringify({ expected_status_version }) }),
   decideCurriculumProposal: (id: string, decision: string, expected_status_version: number, reason = '') => req(`/curriculum/proposals/${id}/decision/${decision}`, { method: 'POST', body: JSON.stringify({ expected_status_version, reason }) }),
-  programProposals: () => req('/programs/proposals'),
+  programProposals: () => requestJson('/programs/proposals', { cache: 'no-store' }),
   createProgramProposal: (body: any) => req('/programs/proposals', { method: 'POST', body: JSON.stringify(body) }),
   submitProgramProposal: (id: string, expected_status_version: number) => req(`/programs/proposals/${id}/submit`, { method: 'POST', body: JSON.stringify({ expected_status_version }) }),
   decideProgramProposal: (id: string, decision: string, expected_status_version: number, reason = '') => req(`/programs/proposals/${id}/decision/${decision}`, { method: 'POST', body: JSON.stringify({ expected_status_version, reason }) }),
+  studentSections: () => requestJson('/academics/student-sections', { cache: 'no-store' }),
+  studentSection: (id: string) => requestJson(`/academics/student-sections/${id}`, { cache: 'no-store' }),
+  createStudentSection: (body: any) => req('/academics/student-sections', { method: 'POST', body: JSON.stringify(body) }),
+  correctStudentSectionContext: (id: string, body: any) => req(`/academics/student-sections/${id}/context`, { method: 'PATCH', body: JSON.stringify(body) }),
+  addStudentSectionSubjects: (id: string, offering_ids: string[]) => req(`/academics/student-sections/${id}/subjects`, { method: 'POST', body: JSON.stringify({ offering_ids }) }),
+  addStudentSectionMembers: (id: string, student_ids: string[]) => req(`/academics/student-sections/${id}/members`, { method: 'POST', body: JSON.stringify({ student_ids }) }),
   allocationProposals: () => req('/academics/allocation/proposals'),
   createAllocationProposal: (body: any) => req('/academics/allocation/proposals', { method: 'POST', body: JSON.stringify(body) }),
   submitAllocationProposal: (id: string, expected_status_version: number) => req(`/academics/allocation/proposals/${id}/submit`, { method: 'POST', body: JSON.stringify({ expected_status_version }) }),
@@ -472,6 +555,7 @@ export const api = {
   governanceExceptionTransition: (id: string, body: any) => req(`/academic-governance/exceptions/${id}/transition`, { method: 'POST', body: JSON.stringify(body) }),
   curriculumVersions: () => req('/academic-governance/curriculum/versions'),
   createCurriculumVersion: (body: any) => req('/academic-governance/curriculum/versions', { method: 'POST', body: JSON.stringify(body) }),
+  publishSuperadminCurriculum: (body: any) => req('/academic-governance/curriculum/versions/superadmin-publish', { method: 'POST', body: JSON.stringify(body) }),
   compareCurriculumVersions: (id: string, otherId: string) => req(`/academic-governance/curriculum/versions/${id}/compare/${otherId}`),
   publishCurriculumVersion: (id: string) => req(`/academic-governance/curriculum/versions/${id}/publish`, { method: 'POST' }),
   calendarVersions: () => req('/academic-governance/calendar/versions'),
@@ -523,11 +607,17 @@ export const api = {
   courseOfferings: () => req('/academics/course-offerings'),
   courseOfferingsSummary: () => req('/academics/course-offerings-summary'),
   createCourseOffering: (b: any) => req('/academics/course-offerings', { method: 'POST', body: JSON.stringify(b) }),
+  deleteCourseOffering: (id: string) => req(`/academics/course-offerings/${id}`, { method: 'DELETE' }),
+  deleteAcademicProgramme: (id: string) => req(`/academics/programmes/${id}`, { method: 'DELETE' }),
+  deleteAcademicCourse: (id: string) => req(`/academics/courses/${id}`, { method: 'DELETE' }),
+  deleteAcademicSection: (id: string) => req(`/academics/sections/${id}`, { method: 'DELETE' }),
   updateCourseOffering: (id: string, b: any) => req(`/academics/course-offerings/${id}`, { method: 'PUT', body: JSON.stringify(b) }),
   changeCourseOfferingStatus: (id: string, status: string) => req(`/academics/course-offerings/${id}/status`, { method: 'POST', body: JSON.stringify({ status }) }),
   saveHodInput: (id: string, body: any) => req(`/academics/course-offerings/${id}/hod-input`, { method: 'PUT', body: JSON.stringify(body) }),
   submitHodInput: (id: string) => req(`/academics/course-offerings/${id}/hod-input/submit`, { method: 'POST' }),
   facultyAllocations: (id: string) => req(`/academics/course-offerings/${id}/faculty-allocations`),
+  superadminOfferingFaculty: (id: string) => req(`/academics/course-offerings/${id}/superadmin-faculty`),
+  superadminAssignFaculty: (id: string, body: any) => req(`/academics/course-offerings/${id}/superadmin-faculty`, { method: 'POST', body: JSON.stringify(body) }),
   createFacultyAllocation: (id: string, body: any) => req(`/academics/course-offerings/${id}/faculty-allocations`, { method: 'POST', body: JSON.stringify(body) }),
   updateFacultyAllocation: (offeringId: string, allocationId: string, body: any) => req(`/academics/course-offerings/${offeringId}/faculty-allocations/${allocationId}`, { method: 'PUT', body: JSON.stringify(body) }),
   hodInput: (id: string) => req(`/academics/course-offerings/${id}/hod-input`),
@@ -590,6 +680,10 @@ export const api = {
   evaluateAssignmentSubmission: (id: string, body: any) => req(`/faculty/assignment-submissions/${id}/evaluate`, { method: 'POST', body: JSON.stringify(body) }),
   publishAnnouncement: (b: any) => req('/academics/announcements', { method: 'POST', body: JSON.stringify(b) }),
   academicAnnouncements: () => req('/academics/announcements'),
+  deleteAnnouncement: (id: string) => req(`/academics/announcements/${id}`, { method: 'DELETE' }),
+  messagesWorkspace: () => req('/messages'),
+  sendMessage: (body: any) => req('/messages', { method: 'POST', body: JSON.stringify(body) }),
+  deleteMessage: (id: string) => req(`/messages/${id}`, { method: 'DELETE' }),
 
   // ---- attendance ----
   attendanceSections: () => req('/attendance/sections'),
@@ -673,6 +767,7 @@ export const api = {
   removeAdmissionProgram: (cycleId: string, cycleProgramId: string) => req(`/admissions/cycles/${cycleId}/programs/${cycleProgramId}`, { method: 'DELETE' }),
   openAdmissionPrograms: () => req('/admissions/open-programs'),
   startApplicantApplication: (body: any) => req('/admissions/applicant/start', { method: 'POST', body: JSON.stringify(body) }),
+  superadminStartApplicantApplication: (body: any) => req('/admissions/superadmin/start-application', { method: 'POST', body: JSON.stringify(body) }),
   applicantSession: () => req('/admissions/applicant/session', { method: 'POST' }),
   recoverApplicantAccess: (body: any) => req('/admissions/applicant/access', { method: 'POST', body: JSON.stringify(body) }),
   applicantApplication: (id: string, token: string) => req(`/admissions/applicant/${id}`, { headers: { 'X-Applicant-Access-Token': token } }),
@@ -774,6 +869,7 @@ export const api = {
     const qs = new URLSearchParams(Object.entries(filters).filter(([, value]) => value))
     return req(`/fee-structures${qs.size ? `?${qs}` : ''}`)
   },
+  syncFeeReferenceData: () => req('/fees/reference-data/sync', { method: 'POST' }),
   feeStructure: (id: string) => req(`/fee-structures/${id}`),
   feeStructureAffectedStudents: (id: string) => req(`/fee-structures/${id}/affected-students`),
   feeStructureImpactPreview: (id: string) => req(`/fee-structures/${id}/impact-preview`),
@@ -784,6 +880,7 @@ export const api = {
 
   // ---- library ----
   books: (q = '') => req(`/library/books?q=${encodeURIComponent(q)}`),
+  addBook: (body: any) => req('/library/books', { method: 'POST', body: JSON.stringify(body) }),
   loans: () => req('/library/loans'),
   issueBook: (b: any) => req('/library/issue', { method: 'POST', body: JSON.stringify(b) }),
   returnBook: (loan_id: string) => req(`/library/return/${loan_id}`, { method: 'POST' }),
@@ -855,6 +952,7 @@ export const api = {
   updateResearchPublication: (id: string, body: any) => req(`/faculty/research/publications/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
   publishResearchPublication: (id: string) => req(`/faculty/research/publications/${id}/publish`, { method: 'POST' }),
   placements: () => req('/placements'),
+  createPlacement: (body: any) => req('/placements', { method: 'POST', body: JSON.stringify(body) }),
 
   // ---- grievance ----
   grievance: () => req('/grievance'),
@@ -980,6 +1078,7 @@ export const api = {
 }
 
 export function saveSession(token: string, user: any) {
+  clearReadCache()
   localStorage.setItem('icms_token', token)
   localStorage.setItem('icms_user', JSON.stringify(user))
 }

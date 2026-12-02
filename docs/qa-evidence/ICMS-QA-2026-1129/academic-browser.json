@@ -1,0 +1,64 @@
+[
+  {
+    "feature": "Department required-field validation",
+    "result": "PASS",
+    "evidence": "Empty create stays in modal with field errors"
+  },
+  {
+    "feature": "Department UI create and list",
+    "result": "PASS",
+    "evidence": {
+      "status": 200,
+      "record": {
+        "department": {
+          "id": "0804730953c8",
+          "code": "CSE-QA-001",
+          "name": "Computer Science and Engineering - QA",
+          "school_id": "school_institute",
+          "school": "ICMS-QA-2026-1129 Test Institute",
+          "hod_person_id": "",
+          "status": "active"
+        }
+      }
+    }
+  },
+  {
+    "feature": "Department persists after refresh",
+    "result": "PASS",
+    "evidence": "Row fetched again after page reload"
+  },
+  {
+    "feature": "Department UI edit",
+    "result": "PASS",
+    "evidence": "Edited name rendered in refreshed register"
+  },
+  {
+    "feature": "Duplicate department code",
+    "result": "PASS",
+    "evidence": {
+      "status": 409
+    }
+  },
+  {
+    "feature": "HOD nomination options",
+    "result": "PASS",
+    "evidence": {
+      "candidates": [
+        "Select faculty member",
+        "Demo CIV Department Head — Head of Department (HOD)",
+        "Demo CSE Department Head — Head of Department (HOD)",
+        "Demo ECE Department Head — Head of Department (HOD)",
+        "Demo EEE Department Head — Head of Department (HOD)",
+        "Demo Faculty CIV 01 — Professor",
+        "Demo Faculty CIV 02 — Associate Professor",
+        "Demo Faculty CIV 03 — Assistant Professor"
+      ],
+      "total": 72
+    }
+  },
+  {
+    "feature": "Academic browser execution blocker",
+    "result": "BLOCKED",
+    "evidence": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'New program proposal', exact: true })\u001b[22m\n"
+  }
+]

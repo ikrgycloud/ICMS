@@ -1,0 +1,21 @@
+﻿import { useEffect, useState } from 'react'
+import { api } from '../api'
+
+export const attendanceMonth = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit' }).format(new Date())
+
+export default function TeacherAttendanceRegister() {
+  const [month, setMonth] = useState(attendanceMonth)
+  const [data, setData] = useState<any>(null), [error, setError] = useState(''), [busy, setBusy] = useState(false)
+  const [selected, setSelected] = useState('')
+  async function load() { setBusy(true); setError(''); try { setData(await api.teacherAttendanceRegister(month)) } catch (e: any) { setError(e.message); setData(null) } finally { setBusy(false) } }
+  useEffect(() => { load() }, [month])
+  const teacher = data?.teachers.find((row: any) => row.id === selected)
+  return <section className="card" style={{padding:18,marginBottom:20}} aria-label="Teacher attendance register"><div style={{display:'flex',gap:12,flexWrap:'wrap',justifyContent:'space-between',alignItems:'end'}}><div><h3>Teacher attendance &amp; payroll days</h3><p className="hint">Published teaching schedules and dated class sessions determine working days. Today and future dates remain pending until the day has closed.</p></div><label>Attendance month<input className="inp" type="month" value={month} onChange={e => {setMonth(e.target.value);setSelected('')}} /></label><button type="button" className="btn btn-out" disabled={busy} onClick={load}>{busy?'Loading…':'Refresh attendance'}</button></div>{error&&<p role="alert">{error}</p>}{data&&<><p className="hint">{data.policy}</p><div className="tbl-scroll"><table className="tbl"><thead><tr><th>Teacher</th><th>Scheduled days</th><th>Present</th><th>Paid leave</th><th>Unpaid leave</th><th>Absent</th><th>Pending</th><th /></tr></thead><tbody>{data.teachers.map((row:any)=><tr key={row.id}><td>{row.name}<small style={{display:'block'}}>{row.employee_code}</small></td><td>{row.scheduled_work_days}</td><td>{row.present_work_days}</td><td>{row.approved_paid_leave_days}</td><td>{row.unpaid_leave_days}</td><td>{row.absence_days}</td><td>{row.pending_work_days}</td><td><button className="btn btn-sm btn-out" type="button" onClick={()=>setSelected(row.id)}>View days</button></td></tr>)}{!data.teachers.length&&<tr><td colSpan={8}>No active teachers found in this institute.</td></tr>}</tbody></table></div></>}{teacher&&<><h4>{teacher.name} — {month}</h4><div className="tbl-scroll"><table className="tbl"><thead><tr><th>Date</th><th>Scheduled</th><th>Status</th><th>Paid leave</th><th>Unpaid leave</th><th>Attendance absence</th></tr></thead><tbody>{teacher.days.map((day:any)=><tr key={day.date}><td>{day.date}</td><td>{day.scheduled?'Yes':'No'}</td><td>{day.status.replaceAll('_',' ')}</td><td>{day.paid_leave}</td><td>{day.unpaid_leave}</td><td>{day.absence}</td></tr>)}</tbody></table></div></>}</section>
+}
+
+export function TeacherDailyAttendance() {
+  const [data,setData]=useState<any>(null),[summary,setSummary]=useState<any>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false)
+  async function load(){const [check,month]=await Promise.all([api.facultySelfCheckIn(),api.myTeacherAttendance(attendanceMonth())]);setData(check);setSummary(month)}
+  useEffect(()=>{load().catch(e=>setError(e.message))},[])
+  return <section className="card" style={{padding:18,marginBottom:20}} aria-label="My teacher attendance"><h3>My daily attendance</h3><p>Daily check-in records your presence for payroll. Class-session check-ins also count as presence for that day.</p>{error&&<p role="alert">{error}</p>}<p>{data?.on_date} {data?.checked_in?'— Daily attendance recorded':''}</p><button type="button" className="btn btn-teal" disabled={busy||!data||data.checked_in} onClick={async()=>{setBusy(true);setError('');try{await api.checkInFaculty();await load()}catch(e:any){setError(e.message)}finally{setBusy(false)}}}>{busy?'Recording…':data?.checked_in?'Checked in today':'Check in for today'}</button>{summary&&<p className="hint">{summary.month}: {summary.present_work_days} scheduled days present · {summary.approved_paid_leave_days} paid leave · {summary.unpaid_leave_days} unpaid leave · {summary.absence_days} absent · {summary.pending_work_days} pending. Missing past working days without approved paid leave reduce salary.</p>}</section>
+}

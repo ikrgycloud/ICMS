@@ -1,0 +1,14 @@
+{
+  "role_logins": {
+    "PASS": 43
+  },
+  "navigation_results": {
+    "PASS": 574,
+    "NEEDS REVIEW": 15,
+    "FAIL": 1
+  },
+  "rendered_control_instances_inventoried": 7773,
+  "mobile_samples": 43,
+  "document_overflow_samples": 0,
+  "limits": "Generic seeded fixture; route/render checks only. Network attribution may include requests from the preceding page. No business-action PASS implied."
+}

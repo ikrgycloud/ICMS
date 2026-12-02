@@ -10,8 +10,10 @@ import urllib.request
 from datetime import datetime, timedelta
 from sqlalchemy import text
 from database import engine, SessionLocal
+from tenancy_context import database_engine
 import domain_models as D
 from administration_jobs import process_slas, process_outbox
+from email_notifications import process_email_outbox
 
 POLL_SECONDS = int(os.getenv("ICMS_WORKER_POLL_SECONDS", "5"))
 MAX_ATTEMPTS = int(os.getenv("ICMS_WORKER_MAX_ATTEMPTS", "5"))
@@ -20,7 +22,7 @@ MONITORING_WEBHOOK = os.getenv("ICMS_MONITORING_WEBHOOK", "")
 
 
 def heartbeat(status, processed=0, failed=0, error=""):
-    with engine.begin() as conn:
+    with (database_engine.get() or engine).begin() as conn:
         conn.execute(text("""INSERT INTO icms_worker_heartbeats
             (worker_id,status,processed,failed,last_error,updated_at) VALUES
             (:id,:status,:processed,:failed,:error,:now)
@@ -45,7 +47,7 @@ def monitor(event, details):
 
 
 def ensure_queue():
-    with engine.begin() as conn:
+    with (database_engine.get() or engine).begin() as conn:
         conn.execute(text("""CREATE TABLE IF NOT EXISTS icms_jobs (
             id VARCHAR(64) PRIMARY KEY, queue VARCHAR(80) NOT NULL,
             payload TEXT DEFAULT '{}', idempotency_key VARCHAR(160) UNIQUE,
@@ -97,6 +99,7 @@ def run_once():
         job = claim(session)
         if not job:
             return False
+        failure = None
         try:
             execute(job)
             session.execute(text("UPDATE icms_jobs SET status='completed', locked_until=NULL WHERE id=:id"), {"id": job.id})
@@ -108,28 +111,49 @@ def run_once():
                 last_error=:error, locked_until=NULL, available_at=:available WHERE id=:id"""),
                 {"status": status, "attempts": attempts, "error": str(exc),
                  "available": datetime.utcnow() + timedelta(seconds=delay), "id": job.id})
-            heartbeat("error", failed=1, error=str(exc)); monitor("job_failed", {"job_id": job.id, "attempts": attempts, "dead_letter": status == "dead_letter"})
+            failure = {"job_id": job.id, "attempts": attempts, "dead_letter": status == "dead_letter", "error": str(exc)}
+        session.commit()
+        # Release the job transaction before heartbeat opens another connection.
+        # SQLite has a single writer; doing this before commit deadlocks it.
+        if failure:
+            heartbeat("error", failed=1, error=failure["error"])
+            monitor("job_failed", failure)
         else:
             heartbeat("running", processed=1)
-        session.commit()
         return True
     finally:
         session.close()
 
 
 def main():
+    from institutes import ensure_registry, ControlSession, institute_context
+    from institute_models import Institute
+    ensure_registry()
     ensure_queue()
     heartbeat("healthy")
+    salary_checked_at = {}
     while True:
-        ran = run_once()
-        # Administration SLA and outbox processing are durable DB scans, so a
-        # worker restart simply resumes pending work without frontend polling.
-        admin_session = SessionLocal()
-        try:
-            process_slas(admin_session)
-            process_outbox(admin_session, worker_id=WORKER_ID)
-        finally:
-            admin_session.close()
+        from contextlib import nullcontext
+        with ControlSession() as registry:
+            institutes = registry.query(Institute).filter_by(status="active").all()
+        ran = False
+        for institute in [None, *institutes]:
+            try:
+                with institute_context(institute) if institute else nullcontext():
+                    ensure_queue()
+                    ran = run_once() or ran
+                    with SessionLocal() as admin_session:
+                        process_slas(admin_session)
+                        process_outbox(admin_session, worker_id=WORKER_ID)
+                        process_email_outbox(admin_session)
+                        salary_key = institute.id if institute else 'platform'
+                        if time.monotonic() - salary_checked_at.get(salary_key, 0) >= 60:
+                            from payroll_gateway import reconcile_pending
+                            reconcile_pending(admin_session)
+                            salary_checked_at[salary_key] = time.monotonic()
+            except Exception as exc:
+                monitor("institute_worker_failed", {"institute_id": institute.id if institute else "management", "error": str(exc)})
+                print(f"Worker scan failed for {institute.id if institute else 'management'}: {exc}", flush=True)
         if not ran:
             time.sleep(POLL_SECONDS)
 

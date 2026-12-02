@@ -45,11 +45,12 @@ export default function Integrations({ caps }: { caps: any }) {
             <div className="intg-name">{it.name}</div>
             <div className="intg-vendor">{it.vendor} · <span className="mono">{it.protocol}</span></div>
             <div className="intg-desc">{it.desc}</div>
+            {it.setup_message && <p className="hint">{it.setup_message}</p>}
             <div className="intg-foot">
               <span className="hint">Owner: {it.owner_office_name?.split(' ').slice(0, 2).join(' ')}</span>
               {it.can_manage ? (
                 <div className="row-actions">
-                  <button className="btn btn-sm btn-out" onClick={() => sync(it.key)}>Sync</button>
+                  <button className="btn btn-sm btn-out" disabled={!it.can_sync} title={it.setup_message || ''} onClick={() => sync(it.key)}>Sync</button>
                   <button className={`btn btn-sm ${it.enabled ? 'btn-rose' : 'btn-teal'}`} onClick={() => toggle(it.key)}>
                     {it.enabled ? 'Disable' : 'Enable'}
                   </button>

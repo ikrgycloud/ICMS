@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "Browser sign-in and current institute screen",
+    "Browser creates an institute and waits for provisioning",
+    "Browser creates a department and displays persisted record",
+    "Browser creates employee with generated identifier",
+    "Browser deactivates employee; subsequent login is rejected",
+    "API creates programme/course and blocks deleting a programme with dependent course",
+    "API deletes course then programme, verifies persistence and repeat-delete 404",
+    "Browser creates course, reloads persisted record, deletes it and verifies API absence"
+  ]
+}

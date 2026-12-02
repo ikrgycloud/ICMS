@@ -1,0 +1,2864 @@
+[
+  {
+    "module": "academic-calendar",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/academic-calendar/proposals",
+      "GET /api/academic-calendar/proposals/{proposal_id}",
+      "POST /api/academic-calendar/proposals",
+      "POST /api/academic-calendar/proposals/{proposal_id}/submit",
+      "POST /api/academic-calendar/proposals/{proposal_id}/decision/{decision}",
+      "GET /api/academic-calendar",
+      "GET /api/academic-calendar/review-queue",
+      "POST /api/academic-calendar",
+      "PUT /api/academic-calendar/{entry_id}",
+      "POST /api/academic-calendar/{entry_id}/submit",
+      "POST /api/academic-calendar/{entry_id}/decision",
+      "POST /api/academic-calendar/{entry_id}/publish",
+      "DELETE /api/academic-calendar/{entry_id}"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "AcademicCalendarEntry",
+      "AcademicProposal",
+      "AcademicProposalVersion"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "academic-governance",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/academic-governance/policies",
+      "GET /api/academic-governance/inbox",
+      "GET /api/academic-governance/my-requests",
+      "POST /api/academic-governance/my-requests/{proposal_id}/transition",
+      "POST /api/academic-governance/proposals/{proposal_id}/reviewer",
+      "POST /api/academic-governance/proposals/{proposal_id}/transition",
+      "POST /api/academic-governance/documents",
+      "GET /api/academic-governance/documents/{entity_type}/{entity_id}",
+      "GET /api/academic-governance/notifications/outcomes",
+      "POST /api/academic-governance/records",
+      "GET /api/academic-governance/records/{record_type}/{entity_ref}",
+      "GET /api/academic-governance/exceptions",
+      "POST /api/academic-governance/exceptions/{exception_id}/transition",
+      "POST /api/academic-governance/curriculum/versions",
+      "POST /api/academic-governance/curriculum/versions/superadmin-publish",
+      "GET /api/academic-governance/curriculum/versions",
+      "GET /api/academic-governance/curriculum/versions/{version_id}/compare/{other_id}",
+      "POST /api/academic-governance/curriculum/versions/{version_id}/publish",
+      "POST /api/academic-governance/calendar/versions",
+      "GET /api/academic-governance/calendar/versions",
+      "POST /api/academic-governance/calendar/versions/{version_id}/publish",
+      "POST /api/academic-governance/calendar/versions/{version_id}/acknowledge/{downstream}",
+      "POST /api/academic-governance/program/assessments",
+      "GET /api/academic-governance/program/assessments/{proposal_id}",
+      "POST /api/academic-governance/faculty/availability",
+      "POST /api/academic-governance/faculty/workload-rules",
+      "GET /api/academic-governance/faculty/workload",
+      "GET /api/academic-governance/faculty/workload/{term}",
+      "POST /api/academic-governance/faculty/conflicts",
+      "GET /api/academic-governance/faculty/conflicts",
+      "POST /api/academic-governance/faculty/conflicts/{exception_id}/approve",
+      "GET /api/academic-governance/timetable/conflicts",
+      "POST /api/academic-governance/delivery/plans",
+      "POST /api/academic-governance/delivery/plans/{plan_id}/progress",
+      "POST /api/academic-governance/delivery/milestones",
+      "POST /api/academic-governance/delivery/completions",
+      "POST /api/academic-governance/delivery/exceptions",
+      "GET /api/academic-governance/delivery/monitoring"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "AcademicMilestone",
+      "AcademicProposal",
+      "AcademicProposalEvent",
+      "AcademicProposalVersion",
+      "CalendarImpactTask",
+      "CalendarVersion",
+      "Course",
+      "CourseCompletion",
+      "CurriculumSnapshot",
+      "CurriculumVersion",
+      "DeliveryException",
+      "Department",
+      "FacultyAllocation",
+      "FacultyAvailability",
+      "FacultyConflictException",
+      "FacultyWorkloadRule",
+      "Program",
+      "ProgramAssessment",
+      "Section",
+      "StaffMember",
+      "SyllabusProgress",
+      "TeachingPlan",
+      "TimetableEntry",
+      "TimetableException"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "academic-rollover",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/academic-rollover/policy",
+      "PUT /api/academic-rollover/policy",
+      "GET /api/academic-rollover",
+      "GET /api/academic-rollover/readiness",
+      "POST /api/academic-rollover",
+      "POST /api/academic-rollover/{rollover_id}/decision",
+      "POST /api/academic-rollover/{rollover_id}/submit",
+      "POST /api/academic-rollover/{rollover_id}/action",
+      "POST /api/academic-rollover/{rollover_id}/execute"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "AcademicProgressionPolicy",
+      "AcademicRollover",
+      "AcademicRolloverDecision",
+      "AcademicYear",
+      "FeeInvoice",
+      "Semester",
+      "Student",
+      "StudentAcademicHistory",
+      "StudentSubjectResult"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "academic_calendar",
+    "classification": "Implemented but unverified",
+    "routes": [],
+    "frontend_candidates": [
+      "frontend/src/modules/AcademicCalendar.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [
+      6,
+      10,
+      17,
+      41,
+      42,
+      43
+    ],
+    "actions": {
+      "view": "view",
+      "create": "create",
+      "edit": "edit",
+      "delete": "delete",
+      "approve_proposal": "approve",
+      "reject_proposal": "reject"
+    },
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "academics",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/academics/dean-dashboard",
+      "GET /api/academics/reports/{report_type}.csv",
+      "GET /api/academics/reports/{report_type}.{file_format}",
+      "GET /api/academics/dean-scope-assignments",
+      "POST /api/academics/dean-scope-assignments",
+      "POST /api/academics/hod-appointments",
+      "POST /api/academics/hod-appointments/{appointment_id}/decision/{decision}",
+      "GET /api/academics/allocation/proposals",
+      "GET /api/academics/allocation/proposals/{proposal_id}",
+      "POST /api/academics/allocation/proposals",
+      "POST /api/academics/allocation/proposals/{proposal_id}/submit",
+      "POST /api/academics/allocation/proposals/{proposal_id}/decision/{decision}",
+      "GET /api/academics/timetable/readiness",
+      "GET /api/academics/quality/risks",
+      "GET /api/academics/quality/reviews",
+      "POST /api/academics/quality/reviews",
+      "POST /api/academics/quality/reviews/{review_id}/effectiveness",
+      "GET /api/academics/quality/reviews/{review_id}/effectiveness",
+      "POST /api/academics/quality/reviews/{review_id}/transition",
+      "POST /api/academics/quality/reviews/{review_id}/actions",
+      "GET /api/academics/quality/actions",
+      "POST /api/academics/quality/actions/{action_id}/submit",
+      "POST /api/academics/quality/actions/{action_id}/verify",
+      "POST /api/academics/schools",
+      "GET /api/academics/departments",
+      "POST /api/academics/departments",
+      "PUT /api/academics/departments/{department_id}",
+      "DELETE /api/academics/departments/{department_id}",
+      "GET /api/academics/programmes",
+      "POST /api/academics/programmes",
+      "DELETE /api/academics/programmes/{programme_id}",
+      "DELETE /api/academics/courses/{course_id}",
+      "DELETE /api/academics/course-offerings/{offering_id}",
+      "DELETE /api/academics/sections/{section_id}",
+      "GET /api/academics/courses",
+      "GET /api/academics/programs",
+      "GET /api/academics/committees",
+      "POST /api/academics/committees",
+      "PUT /api/academics/committees/{committee_id}",
+      "POST /api/academics/committees/meetings",
+      "GET /api/academics/committees/{committee_id}/meetings",
+      "POST /api/academics/committees/meetings/{meeting_id}/transition",
+      "POST /api/academics/committees/meetings/{meeting_id}/resolutions",
+      "GET /api/academics/committees/{committee_id}/resolutions",
+      "POST /api/academics/committees/resolutions/{resolution_id}/transition",
+      "POST /api/academics/committees/{committee_id}/members",
+      "DELETE /api/academics/committees/{committee_id}/members/{member_id}",
+      "GET /api/academics/committees/{committee_id}/members",
+      "POST /api/academics/committees/resolutions/{resolution_id}/actions",
+      "GET /api/academics/committees/action-items",
+      "POST /api/academics/committees/action-items/{action_id}/verify",
+      "GET /api/academics/attainment",
+      "GET /api/academics/attainment/alerts",
+      "POST /api/academics/attainment/alerts/link-quality-reviews",
+      "GET /api/academics/attainment/aggregate",
+      "GET /api/academics/attainment/validation",
+      "POST /api/academics/timetable/readiness/{exception_id}/resolve",
+      "GET /api/academics/outcomes",
+      "POST /api/academics/outcomes/program",
+      "POST /api/academics/outcomes/course",
+      "POST /api/academics/outcomes/map",
+      "POST /api/academics/outcomes/assessment-map",
+      "POST /api/academics/outcomes/targets",
+      "POST /api/academics/next-semester-plans",
+      "GET /api/academics/next-semester-plans",
+      "GET /api/academics/next-semester-plans/compare",
+      "POST /api/academics/next-semester-plans/{plan_id}/transition",
+      "POST /api/academics/courses",
+      "GET /api/academics/course-offerings/{offering_id}/superadmin-faculty",
+      "POST /api/academics/course-offerings/{offering_id}/superadmin-faculty",
+      "GET /api/academics/course-offerings/{offering_id}/hod-input",
+      "PUT /api/academics/course-offerings/{offering_id}/hod-input",
+      "POST /api/academics/course-offerings/{offering_id}/hod-input/submit",
+      "GET /api/academics/course-offerings/{offering_id}/faculty-allocations",
+      "POST /api/academics/course-offerings/{offering_id}/faculty-allocations",
+      "PUT /api/academics/course-offerings/{offering_id}/faculty-allocations/{allocation_id}",
+      "GET /api/academics/course-offerings/{offering_id}/readiness",
+      "GET /api/academics/curriculum-execution",
+      "PUT /api/academics/curriculum-execution/{offering_id}",
+      "POST /api/academics/curriculum-execution/issues",
+      "PUT /api/academics/curriculum-execution/issues/{issue_id}",
+      "GET /api/academics/course-offerings",
+      "GET /api/academics/course-offerings-summary",
+      "GET /api/academics/course-offerings/{offering_id}",
+      "POST /api/academics/course-offerings",
+      "PUT /api/academics/course-offerings/{offering_id}",
+      "POST /api/academics/course-offerings/{offering_id}/status",
+      "GET /api/academics/sections",
+      "POST /api/academics/sections",
+      "GET /api/academics/timetable-changes",
+      "POST /api/academics/timetable-changes",
+      "POST /api/academics/timetable-changes/{change_id}/{action}",
+      "GET /api/academics/section/{section_id}/timetable",
+      "GET /api/academics/conflicts",
+      "POST /api/academics/conflicts/{conflict_id}/resolve",
+      "POST /api/academics/section/{section_id}/timetable",
+      "PUT /api/academics/timetable/{entry_id}",
+      "POST /api/academics/timetable/{entry_id}/deactivate",
+      "GET /api/academics/timetable-plans",
+      "POST /api/academics/timetable-plans/submit",
+      "POST /api/academics/timetable-plans/{plan_id}/hod-decision",
+      "POST /api/academics/timetable-plans/{plan_id}/dean-decision",
+      "POST /api/academics/timetable-plans/{plan_id}/vp-decision",
+      "POST /api/academics/timetable-plans/{plan_id}/publish",
+      "POST /api/academics/timetable-plans/{plan_id}/close",
+      "GET /api/academics/class-sessions",
+      "GET /api/academics/class-sessions/{session_id}",
+      "POST /api/academics/class-sessions/generate",
+      "POST /api/academics/class-sessions/{session_id}/transition",
+      "GET /api/academics/section/{section_id}/assignments",
+      "POST /api/academics/section/{section_id}/assignments",
+      "PUT /api/academics/assignments/{assignment_id}",
+      "GET /api/academics/announcements",
+      "DELETE /api/academics/announcements/{announcement_id}",
+      "POST /api/academics/announcements",
+      "GET /api/academics/teaching-allocations",
+      "GET /api/academics/teaching-allocation-candidates",
+      "POST /api/academics/teaching-allocations",
+      "PUT /api/academics/teaching-allocations/{allocation_id}",
+      "POST /api/academics/teaching-allocations/{allocation_id}/activate",
+      "POST /api/academics/teaching-allocations/{allocation_id}/end",
+      "GET /api/academics/student-sections",
+      "POST /api/academics/student-sections",
+      "GET /api/academics/student-sections/{identifier}",
+      "POST /api/academics/student-sections/{identifier}/subjects",
+      "POST /api/academics/student-sections/{identifier}/members"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/Academics.tsx",
+      "frontend/src/modules/DeanAcademicsDashboard.tsx"
+    ],
+    "test_candidates": [
+      "backend/tests/test_academic_scope_policy.py"
+    ],
+    "offices": [
+      3,
+      4,
+      5,
+      6,
+      10,
+      11,
+      12,
+      13,
+      14,
+      17,
+      36,
+      42,
+      43
+    ],
+    "actions": {
+      "view": "view",
+      "create_department": "create",
+      "create_program": "create",
+      "create_course": "create",
+      "create_section": "create",
+      "edit": "edit",
+      "assign_faculty": "assign",
+      "manage_timetable": "edit",
+      "create_task": "create",
+      "edit_task": "edit",
+      "publish_task": "publish",
+      "close_task": "edit",
+      "publish_announcement": "publish",
+      "approve_proposal": "approve",
+      "reject_proposal": "reject",
+      "resolve_exception": "verify",
+      "manage_quality": "create",
+      "manage_committee": "create",
+      "manage_outcomes": "create",
+      "manage_planning": "create"
+    },
+    "domain_models": [
+      "AcademicCalendarEntry",
+      "AcademicCommittee",
+      "AcademicProposal",
+      "AcademicProposalVersion",
+      "AcademicQualityReview",
+      "AcademicYear",
+      "Announcement",
+      "Assessment",
+      "AssessmentOutcomeMapping",
+      "Assignment",
+      "AttendanceRecord",
+      "ClassSession",
+      "CommitteeActionItem",
+      "CommitteeMeeting",
+      "CommitteeMember",
+      "CommitteeResolution",
+      "CorrectiveAction",
+      "Course",
+      "CourseCompletion",
+      "CourseOffering",
+      "CourseOutcome",
+      "CurriculumExecutionIssue",
+      "CurriculumVersion",
+      "DeanScopeAssignment",
+      "Department",
+      "DepartmentHODAppointment",
+      "Enrollment",
+      "FacultyAllocation",
+      "HODInput",
+      "Mark",
+      "NextSemesterPlan",
+      "OutcomeAttainmentTarget",
+      "OutcomeMapping",
+      "Program",
+      "ProgramAssessment",
+      "ProgramOutcome",
+      "QualityEffectivenessMeasurement",
+      "ResultSheet",
+      "School",
+      "Section",
+      "Semester",
+      "StaffMember",
+      "Student",
+      "StudentSection",
+      "StudentSectionMember",
+      "StudentSubjectResult",
+      "TeachingAllocation",
+      "TimetableConflict",
+      "TimetableEntry",
+      "TimetableException",
+      "TimetablePlanWorkflow"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "accountant_report",
+    "classification": "Implemented but unverified",
+    "routes": [],
+    "frontend_candidates": [
+      "frontend/src/modules/AccountantReport.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [
+      23
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "admin",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/admin/academic-appointments",
+      "GET /api/admin/users"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/AdminPanel.tsx",
+      "frontend/src/modules/DeanAdministration.tsx"
+    ],
+    "test_candidates": [
+      "backend/tenant_tests/test_admissions_merit_superadmin.py",
+      "backend/tenant_tests/test_admissions_superadmin_access.py",
+      "backend/tests/test_administration_domain.py"
+    ],
+    "offices": [
+      27,
+      28
+    ],
+    "actions": {
+      "view": "view",
+      "configure": "configure"
+    },
+    "domain_models": [
+      "Department",
+      "DepartmentHODAppointment",
+      "StaffMember"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "administration",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "POST /api/administration/approval-policies",
+      "POST /api/administration/routing-rules",
+      "POST /api/administration/sla-policies",
+      "POST /api/administration/evidence-policies",
+      "POST /api/administration/delegations",
+      "GET /api/administration/alerts",
+      "GET /api/administration/dashboard",
+      "GET /api/administration/reports/{report_type}",
+      "GET /api/administration/reports/{report_type}/export.csv"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/DeanAdministration.tsx"
+    ],
+    "test_candidates": [
+      "backend/tests/test_administration_domain.py"
+    ],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "AdministrativeApprovalPolicy",
+      "AdministrativeEvidencePolicy",
+      "AdministrativeRoutingRule",
+      "AdministrativeSlaPolicy",
+      "BudgetLine"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "administrative-evidence",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "POST /api/administrative-evidence/{evidence_id}/verify",
+      "POST /api/administrative-evidence/{evidence_id}/reject",
+      "GET /api/administrative-evidence/{evidence_id}/download",
+      "DELETE /api/administrative-evidence/{evidence_id}"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "AdministrativeClosure",
+      "AdministrativeEvidence",
+      "AdministrativeRequirement"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "administrative-plans",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/administrative-plans",
+      "POST /api/administrative-plans",
+      "PATCH /api/administrative-plans/{plan_id}",
+      "POST /api/administrative-plans/{plan_id}/activities",
+      "POST /api/administrative-plans/{plan_id}/submit",
+      "GET /api/administrative-plans/{plan_id}",
+      "POST /api/administrative-plans/{plan_id}/withdraw",
+      "GET /api/administrative-plans/{plan_id}/history"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "AdministrativePlan",
+      "AdministrativePlanActivity",
+      "AdministrativePlanTransition",
+      "AdministrativeRequirement"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "administrative-requirements",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/administrative-requirements",
+      "POST /api/administrative-requirements",
+      "GET /api/administrative-requirements/{requirement_id}",
+      "POST /api/administrative-requirements/{requirement_id}/submit",
+      "POST /api/administrative-requirements/{requirement_id}/validate",
+      "POST /api/administrative-requirements/{requirement_id}/return",
+      "POST /api/administrative-requirements/{requirement_id}/reject",
+      "POST /api/administrative-requirements/{requirement_id}/categorize",
+      "POST /api/administrative-requirements/{requirement_id}/resource-review",
+      "POST /api/administrative-requirements/{requirement_id}/budget-review",
+      "POST /api/administrative-requirements/{requirement_id}/approve",
+      "POST /api/administrative-requirements/{requirement_id}/approve-reject",
+      "POST /api/administrative-requirements/{requirement_id}/reject-assignment",
+      "POST /api/administrative-requirements/{requirement_id}/assign",
+      "POST /api/administrative-requirements/{requirement_id}/reassign",
+      "POST /api/administrative-requirements/{requirement_id}/accept",
+      "POST /api/administrative-requirements/{requirement_id}/execution",
+      "GET /api/administrative-requirements/{requirement_id}/finance",
+      "POST /api/administrative-requirements/{requirement_id}/finance/reserve",
+      "POST /api/administrative-requirements/{requirement_id}/finance/commit",
+      "POST /api/administrative-requirements/{requirement_id}/comments",
+      "POST /api/administrative-requirements/{requirement_id}/evidence",
+      "POST /api/administrative-requirements/{requirement_id}/evidence/upload",
+      "GET /api/administrative-requirements/{requirement_id}/evidence",
+      "GET /api/administrative-requirements/{requirement_id}/evidence-policy",
+      "POST /api/administrative-requirements/{requirement_id}/ready-for-review",
+      "POST /api/administrative-requirements/{requirement_id}/complete",
+      "POST /api/administrative-requirements/{requirement_id}/close",
+      "GET /api/administrative-requirements/{requirement_id}/timeline"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "AdministrativeApproval",
+      "AdministrativeApprovalPolicy",
+      "AdministrativeAssignment",
+      "AdministrativeClosure",
+      "AdministrativeComment",
+      "AdministrativeEvidence",
+      "AdministrativeExecution",
+      "AdministrativeFinanceCommitment",
+      "AdministrativeFinanceReservation",
+      "AdministrativePlan",
+      "AdministrativeRequirement",
+      "AdministrativeSla",
+      "AdministrativeTransition",
+      "BudgetLine"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "admissions",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/admissions/cycles",
+      "GET /api/admissions/programmes",
+      "GET /api/admissions/program-intake",
+      "GET /api/admissions/document-status",
+      "GET /api/admissions/phase5-status",
+      "GET /api/admissions/final-approvals",
+      "GET /api/admissions/director-monitoring",
+      "POST /api/admissions/cycles",
+      "PUT /api/admissions/cycles/{cycle_id}",
+      "POST /api/admissions/cycles/{cycle_id}/publish",
+      "POST /api/admissions/cycles/{cycle_id}/close",
+      "POST /api/admissions/cycles/{cycle_id}/programs",
+      "DELETE /api/admissions/cycles/{cycle_id}/programs/{cycle_program_id}",
+      "GET /api/admissions/open-programs",
+      "POST /api/admissions/applicant/start",
+      "POST /api/admissions/superadmin/start-application",
+      "POST /api/admissions/applicant/access",
+      "POST /api/admissions/applicant/session",
+      "GET /api/admissions/applicant/{application_id}",
+      "POST /api/admissions/applicant/{application_id}/access/revoke",
+      "PUT /api/admissions/applicant/{application_id}/profile",
+      "PUT /api/admissions/applicant/{application_id}/joining-preferences",
+      "POST /api/admissions/applicant/{application_id}/preferences",
+      "PUT /api/admissions/applicant/{application_id}/preferences/order",
+      "DELETE /api/admissions/applicant/{application_id}/preferences/{preference_id}",
+      "GET /api/admissions/applicant/{application_id}/document-requirements",
+      "POST /api/admissions/applicant/{application_id}/documents",
+      "POST /api/admissions/applicant/{application_id}/submit",
+      "GET /api/admissions/review-queue",
+      "GET /api/admissions/corrections",
+      "GET /api/admissions/reports.pdf",
+      "GET /api/admissions/{application_id}/detail",
+      "GET /api/admissions/{application_id}/documents/{document_id}/content",
+      "GET /api/admissions/eligibility/rules",
+      "POST /api/admissions/eligibility/rules",
+      "PUT /api/admissions/eligibility/rules/{rule_id}",
+      "GET /api/admissions/eligibility/quotas",
+      "POST /api/admissions/eligibility/quotas",
+      "PUT /api/admissions/eligibility/quotas/{quota_id}",
+      "POST /api/admissions/{application_id}/eligibility/evaluate",
+      "GET /api/admissions/{application_id}/eligibility",
+      "GET /api/admissions/eligibility/queue",
+      "GET /api/admissions/applicant/{application_id}/eligibility-status",
+      "POST /api/admissions/{application_id}/phase4/advance",
+      "GET /api/admissions/assessments/queue",
+      "POST /api/admissions/{application_id}/assessments",
+      "POST /api/admissions/{application_id}/merit",
+      "GET /api/admissions/counselling/sessions",
+      "GET /api/admissions/counselling/queue",
+      "POST /api/admissions/counselling/sessions",
+      "POST /api/admissions/{application_id}/counselling",
+      "GET /api/admissions/seat-pools",
+      "GET /api/admissions/{application_id}/seat-pool-readiness",
+      "POST /api/admissions/seat-pools",
+      "POST /api/admissions/{application_id}/allocate",
+      "POST /api/admissions/{application_id}/offer/recommend",
+      "POST /api/admissions/{application_id}/offer/issue",
+      "POST /api/admissions/offers/expire",
+      "GET /api/admissions/waitlist",
+      "GET /api/admissions/offers",
+      "GET /api/admissions/applicant/{application_id}/offer",
+      "GET /api/admissions/{application_id}/class-allocation-options",
+      "POST /api/admissions/{application_id}/class-allocation",
+      "POST /api/admissions/applicant/{application_id}/offer/{response}",
+      "POST /api/admissions/{application_id}/fees/resolve",
+      "POST /api/admissions/{application_id}/invoice",
+      "POST /api/admissions/{application_id}/payments",
+      "POST /api/admissions/{application_id}/payments/{payment_id}/verify",
+      "POST /api/admissions/{application_id}/finance/clear",
+      "POST /api/admissions/{application_id}/final-approval",
+      "POST /api/admissions/{application_id}/final-approval/complete",
+      "GET /api/admissions/{application_id}/ready-to-admit",
+      "POST /api/admissions/{application_id}/convert",
+      "GET /api/admissions/applicant/{application_id}/finance",
+      "GET /api/admissions",
+      "POST /api/admissions/decide",
+      "POST /api/admissions/{application_id}/actions"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/Admissions.tsx",
+      "frontend/src/modules/DirectorAdmissionsDashboard.tsx"
+    ],
+    "test_candidates": [
+      "backend/tenant_tests/test_admissions_eligibility_resume.py",
+      "backend/tenant_tests/test_admissions_merit_superadmin.py",
+      "backend/tenant_tests/test_admissions_superadmin_access.py"
+    ],
+    "offices": [
+      4,
+      15
+    ],
+    "actions": {
+      "view": "view",
+      "verify": "verify",
+      "offer": "approve",
+      "reject": "reject",
+      "manage_cycle": "edit",
+      "register_application": "create",
+      "submit": "submit",
+      "view_cycle": "view",
+      "create_application": "create",
+      "edit_application": "edit",
+      "submit_application": "submit",
+      "upload_document": "upload",
+      "view_application": "view",
+      "review_application": "review",
+      "view_eligibility": "view",
+      "manage_eligibility_rules": "edit",
+      "manage_quotas": "edit",
+      "evaluate_eligibility": "verify",
+      "view_assessment": "view",
+      "record_assessment": "verify",
+      "manage_merit": "edit",
+      "schedule_counselling": "create",
+      "record_counselling": "edit",
+      "manage_seat_pool": "edit",
+      "allocate_seat": "approve",
+      "manage_waitlist": "approve",
+      "recommend_offer": "create",
+      "approve_offer": "approve",
+      "issue_offer": "approve",
+      "start_review": "edit",
+      "request_correction": "edit",
+      "resubmit": "submit",
+      "complete_document_verification": "verify",
+      "accept_offer": "submit",
+      "withdraw": "submit"
+    },
+    "domain_models": [
+      "AdmissionChallan",
+      "AdmissionConversion",
+      "AdmissionCounsellingSession",
+      "AdmissionCycle",
+      "AdmissionCycleProgram",
+      "AdmissionDocumentRequirement",
+      "AdmissionEligibilityRule",
+      "AdmissionFinanceClearance",
+      "AdmissionOffer",
+      "AdmissionQuota",
+      "AdmissionSeatAllocation",
+      "AdmissionSeatPool",
+      "AdmissionWorkflowLink",
+      "ApplicantAccessToken",
+      "ApplicantFeeAssignment",
+      "Application",
+      "ApplicationAssessment",
+      "ApplicationCounselling",
+      "ApplicationDocument",
+      "ApplicationEligibilityCheck",
+      "ApplicationPreference",
+      "ApplicationStatusHistory",
+      "Department",
+      "EligibilityEvaluationRun",
+      "Enrollment",
+      "FeeInvoice",
+      "HostelAllocation",
+      "Payment",
+      "Program",
+      "Section",
+      "Student",
+      "TransportRequest"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "analytics",
+    "classification": "Implemented but unverified",
+    "routes": [],
+    "frontend_candidates": [
+      "frontend/src/modules/Analytics.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [
+      1,
+      2,
+      3,
+      4,
+      9,
+      18,
+      22,
+      24,
+      38,
+      39,
+      40
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "announcements",
+    "classification": "Partially implemented",
+    "routes": [],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [
+      11,
+      12,
+      13,
+      14
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "approval-history",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/approval-history"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "approvals",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/approvals/chairman",
+      "POST /api/approvals/chairman/initiate"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/ChairmanApprovals.tsx",
+      "frontend/src/modules/VicePrincipalAcademicApprovals.tsx"
+    ],
+    "test_candidates": [
+      "frontend/tests/principal-hod-approvals.cjs"
+    ],
+    "offices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      15,
+      16,
+      17,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      40,
+      41,
+      42,
+      43
+    ],
+    "actions": {
+      "view": "view",
+      "approve": "approve",
+      "reject": "reject"
+    },
+    "domain_models": [
+      "NOT_ALLOWED"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "assessments",
+    "classification": "Implemented but unverified",
+    "routes": [],
+    "frontend_candidates": [
+      "frontend/src/personas/FacultyAssessments.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [
+      11,
+      12,
+      13,
+      14
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "assets",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/assets"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/Assets.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [
+      4,
+      7,
+      26,
+      27,
+      28,
+      29,
+      33,
+      34
+    ],
+    "actions": {
+      "view": "view",
+      "add": "create",
+      "retire": "edit"
+    },
+    "domain_models": [
+      "Asset"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "assignments",
+    "classification": "Partially implemented",
+    "routes": [],
+    "frontend_candidates": [],
+    "test_candidates": [
+      "backend/tests/test_assignment_submission.py"
+    ],
+    "offices": [
+      11,
+      12,
+      13,
+      14
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "attendance",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/attendance/sections",
+      "GET /api/attendance/roster/{section_id}",
+      "POST /api/attendance/mark",
+      "POST /api/attendance/corrections",
+      "GET /api/attendance/corrections",
+      "PUT /api/attendance/corrections/{correction_id}",
+      "POST /api/attendance/corrections/{correction_id}/resubmit",
+      "POST /api/attendance/condonation",
+      "POST /api/attendance/corrections/{correction_id}/decide"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/Attendance.tsx",
+      "frontend/src/personas/FacultyAttendance.tsx",
+      "frontend/src/personas/FacultyAttendanceCorrections.tsx"
+    ],
+    "test_candidates": [
+      "backend/tests/test_attendance_corrections.py"
+    ],
+    "offices": [
+      4,
+      5,
+      10,
+      11,
+      12,
+      13,
+      14,
+      17,
+      36
+    ],
+    "actions": {
+      "view": "view",
+      "mark": "create",
+      "correct": "edit"
+    },
+    "domain_models": [
+      "AttendanceCondonationRequest",
+      "AttendanceCorrectionRequest",
+      "AttendanceRecord",
+      "ClassSession",
+      "Course",
+      "Enrollment",
+      "Section",
+      "StaffMember",
+      "Student"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "audit",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/audit",
+      "GET /api/audit/verify"
+    ],
+    "frontend_candidates": [
+      "frontend/src/views/Audit.tsx"
+    ],
+    "test_candidates": [
+      "backend/tenant_tests/test_audit_concurrency.py",
+      "frontend/tests/market-audit-e2e.cjs",
+      "frontend/tests/role-navigation-live-audit.cjs",
+      "frontend/tests/workflow-demo-role-audit.cjs"
+    ],
+    "offices": [
+      39
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "auth",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "POST /api/auth/login",
+      "POST /api/auth/switch-role"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [
+      "backend/tenant_tests/test_authority_revocation.py"
+    ],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "Student"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "authz",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "POST /api/authz/check",
+      "GET /api/authz/my-permissions"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "DENY",
+      "NOT_ALLOWED"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "bop",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/bop",
+      "POST /api/bop",
+      "PUT /api/bop/{plan_id}",
+      "POST /api/bop/{plan_id}/submit",
+      "POST /api/bop/{plan_id}/resubmit"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "calendar",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/calendar",
+      "POST /api/calendar",
+      "PUT /api/calendar/{event_id}",
+      "DELETE /api/calendar/{event_id}"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/AcademicCalendar.tsx",
+      "frontend/src/modules/Calendar.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {
+      "view": "view",
+      "create": "create",
+      "edit": "edit",
+      "delete": "delete"
+    },
+    "domain_models": [
+      "AcademicCalendarEntry",
+      "Announcement",
+      "BookLoan",
+      "CalendarEvent",
+      "FeeInvoice",
+      "PlacementDrive"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "campus",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/campus/risks"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/CampusHeadPortal.tsx",
+      "frontend/src/modules/ViceChairmanCampusReports.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "campus-leadership",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/campus-leadership"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "Department",
+      "StaffMember"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "campus-reports",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/campus-reports",
+      "GET /api/campus-reports/{report_id}",
+      "POST /api/campus-reports",
+      "PATCH /api/campus-reports/{report_id}",
+      "POST /api/campus-reports/{report_id}/submit"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "CampusReport",
+      "CampusReportSnapshot"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "catalog",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/catalog"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "compliance-requirements",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/compliance-requirements",
+      "GET /api/compliance-requirements/{requirement_id}"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "ComplianceRequirement"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "course_materials",
+    "classification": "Implemented but unverified",
+    "routes": [],
+    "frontend_candidates": [
+      "frontend/src/personas/CourseMaterials.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [
+      11,
+      12,
+      13,
+      14
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "curriculum",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/curriculum/proposals",
+      "GET /api/curriculum/proposals/{proposal_id}",
+      "POST /api/curriculum/proposals",
+      "POST /api/curriculum/proposals/{proposal_id}/submit",
+      "POST /api/curriculum/proposals/{proposal_id}/decision/{decision}",
+      "POST /api/curriculum/proposals/{proposal_id}/materialize"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/AcademicCoordinatorCurriculumExecution.tsx",
+      "frontend/src/modules/Curriculum.tsx"
+    ],
+    "test_candidates": [
+      "frontend/tests/curriculum-conflict-feedback.cjs"
+    ],
+    "offices": [
+      36,
+      41
+    ],
+    "actions": {},
+    "domain_models": [
+      "AcademicProposal",
+      "AcademicProposalVersion",
+      "Course",
+      "CurriculumVersion",
+      "Department",
+      "Program"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "dashboard",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/dashboard"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/DeanAcademicsDashboard.tsx",
+      "frontend/src/modules/DirectorAdmissionsDashboard.tsx",
+      "frontend/src/modules/PrincipalDashboard.tsx",
+      "frontend/src/views/Dashboard.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "delegation",
+    "classification": "Implemented but unverified",
+    "routes": [],
+    "frontend_candidates": [
+      "frontend/src/modules/ChairmanDelegation.tsx",
+      "frontend/src/views/Delegations.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "delegations",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "POST /api/delegations",
+      "GET /api/delegations",
+      "POST /api/delegations/{did}/revoke",
+      "GET /api/delegations/chairman",
+      "POST /api/delegations/chairman"
+    ],
+    "frontend_candidates": [
+      "frontend/src/views/Delegations.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "NOT_ALLOWED"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "digital_id",
+    "classification": "Implemented but unverified",
+    "routes": [],
+    "frontend_candidates": [
+      "frontend/src/personas/FacultyDigitalId.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [
+      11,
+      12,
+      13,
+      14
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "directory",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/directory/offices",
+      "GET /api/directory/office/{n}",
+      "GET /api/directory/roles"
+    ],
+    "frontend_candidates": [
+      "frontend/src/views/Directory.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "discipline",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "POST /api/discipline/{complaint_id}/submit"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "Complaint",
+      "Student"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "escalations",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/escalations",
+      "POST /api/escalations",
+      "POST /api/escalations/{escalation_id}/resubmit"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "EscalationEvent",
+      "EscalationRecord",
+      "RiskRecord"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "examinations",
+    "classification": "Implemented but unverified",
+    "routes": [],
+    "frontend_candidates": [
+      "frontend/src/modules/Examinations.tsx",
+      "frontend/src/modules/PrincipalExaminations.tsx",
+      "frontend/src/personas/FacultyExaminations.tsx"
+    ],
+    "test_candidates": [
+      "backend/tests/test_student_examinations.py"
+    ],
+    "offices": [
+      4,
+      5,
+      6,
+      10,
+      11,
+      12,
+      13,
+      14,
+      16,
+      36
+    ],
+    "actions": {
+      "view": "view",
+      "enter_marks": "create",
+      "moderate": "verify",
+      "publish_result": "publish",
+      "lock": "lock",
+      "create_assessment": "create",
+      "edit_assessment": "edit",
+      "publish_marks": "publish",
+      "manage_timetable": "edit"
+    },
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "exams",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/exams/sections/{section_id}/oversight",
+      "GET /api/exams/sections",
+      "GET /api/exams/assessments/{section_id}",
+      "POST /api/exams/assessments",
+      "PUT /api/exams/assessments/{assessment_id}",
+      "POST /api/exams/marks",
+      "POST /api/exams/marks/publish",
+      "POST /api/exams/publish",
+      "GET /api/exams/timetable/{section_id}",
+      "POST /api/exams/timetable",
+      "PUT /api/exams/timetable/{schedule_id}",
+      "POST /api/exams/marks/submit",
+      "GET /api/exams/marks/submissions",
+      "POST /api/exams/marks/submissions/{assessment_id}/decide"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "Assessment",
+      "Course",
+      "Department",
+      "Enrollment",
+      "ExamScheduleEntry",
+      "Mark",
+      "ResultSheet",
+      "Student"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "faculty",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/faculty/assignments",
+      "POST /api/faculty/assignments",
+      "PUT /api/faculty/assignments/{assignment_id}",
+      "GET /api/faculty/assignments/{assignment_id}/submissions",
+      "POST /api/faculty/assignment-submissions/{submission_id}/evaluate",
+      "GET /api/faculty/class-sessions",
+      "POST /api/faculty/class-sessions/{session_id}/check-in",
+      "POST /api/faculty/class-sessions/{session_id}/finalize-attendance",
+      "GET /api/faculty/leave-requests",
+      "POST /api/faculty/leave-requests",
+      "PUT /api/faculty/leave-requests/{leave_id}",
+      "POST /api/faculty/leave-requests/{leave_id}/cancel",
+      "POST /api/faculty/leave-requests/{leave_id}/decide",
+      "GET /api/faculty/research/projects",
+      "GET /api/faculty/research/projects/{project_id}",
+      "POST /api/faculty/research/projects",
+      "PUT /api/faculty/research/projects/{project_id}",
+      "POST /api/faculty/research/projects/{project_id}/start",
+      "POST /api/faculty/research/projects/{project_id}/progress",
+      "POST /api/faculty/research/projects/{project_id}/milestones",
+      "POST /api/faculty/research/projects/{project_id}/milestones/{milestone_id}/complete",
+      "POST /api/faculty/research/projects/{project_id}/complete",
+      "GET /api/faculty/research/publications",
+      "POST /api/faculty/research/publications",
+      "PUT /api/faculty/research/publications/{publication_id}",
+      "POST /api/faculty/research/publications/{publication_id}/publish"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/FacultyLeaveReviews.tsx",
+      "frontend/src/modules/FacultyStaff.tsx",
+      "frontend/src/personas/FacultyAssessments.tsx",
+      "frontend/src/personas/FacultyAttendance.tsx",
+      "frontend/src/personas/FacultyAttendanceCorrections.tsx",
+      "frontend/src/personas/FacultyCommunication.tsx",
+      "frontend/src/personas/FacultyConditionalViews.tsx",
+      "frontend/src/personas/FacultyCourseOfferings.tsx",
+      "frontend/src/personas/FacultyCourses.tsx",
+      "frontend/src/personas/FacultyDigitalId.tsx",
+      "frontend/src/personas/FacultyExaminations.tsx",
+      "frontend/src/personas/FacultyHome.tsx",
+      "frontend/src/personas/FacultyLeave.tsx",
+      "frontend/src/personas/FacultyMarks.tsx",
+      "frontend/src/personas/FacultyMentoring.tsx",
+      "frontend/src/personas/FacultyPayroll.tsx",
+      "frontend/src/personas/FacultyProfile.tsx",
+      "frontend/src/personas/FacultySchedule.tsx",
+      "frontend/src/personas/FacultySections.tsx",
+      "frontend/src/personas/FacultyStudents.tsx"
+    ],
+    "test_candidates": [
+      "backend/tests/test_faculty_leave.py"
+    ],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "Assignment",
+      "AssignmentEvaluation",
+      "AssignmentSubmission",
+      "AttendanceRecord",
+      "Enrollment",
+      "LeaveRequest",
+      "ResearchMilestone",
+      "ResearchProgress",
+      "ResearchProject",
+      "ResearchPublication",
+      "Student",
+      "TimetableEntry"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "faculty-staff",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/faculty-staff",
+      "GET /api/faculty-staff/{staff_id}"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "Department",
+      "Enrollment",
+      "LeaveRequest",
+      "Section",
+      "StaffMember"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "fee-structures",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/fee-structures",
+      "GET /api/fee-structures/{structure_id}",
+      "GET /api/fee-structures/{structure_id}/affected-students",
+      "GET /api/fee-structures/{structure_id}/impact-preview",
+      "POST /api/fee-structures",
+      "PUT /api/fee-structures/{structure_id}",
+      "POST /api/fee-structures/{structure_id}/submit",
+      "POST /api/fee-structures/{structure_id}/publish"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "Campus",
+      "FeeInvoice",
+      "FeeStructure",
+      "FeeStructureLine",
+      "Student"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "fees",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/fees/reference-data",
+      "POST /api/fees/reference-data/sync",
+      "GET /api/fees/heads",
+      "POST /api/fees/heads",
+      "PUT /api/fees/heads/{head_id}",
+      "PATCH /api/fees/heads/{head_id}/status"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [
+      "backend/tests/test_fee_setup.py"
+    ],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "AcademicCalendarEntry",
+      "AcademicYear",
+      "AdmissionCycle",
+      "Batch",
+      "Campus",
+      "Course",
+      "CourseOffering",
+      "FeeHead",
+      "Program",
+      "Semester",
+      "Student",
+      "StudentType"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "finance",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/finance/invoices",
+      "GET /api/finance/budget",
+      "POST /api/finance/payment",
+      "POST /api/finance/condonation-invoice",
+      "GET /api/finance/invoices/{invoice_id}/receipt.pdf",
+      "GET /api/finance/payments/pending",
+      "POST /api/finance/payments/{payment_id}/clear",
+      "POST /api/finance/invoices/{invoice_id}/review",
+      "GET /api/finance/adjustments",
+      "POST /api/finance/adjustments",
+      "GET /api/finance/reconciliations",
+      "POST /api/finance/reconciliations",
+      "GET /api/finance/refunds",
+      "GET /api/finance/waiver-requests",
+      "POST /api/finance/waiver-requests",
+      "POST /api/finance/waiver-requests/{waiver_id}/execute",
+      "POST /api/finance/waiver-requests/{waiver_id}/resubmit",
+      "POST /api/finance/refunds",
+      "POST /api/finance/refunds/{refund_id}/decision",
+      "POST /api/finance/refunds/{refund_id}/execute",
+      "GET /api/finance/vendor-payments",
+      "POST /api/finance/vendor-payments",
+      "POST /api/finance/vendor-payments/{vendor_payment_id}/approve",
+      "POST /api/finance/vendor-payments/{vendor_payment_id}/pay",
+      "GET /api/finance/day-closes",
+      "POST /api/finance/day-close",
+      "POST /api/finance/waive"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/Finance.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [
+      1,
+      2,
+      3,
+      4,
+      7,
+      22,
+      23,
+      36,
+      37,
+      39,
+      40
+    ],
+    "actions": {
+      "view": "view",
+      "create_invoice": "create",
+      "record_payment": "create",
+      "waive": "approve",
+      "approve_budget": "approve"
+    },
+    "domain_models": [
+      "AttendanceCondonationRequest",
+      "BudgetLine",
+      "FeeChallan",
+      "FeeInvoice",
+      "FeeWaiverRequest",
+      "FinanceAdjustment",
+      "FinanceDayClose",
+      "FinanceInvoiceReview",
+      "FinanceReconciliation",
+      "FinanceRefund",
+      "Payment",
+      "PaymentProof",
+      "Student",
+      "VendorPayment"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "frontdesk",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/frontdesk/dashboard",
+      "GET /api/frontdesk/visitors",
+      "POST /api/frontdesk/visitors",
+      "PUT /api/frontdesk/visitors/{id}",
+      "POST /api/frontdesk/visitors/{id}/status",
+      "DELETE /api/frontdesk/visitors/{id}",
+      "GET /api/frontdesk/visitors/history",
+      "POST /api/frontdesk/visitors/{id}/host-decision",
+      "POST /api/frontdesk/visitors/{id}/security",
+      "GET /api/frontdesk/passes/{pass_number}/validate",
+      "POST /api/frontdesk/passes/{pass_number}/scan",
+      "GET /api/frontdesk/reports",
+      "GET /api/frontdesk/visitors/{id}/qr",
+      "GET /api/frontdesk/appointments",
+      "POST /api/frontdesk/appointments",
+      "POST /api/frontdesk/appointments/{id}/status",
+      "GET /api/frontdesk/tickets",
+      "POST /api/frontdesk/tickets",
+      "POST /api/frontdesk/tickets/{id}/update",
+      "GET /api/frontdesk/calls",
+      "POST /api/frontdesk/calls",
+      "GET /api/frontdesk/directory",
+      "GET /api/frontdesk/employees",
+      "GET /api/frontdesk/delegations"
+    ],
+    "frontend_candidates": [
+      "frontend/src/frontdesk/FrontDeskWorkspace.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "frontdesk_appointments",
+    "classification": "Partially implemented",
+    "routes": [],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [
+      35
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "frontdesk_calls",
+    "classification": "Partially implemented",
+    "routes": [],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [
+      35
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "frontdesk_dashboard",
+    "classification": "Partially implemented",
+    "routes": [],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [
+      35
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "frontdesk_delegations",
+    "classification": "Partially implemented",
+    "routes": [],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [
+      35
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "frontdesk_directory",
+    "classification": "Partially implemented",
+    "routes": [],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [
+      35
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "frontdesk_helpdesk",
+    "classification": "Partially implemented",
+    "routes": [],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [
+      35
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "frontdesk_verify",
+    "classification": "Partially implemented",
+    "routes": [],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [
+      35
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "frontdesk_visitors",
+    "classification": "Partially implemented",
+    "routes": [],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [
+      35
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "governance",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/governance",
+      "PUT /api/governance/{semester_key}"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/CommitteeGovernance.tsx",
+      "frontend/src/modules/Governance.tsx"
+    ],
+    "test_candidates": [
+      "backend/tests/test_dean_governance_contract.py",
+      "backend/tests/test_phase2_5_governance_completion.py"
+    ],
+    "offices": [
+      1,
+      2,
+      40
+    ],
+    "actions": {
+      "view": "view",
+      "publish_policy": "publish",
+      "edit_dashboard": "edit"
+    },
+    "domain_models": [
+      "GovernanceComplianceMetric",
+      "GovernancePerformanceMetric"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "grievance",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/grievance",
+      "POST /api/grievance",
+      "POST /api/grievance/resolve"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/Grievance.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [
+      4,
+      8,
+      20,
+      21,
+      36
+    ],
+    "actions": {
+      "view": "view",
+      "raise": "create",
+      "resolve": "edit",
+      "investigate": "verify"
+    },
+    "domain_models": [
+      "Complaint"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "health",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/health"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "hostel",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/hostel",
+      "POST /api/hostel/allocate/{alloc_id}"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/Hostel.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [
+      4,
+      8,
+      30,
+      36
+    ],
+    "actions": {
+      "view": "view",
+      "allocate": "approve",
+      "add_room": "create"
+    },
+    "domain_models": [
+      "AdmissionServiceRequest",
+      "HostelAllocation",
+      "HostelRoom"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "hr",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/hr/leave",
+      "GET /api/hr/jobs",
+      "POST /api/hr/leave/decide"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/HR.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [
+      1,
+      3,
+      4,
+      7,
+      10,
+      23,
+      24,
+      25,
+      26,
+      40
+    ],
+    "actions": {
+      "view": "view",
+      "post_job": "create",
+      "approve_leave": "approve",
+      "reject_leave": "reject"
+    },
+    "domain_models": [
+      "JobPosting",
+      "LeaveRequest",
+      "StaffMember"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "institutes",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/institutes",
+      "GET /api/institutes/workspace-options",
+      "POST /api/institutes/workspace-options/{institute_id}/switch",
+      "GET /api/institutes/email-status",
+      "POST /api/institutes",
+      "POST /api/institutes/{institute_id}/retry",
+      "POST /api/institutes/{institute_id}/open-workspace",
+      "GET /api/institutes/{institute_id}/employees",
+      "GET /api/institutes/{institute_id}/departments",
+      "POST /api/institutes/{institute_id}/departments",
+      "PUT /api/institutes/{institute_id}/departments/{department_id}",
+      "DELETE /api/institutes/{institute_id}/departments/{department_id}",
+      "POST /api/institutes/{institute_id}/departments/{department_id}/reassign-hod",
+      "POST /api/institutes/{institute_id}/retry-email",
+      "POST /api/institutes/{institute_id}/employees",
+      "GET /api/institutes/faculty-onboarding/options",
+      "POST /api/institutes/faculty-onboarding",
+      "GET /api/institutes/faculty-onboarding/{employee_id}",
+      "GET /api/institutes/faculty-onboarding/{employee_id}/documents/{document_id}",
+      "PUT /api/institutes/{institute_id}/employees/{employee_id}",
+      "DELETE /api/institutes/{institute_id}/employees/{employee_id}"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/Institutes.tsx"
+    ],
+    "test_candidates": [
+      "backend/tenant_tests/test_institutes.py"
+    ],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "Department",
+      "FacultyDocument",
+      "FacultyRegistration",
+      "StaffMember"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "integrations",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/integrations",
+      "POST /api/integrations/toggle",
+      "POST /api/integrations/sync"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/Integrations.tsx"
+    ],
+    "test_candidates": [
+      "backend/tenant_tests/test_integration_state.py"
+    ],
+    "offices": [
+      1,
+      27,
+      28
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "jobs",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "POST /api/jobs",
+      "GET /api/jobs"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "leave",
+    "classification": "Implemented but unverified",
+    "routes": [],
+    "frontend_candidates": [
+      "frontend/src/modules/FacultyLeaveReviews.tsx",
+      "frontend/src/personas/FacultyLeave.tsx"
+    ],
+    "test_candidates": [
+      "backend/tests/test_faculty_leave.py",
+      "frontend/tests/workflow-demo-leave-e2e.cjs"
+    ],
+    "offices": [
+      11,
+      12,
+      13,
+      14
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "library",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/library/books",
+      "POST /api/library/books",
+      "GET /api/library/loans",
+      "POST /api/library/issue",
+      "POST /api/library/return/{loan_id}"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/Library.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [
+      19,
+      36
+    ],
+    "actions": {
+      "view": "view",
+      "add_book": "create",
+      "issue": "create",
+      "return": "edit"
+    },
+    "domain_models": [
+      "Book",
+      "BookLoan",
+      "Student"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "marks_entry",
+    "classification": "Partially implemented",
+    "routes": [],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [
+      11,
+      12,
+      13,
+      14
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "matrices",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/matrices/rbac",
+      "GET /api/matrices/approval",
+      "GET /api/matrices/scope"
+    ],
+    "frontend_candidates": [
+      "frontend/src/views/Matrices.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "SCOPE_LEVELS"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "me",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/me"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/AcademicCoordinatorCurriculumExecution.tsx",
+      "frontend/src/modules/AcademicCoordinatorTimetable.tsx",
+      "frontend/src/modules/DeanDepartments.tsx",
+      "frontend/src/modules/HodTimetableReview.tsx",
+      "frontend/src/modules/Placements.tsx",
+      "frontend/src/modules/PrincipalRecruitment.tsx",
+      "frontend/src/modules/Procurement.tsx",
+      "frontend/src/modules/TimetableChanges.tsx",
+      "frontend/src/personas/AssignmentViews.tsx",
+      "frontend/src/personas/AssociateProfessorHome.tsx",
+      "frontend/src/personas/FacultyAssessments.tsx",
+      "frontend/src/personas/FacultyHome.tsx",
+      "frontend/src/personas/FacultyMentoring.tsx",
+      "frontend/src/personas/ParentHome.tsx",
+      "frontend/src/personas/StudentHome.tsx"
+    ],
+    "test_candidates": [
+      "backend/tenant_tests/test_admissions_eligibility_resume.py",
+      "backend/tenant_tests/test_admissions_merit_superadmin.py",
+      "backend/tenant_tests/test_department_head_resolution.py",
+      "backend/tenant_tests/test_placement_eligibility.py",
+      "backend/tests/test_assignment_submission.py",
+      "backend/tests/test_mentoring_cases.py",
+      "frontend/tests/institute-management-e2e.cjs"
+    ],
+    "offices": [],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "mentoring",
+    "classification": "Implemented but unverified",
+    "routes": [],
+    "frontend_candidates": [
+      "frontend/src/personas/FacultyMentoring.tsx"
+    ],
+    "test_candidates": [
+      "backend/tests/test_mentoring_cases.py"
+    ],
+    "offices": [
+      11,
+      12,
+      13
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "messages",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/messages",
+      "POST /api/messages",
+      "DELETE /api/messages/{message_id}"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [
+      11,
+      12,
+      13,
+      14
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "my_schedule",
+    "classification": "Implemented but unverified",
+    "routes": [],
+    "frontend_candidates": [
+      "frontend/src/modules/MySchedule.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [
+      4,
+      11,
+      12,
+      13,
+      14
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "notifications",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/notifications",
+      "POST /api/notifications/{nid}/read"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "overview",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/overview",
+      "GET /api/overview/principal",
+      "GET /api/overview/chairman",
+      "GET /api/overview/chairman/outstanding-fees"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/ChairmanOverview.tsx",
+      "frontend/src/modules/Overview.tsx",
+      "frontend/src/modules/PrincipalOverview.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "AcademicCalendarEntry",
+      "Accreditation",
+      "Application",
+      "Assessment",
+      "Asset",
+      "AttendanceRecord",
+      "Book",
+      "Complaint",
+      "Course",
+      "Department",
+      "FeeInvoice",
+      "FinancialEntry",
+      "InstitutionSnapshot",
+      "LeaveRequest",
+      "Mark",
+      "OutstandingFeeSnapshot",
+      "Partner",
+      "PlacementDrive",
+      "Program",
+      "ResearchProject",
+      "ResultSheet",
+      "School",
+      "Section",
+      "StaffMember",
+      "Student"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "payroll",
+    "classification": "Implemented but unverified",
+    "routes": [],
+    "frontend_candidates": [
+      "frontend/src/modules/PayrollPanel.tsx",
+      "frontend/src/personas/FacultyPayroll.tsx"
+    ],
+    "test_candidates": [
+      "backend/tenant_tests/test_payroll_registration.py",
+      "frontend/tests/payroll-live-click.cjs",
+      "frontend/tests/payroll-workflow-ui.cjs"
+    ],
+    "offices": [
+      11,
+      12,
+      13,
+      14
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "placements",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/placements",
+      "POST /api/placements"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/Placements.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [
+      18,
+      36,
+      38
+    ],
+    "actions": {
+      "view": "view",
+      "add_drive": "create"
+    },
+    "domain_models": [
+      "PlacementDrive",
+      "Student"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "portal",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/portal/faculty/class-sessions",
+      "POST /api/portal/faculty/class-sessions/{session_id}/check-in",
+      "POST /api/portal/faculty/class-sessions/{session_id}/complete",
+      "GET /api/portal/faculty/self-check-in",
+      "POST /api/portal/faculty/self-check-in",
+      "GET /api/portal/faculty/digital-id",
+      "GET /api/portal/student/assignments",
+      "GET /api/portal/student/assignments/{assignment_id}",
+      "POST /api/portal/student/assignments/{assignment_id}/submit",
+      "GET /api/portal/faculty/materials",
+      "GET /api/portal/faculty/assessment/{assessment_id}/marks",
+      "POST /api/portal/faculty/materials",
+      "GET /api/portal/student/materials",
+      "GET /api/portal/faculty/mentees",
+      "GET /api/portal/faculty/mentees/{student_id}",
+      "GET /api/portal/faculty/announcements",
+      "GET /api/portal/faculty/mentoring-cases",
+      "GET /api/portal/faculty/mentoring-cases/{case_id}",
+      "POST /api/portal/faculty/mentees/{student_id}/mentoring-cases",
+      "PUT /api/portal/faculty/mentoring-cases/{case_id}",
+      "POST /api/portal/faculty/mentoring-cases/{case_id}/notes",
+      "POST /api/portal/faculty/mentoring-cases/{case_id}/follow-ups",
+      "POST /api/portal/faculty/mentoring-cases/{case_id}/follow-ups/{follow_up_id}/complete",
+      "POST /api/portal/faculty/mentoring-cases/{case_id}/refer",
+      "POST /api/portal/faculty/mentoring-cases/{case_id}/close",
+      "GET /api/portal/faculty/academic-risk",
+      "GET /api/portal/faculty/course-coordination",
+      "GET /api/portal/faculty/course-registrations",
+      "POST /api/portal/faculty/course-registrations/{enrollment_id}/escalate",
+      "POST /api/portal/student/fees/challans",
+      "GET /api/portal/student/fees/challans/{challan_id}/pdf",
+      "GET /api/portal/student/fees/challans",
+      "POST /api/portal/student/fees/offline-proofs",
+      "GET /api/portal/whoami",
+      "GET /api/portal/student/home",
+      "GET /api/portal/student/courses",
+      "GET /api/portal/student/curriculum-execution",
+      "PUT /api/portal/student/courses/{section_id}/view",
+      "GET /api/portal/student/attendance",
+      "GET /api/portal/student/results",
+      "GET /api/portal/student/examinations",
+      "GET /api/portal/student/scores",
+      "POST /api/portal/student/fees/razorpay/order",
+      "POST /api/portal/student/fees/razorpay/verify",
+      "GET /api/portal/student/fees/invoices/{invoice_id}/receipt.pdf",
+      "GET /api/portal/student/fees",
+      "GET /api/portal/student/digital-id",
+      "GET /api/portal/student/today-classes",
+      "GET /api/portal/student/tasks",
+      "GET /api/portal/student/upcoming-assessments",
+      "GET /api/portal/student/announcements",
+      "GET /api/portal/student/calendar",
+      "POST /api/portal/student/calendar/personal",
+      "PUT /api/portal/student/calendar/personal/{event_id}",
+      "DELETE /api/portal/student/calendar/personal/{event_id}",
+      "GET /api/portal/student/library-loans",
+      "GET /api/portal/payroll/runs",
+      "POST /api/portal/payroll/runs",
+      "GET /api/portal/payroll/runs/{run_id}",
+      "POST /api/portal/payroll/entries/{entry_id}/status",
+      "POST /api/portal/payroll/entries/{entry_id}/pay",
+      "POST /api/portal/payroll/entries/{entry_id}/reconcile",
+      "GET /api/portal/payroll/me",
+      "GET /api/portal/faculty/home",
+      "GET /api/portal/faculty/sections",
+      "GET /api/portal/faculty/profile",
+      "PUT /api/portal/faculty/profile",
+      "GET /api/portal/faculty/schedule",
+      "GET /api/portal/faculty/section/{section_id}/students",
+      "GET /api/portal/parent/home",
+      "GET /api/portal/parent/fees/invoices/{invoice_id}/receipt.pdf",
+      "POST /api/portal/parent/fees/razorpay/order",
+      "POST /api/portal/parent/fees/razorpay/verify"
+    ],
+    "frontend_candidates": [
+      "frontend/src/admissions/ApplicantPortal.tsx",
+      "frontend/src/modules/CampusHeadPortal.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "AcademicCalendarEntry",
+      "Announcement",
+      "Assessment",
+      "Assignment",
+      "AssignmentSubmission",
+      "AttendanceRecord",
+      "Book",
+      "BookLoan",
+      "ClassSession",
+      "ClassSessionCheckIn",
+      "Course",
+      "CourseMaterial",
+      "CourseOffering",
+      "Department",
+      "Enrollment",
+      "FacultyRegistration",
+      "FeeChallan",
+      "FeeInvoice",
+      "FeeStructure",
+      "LeaveRequest",
+      "Mark",
+      "MentorAssignment",
+      "MentoringCase",
+      "MentoringFollowUp",
+      "MentoringNote",
+      "Payment",
+      "PaymentProof",
+      "PayrollEmployee",
+      "PayrollEntry",
+      "PayrollPaymentPosting",
+      "PayrollRun",
+      "PayrollSalaryStructure",
+      "RazorpayOrder",
+      "ResearchProject",
+      "ResearchPublication",
+      "Section",
+      "Semester",
+      "StaffCheckIn",
+      "StaffMember",
+      "Student",
+      "StudentCalendarEvent",
+      "StudentCourseViewPreference",
+      "TimetableEntry",
+      "TimetablePlanWorkflow"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "principal",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/principal/at-risk-students",
+      "GET /api/principal/compliance-requirements",
+      "GET /api/principal/escalations"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/PrincipalAtRisk.tsx",
+      "frontend/src/modules/PrincipalCompliance.tsx",
+      "frontend/src/modules/PrincipalDashboard.tsx",
+      "frontend/src/modules/PrincipalExaminationOversight.tsx",
+      "frontend/src/modules/PrincipalExaminations.tsx",
+      "frontend/src/modules/PrincipalOverview.tsx",
+      "frontend/src/modules/PrincipalRecruitment.tsx",
+      "frontend/src/modules/VicePrincipalAcademicApprovals.tsx",
+      "frontend/src/views/PrincipalWorkflowViews.tsx"
+    ],
+    "test_candidates": [
+      "backend/tests/test_principal_handoffs.py",
+      "frontend/tests/principal-hod-approvals.cjs"
+    ],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "ComplianceRequirement",
+      "EscalationRecord",
+      "Student"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "procurement",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/procurement"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/Procurement.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [
+      4,
+      7,
+      26,
+      32,
+      33
+    ],
+    "actions": {
+      "view": "view",
+      "raise": "create",
+      "approve": "approve"
+    },
+    "domain_models": [
+      "Asset"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "program_proposals",
+    "classification": "Partially implemented",
+    "routes": [],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [
+      41
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "programs",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/programs/proposals",
+      "GET /api/programs/proposals/{proposal_id}",
+      "POST /api/programs/proposals",
+      "POST /api/programs/proposals/{proposal_id}/submit",
+      "POST /api/programs/proposals/{proposal_id}/decision/{decision}"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/DeanPrograms.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "AcademicProposal",
+      "AcademicProposalVersion",
+      "AcademicYear",
+      "Course",
+      "Department",
+      "Program",
+      "Semester",
+      "StaffMember"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "research",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/research"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/Research.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [
+      6,
+      9,
+      11,
+      12
+    ],
+    "actions": {
+      "view": "view",
+      "add": "create",
+      "approve": "approve"
+    },
+    "domain_models": [
+      "ResearchProject"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "risks",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/risks/summary",
+      "GET /api/risks",
+      "GET /api/risks/owners",
+      "GET /api/risks/{risk_id}",
+      "POST /api/risks",
+      "PATCH /api/risks/{risk_id}",
+      "POST /api/risks/{risk_id}/assign",
+      "POST /api/risks/{risk_id}/actions",
+      "POST /api/risks/{risk_id}/actions/{action_id}/complete",
+      "POST /api/risks/{risk_id}/actions/{action_id}/verify",
+      "POST /api/risks/{risk_id}/resolve",
+      "POST /api/risks/{risk_id}/close",
+      "POST /api/risks/{risk_id}/escalate"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "RiskCorrectiveAction",
+      "RiskRecord"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "rollover",
+    "classification": "Implemented but unverified",
+    "routes": [],
+    "frontend_candidates": [
+      "frontend/src/modules/AcademicRollover.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [
+      4,
+      6,
+      17,
+      22
+    ],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "scores",
+    "classification": "Partially implemented",
+    "routes": [],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [
+      36
+    ],
+    "actions": {
+      "view": "view"
+    },
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "sms",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "POST /api/sms/send"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [
+      "backend/tests/test_sms_adapter.py"
+    ],
+    "offices": [],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "specialist",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/specialist/queue",
+      "GET /api/specialist/{requirement_id}",
+      "POST /api/specialist/{requirement_id}",
+      "POST /api/specialist/{requirement_id}/update",
+      "POST /api/specialist/hr/promotions",
+      "POST /api/specialist/hr/promotions/{promotion_id}/execute",
+      "POST /api/specialist/{requirement_id}/purchase-order"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/SpecialistQueue.tsx"
+    ],
+    "test_candidates": [
+      "frontend/tests/specialist-navigation-e2e.cjs"
+    ],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "AdministrativeExecution",
+      "AdministrativeRequirement",
+      "AdministrativeTransition",
+      "FacilityWorkOrder",
+      "HRPromotionRequest",
+      "HRStaffingRequest",
+      "ITServiceRequest",
+      "ProcurementRequisition"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "stats",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/stats"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "student",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/student/registration/sections",
+      "POST /api/student/registration/sections/{section_id}/enroll"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/Students.tsx",
+      "frontend/src/modules/StudentSections.tsx",
+      "frontend/src/personas/FacultyStudents.tsx",
+      "frontend/src/personas/StudentHome.tsx",
+      "frontend/src/personas/StudentRegistration.tsx",
+      "frontend/src/personas/StudentViews.tsx"
+    ],
+    "test_candidates": [
+      "backend/tests/test_student_examinations.py",
+      "backend/tests/test_student_sections.py",
+      "backend/tests/test_student_seed_accounts.py",
+      "frontend/tests/student-section-flow.cjs"
+    ],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "Course",
+      "CourseOffering",
+      "Enrollment",
+      "Section",
+      "StaffMember",
+      "Student"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "students",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/students",
+      "GET /api/students/dashboard-summary",
+      "GET /api/students/{student_id}/profile",
+      "POST /api/students"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/Students.tsx",
+      "frontend/src/modules/StudentSections.tsx",
+      "frontend/src/personas/FacultyStudents.tsx"
+    ],
+    "test_candidates": [
+      "backend/tests/test_student_sections.py",
+      "backend/tests/test_student_seed_accounts.py"
+    ],
+    "offices": [
+      4,
+      5,
+      6,
+      8,
+      10,
+      15,
+      16,
+      18,
+      20,
+      21,
+      22,
+      23,
+      30,
+      31,
+      36,
+      37
+    ],
+    "actions": {
+      "view": "view",
+      "add": "create",
+      "edit": "edit"
+    },
+    "domain_models": [
+      "AttendanceRecord",
+      "Department",
+      "Enrollment",
+      "Mark",
+      "Program",
+      "Section",
+      "Student",
+      "StudentSubjectResult"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "transport",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/transport",
+      "POST /api/transport/routes",
+      "POST /api/transport/stops",
+      "POST /api/transport/vehicles",
+      "POST /api/transport/drivers",
+      "POST /api/transport/requests",
+      "POST /api/transport/allocations",
+      "POST /api/transport/requests/{request_id}/approve",
+      "POST /api/transport/requests/{request_id}/reject",
+      "PUT /api/transport/allocations/{allocation_id}",
+      "DELETE /api/transport/allocations/{allocation_id}",
+      "DELETE /api/transport/routes/{route_id}",
+      "PUT /api/transport/routes/{route_id}",
+      "PUT /api/transport/stops/{stop_id}",
+      "DELETE /api/transport/stops/{stop_id}",
+      "PUT /api/transport/vehicles/{vehicle_id}",
+      "DELETE /api/transport/vehicles/{vehicle_id}",
+      "PUT /api/transport/drivers/{driver_id}",
+      "DELETE /api/transport/drivers/{driver_id}",
+      "POST /api/transport/trips/start",
+      "POST /api/transport/trips/{trip_id}/end",
+      "POST /api/transport/locations",
+      "GET /api/transport/live-location/{vehicle_id}",
+      "GET /api/transport/my-allocation",
+      "GET /api/transport/driver-dashboard"
+    ],
+    "frontend_candidates": [
+      "frontend/src/modules/Transport.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [
+      4,
+      31,
+      36
+    ],
+    "actions": {
+      "view": "view",
+      "assign": "approve",
+      "add_route": "create"
+    },
+    "domain_models": [
+      "AdmissionServiceRequest",
+      "Student",
+      "TransportAllocation",
+      "TransportDriver",
+      "TransportRequest",
+      "TransportRoute",
+      "TransportStop",
+      "TransportTrip",
+      "TransportVehicle"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "vice-chairman",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/vice-chairman/campus-reports",
+      "POST /api/vice-chairman/campus-reports/{report_id}/decision"
+    ],
+    "frontend_candidates": [],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "CampusReport",
+      "CampusReportDecision",
+      "CampusReportSnapshot"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "workflows",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/workflows/processes",
+      "POST /api/workflows/start",
+      "POST /api/workflows/decide",
+      "GET /api/workflows",
+      "GET /api/workflows/{wid}"
+    ],
+    "frontend_candidates": [
+      "frontend/src/views/Workflows.tsx"
+    ],
+    "test_candidates": [
+      "backend/tests/test_workflow_stage_access.py"
+    ],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "AttendanceCorrectionRequest",
+      "NOT_ALLOWED",
+      "Student"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  },
+  {
+    "module": "workspace",
+    "classification": "Implemented but unverified",
+    "routes": [
+      "GET /api/workspace"
+    ],
+    "frontend_candidates": [
+      "frontend/src/frontdesk/FrontDeskWorkspace.tsx",
+      "frontend/src/modules/DeanAcademicWorkspaces.tsx"
+    ],
+    "test_candidates": [],
+    "offices": [],
+    "actions": {},
+    "domain_models": [
+      "PayrollEmployee",
+      "StaffMember"
+    ],
+    "limit": "Name-based screen/test candidates require manual mapping; empty candidates do not prove absence."
+  }
+]

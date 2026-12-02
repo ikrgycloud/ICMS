@@ -139,7 +139,7 @@ export default function FacultyLeave() {
     >
       {message && <p className="att-message" role="alert">{message}</p>}
       {reviewerComment && <div className="marks-draft-message"><b>{editing.status === 'returned' ? 'Return Reason' : 'Reviewer Comment'}</b><p>{reviewerComment}</p></div>}
-      <div className="form-row"><label>Leave Type</label><select className="select" disabled={!canEdit} value={form.kind} onChange={e => setForm({ ...form, kind: e.target.value })}><option>Casual</option><option>Medical</option><option>Earned</option><option>Duty</option></select></div>
+      <div className="form-row"><label>Leave Type</label><select className="select" disabled={!canEdit} value={form.kind} onChange={e => setForm({ ...form, kind: e.target.value })}><option>Casual</option><option>Medical</option><option>Earned</option><option>Duty</option><option>Unpaid</option></select></div>
       <div className="grid-2">
         <div className="form-row"><label>From Date</label><input className="inp" disabled={!canEdit} type="date" value={form.from_date} onChange={e => setForm({ ...form, from_date: e.target.value })} /></div>
         <div className="form-row"><label>To Date</label><input className="inp" disabled={!canEdit} type="date" value={form.to_date} onChange={e => setForm({ ...form, to_date: e.target.value })} /></div>

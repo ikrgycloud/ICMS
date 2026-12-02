@@ -1,0 +1,135 @@
+ICMS Workflow Demo — access and walkthrough
+
+Open http://localhost:8081 and sign in with a username from
+workflow-demo-logins.csv. Every demo login uses password: Demo@2026!
+Institute code: INST482721F8DA. Login aliases select the institute automatically.
+This is synthetic demonstration data. These passwords are for local demo use.
+
+Super Admin: use your existing account, select ICMS Workflow Demo, and open
+its full institute workspace. Existing institutes were not populated or reset.
+The prior Super Admin navigation removals remain in place; actual operational
+roles retain their own authorized navigation.
+
+Primary logins:
+  demo-chairman                   Chairman
+  demo-vice-chairman              Vice Chairman
+  demo-campus-head                Campus Head
+  demo-principal                  Principal
+  demo-vice-principal             Vice Principal
+  demo-dean-academics             Dean Academics
+  demo-dean-administration        Dean Administration
+  demo-dean-student-affairs       Dean Student Affairs
+  demo-dean-rd-iqac               Dean R&D / IQAC
+  demo-hod                        CSE Department Head
+  demo-academic-coordinator       CSE Academic Coordinator
+  demo-program-coordinator        Program Coordinator
+  demo-academic-office            Academic Office
+  demo-timetable-coordinator      Timetable Coordinator
+  demo-professor                 CSE Professor
+  demo-associate-professor        CSE Associate Professor
+  demo-assistant-professor        CSE Assistant Professor
+  demo-lecturer                   CSE Lecturer
+  demo-hr-manager                 HR Manager
+  demo-hr-executive               HR Executive
+  demo-finance-manager            Finance Manager
+  demo-accounts                   Accountant
+  demo-admissions                 Admission Officer
+  demo-exam-controller            Examination Controller
+  demo-librarian                  Library Officer
+  demo-placement                  Placement Officer
+  demo-hostel-warden              Hostel Warden
+  demo-transport                  Transport Officer
+  demo-purchase                   Purchase Officer
+  demo-store                      Store Manager
+  demo-front-office               Front Office Manager
+  demo-student-0001               CSE first-semester Student
+  demo-parent                     Parent of demo-student-0001
+
+Department heads and coordinators for ECE, MEC, CIV, EEE, MAT, MGT and HSS
+use the department suffix, for example demo-hod-ece and
+demo-academic-coordinator-ece. All 1,716 logins are in the CSV, including
+additional faculty, students, security, maintenance, IT and governance roles.
+
+Academic flow:
+Academic Coordinator sees courses, offerings, sections and term calendar.
+HOD sees only the assigned department and supplies department requirements.
+Dean reviews academic calendars, faculty allocations and timetable readiness.
+Vice Principal performs the operational approval stage.
+Published timetable entries and active teaching allocations feed faculty
+sections, sessions, student attendance and marks. Student logins have real
+enrollment links to four sections in their semester, not separate mock pages.
+The demo includes pending calendars and timetable plans as well as published
+records, so reviewers can act without first creating a new submission.
+
+Leave and payroll flow:
+Professor > Leave & Requests > Request Leave. Choose Unpaid for loss-of-pay.
+HOD > Approvals > Faculty leave reviews > Review leave > Approve leave.
+Vice Principal > Approvals > Faculty leave reviews > Approve leave.
+Principal > My Approvals > Faculty leave reviews > Approve leave.
+The employee can see the final approved leave in their portal.
+HR Manager > Human Resources > Payroll > Generate monthly payroll (2026-11).
+Accountant > Finance > Payroll payments > View sees the same salary entries
+and approved unpaid-leave deductions. The employee sees them in Payroll.
+The leave-to-payroll flow was exercised through the live browser.
+
+Payments and services:
+Fee invoices and historical demo payments are synthetic ledger entries marked
+DEMO-NO-MONEY; they do not represent actual collections. The new institute is
+not bound to the existing RazorpayX funding account, which remains ICMS-2.
+Demo salary beneficiaries are marked test-only and cannot be paid with live
+keys. No payouts were submitted while creating or checking this institute.
+Do not change the funding-account institute binding just to view demo data.
+
+Library has 200 books and 100 linked loans. Hostel has 100 rooms and 400
+allocations. Transport has 10 routes and 400 allocations. Front Office has
+60 visitors, appointments, tickets and call records. There are also 80
+grievance/discipline cases, 80 purchase requisitions, 240 admissions,
+12 placement drives, assets, research projects and budgets.
+
+Verification:
+workflow-demo-role-audit.json records browser login and navigation findings
+for one representative of every role. It is a screen/navigation audit, not
+proof that every possible mutation in every module was executed.
+workflow-demo-leave-e2e.json records the browser leave and payroll handoff.
+workflow-demo-summary.json contains record counts and institute identity.
+
+Reprovisioning:
+backend/provision_workflow_demo.py --apply creates/resumes this dedicated
+demo institute explicitly. It is not part of normal startup and refuses
+production mode. Its completion markers preserve changes made during demos.
+
+
+Student section workflow (multiple subjects and teachers)
+-------------------------------------------------------
+After the department, Principal-approved HOD, program, and effective curriculum
+are ready:
+
+1. Academic Coordinator: create the semester's Course Offerings. Use the same
+   program, academic year (for example 2026-27), term, and semester throughout.
+2. HOD: open Course Offerings and submit requirements for every subject,
+   including the number of sections and expected capacity.
+3. Academic Coordinator: open Student Sections, create Section A for that
+   program/year/term/semester, and choose Add subjects. Select several offerings
+   together. An existing matching subject class is linked without deleting it.
+4. Academic Coordinator: choose Add students. The roster is enrolled in every
+   linked subject. Subjects added later receive that roster automatically.
+   Students must be active in the same program and semester; capacity and
+   duplicate student-section membership in the same term are checked.
+5. HOD or Academic Coordinator: in Subjects & Teachers, nominate a teacher for
+   each subject and submit the allocation. Teachers must be active teaching
+   staff in the department. Register or transfer staff through HR if needed.
+6. Dean Academics: open the same Student Sections workspace, select the section,
+   and Review allocation. Approval activates the teacher's subject assignment.
+7. Academic Coordinator or Timetable Coordinator: add subject timetable slots.
+   The combined timetable rejects overlapping student-section, room, or teacher
+   bookings. Submit each slot for review.
+8. HOD -> Dean Academics -> Vice Principal: open Student Sections, select the
+   section, and review each timetable slot in order. Return requires remarks.
+9. Academic Coordinator: publish the approved slots. Published sessions become
+   available to assigned teachers and enrolled students through their existing
+   workspaces. Published schedules use the existing timetable change workflow.
+
+Use Refresh to fetch decisions made by another role. This workspace always
+fetches fresh section data rather than reusing the general screen cache.
+Existing standalone subject classes remain available in the older workspaces;
+no historical enrollments or subject classes are deleted by this feature.

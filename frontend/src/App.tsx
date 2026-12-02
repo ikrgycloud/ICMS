@@ -1,6 +1,11 @@
+import AdminReports from './modules/AdminReports'
+import MonthlyTimetable from './modules/MonthlyTimetable'
+import ExcelImportPanel from './modules/ExcelImportPanel'
+import CampusFacilities from './modules/CampusFacilities'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { HiOutlineAcademicCap, HiOutlineArchiveBox, HiOutlineArrowPathRoundedSquare, HiOutlineBanknotes, HiOutlineBookOpen, HiOutlineBriefcase, HiOutlineBuildingLibrary, HiOutlineBuildingOffice2, HiOutlineCalculator, HiOutlineCalendarDays, HiOutlineChartBarSquare, HiOutlineChatBubbleLeftRight, HiOutlineCheckBadge, HiOutlineClipboardDocumentCheck, HiOutlineClipboardDocumentList, HiOutlineCog6Tooth, HiOutlineComputerDesktop, HiOutlineCreditCard, HiOutlineDocumentChartBar, HiOutlineDocumentCheck, HiOutlineDocumentMagnifyingGlass, HiOutlineDocumentText, HiOutlineEnvelope, HiOutlineExclamationTriangle, HiOutlineFolder, HiOutlineGift, HiOutlineHome, HiOutlineIdentification, HiOutlineInbox, HiOutlineLifebuoy, HiOutlineMegaphone, HiOutlinePencilSquare, HiOutlinePresentationChartLine, HiOutlineQueueList, HiOutlineRectangleGroup, HiOutlineRocketLaunch, HiOutlineScale, HiOutlineShieldCheck, HiOutlineShoppingCart, HiOutlineSquares2X2, HiOutlineTableCells, HiOutlineTicket, HiOutlineTruck, HiOutlineUserCircle, HiOutlineUserGroup, HiOutlineUserPlus, HiOutlineUsers, HiOutlineWrenchScrewdriver } from 'react-icons/hi2'
 import { api, getUser, logout, saveSession } from './api'
+const CampusColleges = lazy(() => import('./modules/CampusColleges'))
 // Screen modules are deliberately lazy so a navigation route pays only for
 // its own code, instead of downloading every office workspace at sign-in.
 
@@ -14,6 +19,8 @@ import { ApprovalHistory, Escalations, PrincipalApprovals, PrincipalWorkflows } 
 // Large role workspaces are requested only when their route is opened. Their
 // existing UI, props, authorization checks, and workflows remain unchanged.
 const Admissions = lazy(() => import('./modules/Admissions'))
+const Institutes = lazy(() => import('./modules/Institutes'))
+const SUPER_ADMIN_OFFICE = 28
 const Finance = lazy(() => import('./modules/Finance'))
 const PrincipalFinance = lazy(() => import('./modules/Finance').then(module => ({ default: module.PrincipalFinance })))
 const DeanAcademicWorkspaces = lazy(() => import('./modules/DeanAcademicWorkspaces'))
@@ -45,6 +52,7 @@ const AcademicCoordinatorCenter = lazy(() => import('./modules/AcademicCoordinat
 const AcademicCoordinatorConflicts = lazy(() => import('./modules/AcademicCoordinatorConflicts'))
 const AcademicCoordinatorOfferings = lazy(() => import('./modules/AcademicCoordinatorOfferings'))
 const AcademicCoordinatorTimetable = lazy(() => import('./modules/AcademicCoordinatorTimetable'))
+const StudentSections = lazy(() => import('./modules/StudentSections'))
 const HodTimetableReview = lazy(() => import('./modules/HodTimetableReview'))
 const VicePrincipalAcademicApprovals = lazy(() => import('./modules/VicePrincipalAcademicApprovals'))
 const TimetableChanges = lazy(() => import('./modules/TimetableChanges'))
@@ -84,7 +92,6 @@ const StudentHome = lazy(() => import('./personas/StudentHome'))
 const StudentRegistration = lazy(() => import('./personas/StudentRegistration'))
 const FacultyCourseOfferings = lazy(() => import('./personas/FacultyCourseOfferings'))
 const FacultyHome = lazy(() => import('./personas/FacultyHome'))
-const AssociateProfessorHome = lazy(() => import('./personas/AssociateProfessorHome'))
 const FacultySchedule = lazy(() => import('./personas/FacultySchedule'))
 const FacultyProfile = lazy(() => import('./personas/FacultyProfile'))
 const FacultyExaminations = lazy(() => import('./personas/FacultyExaminations'))
@@ -106,6 +113,8 @@ const ApplicantPortal = lazy(() => import('./admissions/ApplicantPortal'))
 const DeanAdministration = lazy(() => import('./modules/DeanAdministration'))
 const SpecialistQueue = lazy(() => import('./modules/SpecialistQueue'))
 const AccountantReport = lazy(() => import('./modules/AccountantReport'))
+const PayrollPanel = lazy(() => import('./modules/PayrollPanel'))
+const FacultyLeaveReviews = lazy(() => import('./modules/FacultyLeaveReviews'))
 const PrincipalDashboard = lazy(() => import('./modules/PrincipalDashboard'))
 const ViceChairmanCampusReports = lazy(() => import('./modules/ViceChairmanCampusReports'))
 const PrincipalAtRisk = lazy(() => import('./modules/PrincipalAtRisk'))
@@ -128,6 +137,7 @@ const GROUP_ORDER = ['Workspace', 'Academics', 'Services', 'Operations', 'Platfo
 const DEAN_ACADEMICS_NAV = [
   ['Workspace', 'Overview', 'overview'],
   ['Academic Governance', 'Departments', 'dean_departments'], ['Academic Governance', 'Programs', 'dean_programs'], ['Academic Governance', 'Curriculum', 'curriculum'], ['Academic Governance', 'Courses', 'courses_subjects'], ['Academic Governance', 'Academic Committees', 'dean_committees'],
+  ['Academic Operations', 'Student Sections', 'student_sections'],
   ['Academic Operations', 'Academic Calendar', 'academic_calendar'], ['Academic Operations', 'Faculty Allocation', 'dean_allocation'], ['Academic Operations', 'Timetable Readiness', 'dean_timetable'],
   ['Academic Operations', 'Academic Rollover', 'rollover'],
   ['Academic Operations', 'Timetable Changes', 'timetable_changes'],
@@ -190,6 +200,7 @@ const PRINCIPAL_NAV = [
 ] as const
 
 const CAMPUS_HEAD_NAV = [
+  ['WORKSPACE', 'Campus & Colleges', 'campus_groups'],
   ['OVERVIEW', 'Dashboard', 'overview'],
   ['CAMPUS MANAGEMENT', 'Campus Profile', 'campus_profile'],
   ['CAMPUS MANAGEMENT', 'Branch Operational Plan', 'branch_operational_plan'],
@@ -198,6 +209,7 @@ const CAMPUS_HEAD_NAV = [
   ['CAMPUS MANAGEMENT', 'Campus Calendar', 'calendar'],
   ['PERFORMANCE', 'Campus Overview', 'campus_overview'],
   ['PERFORMANCE', 'Finance', 'finance'],
+  ['CAMPUS MANAGEMENT', 'Buildings & Rooms', 'campus_facilities'],
   ['PERFORMANCE', 'Infrastructure', 'infrastructure'],
   ['PERFORMANCE', 'Placements', 'placements'],
   ['PERFORMANCE', 'Risk & Issues', 'risk_issues'],
@@ -228,6 +240,7 @@ const COORDINATOR_NAV = [
   ['Workspace', 'Overview', 'overview'],
   ['Academic planning', 'Academic Calendar', 'academic_calendar'], ['Academic planning', 'Curriculum Execution', 'curriculum'],
   ['End-of-term operations', 'Student Progression & Rollover', 'rollover'],
+  ['scheduling', 'Student Sections', 'student_sections'],
   ['scheduling', 'Course Offerings', 'coordinator_course_offerings'], ['scheduling', 'Sections & Timetable', 'coordinator_sections'], ['scheduling', 'Faculty Allocation', 'source_allocation'], ['scheduling', 'Conflict Center', 'coordinator_conflicts'],
   ['scheduling', 'Timetable Changes', 'timetable_changes'],
   ['coordination', 'Academic Notices', 'coordinator_notices'],
@@ -282,15 +295,19 @@ const ADMISSION_MANAGER_TAB: Record<string, string> = {
 
 export default function App({ onLogout }: { onLogout: () => void }) {
   const [user, setUser] = useState<any>(getUser())
+  const [excelRevision, setExcelRevision] = useState(0)
   const [ws, setWs] = useState<any>(null)
   const [identityReady, setIdentityReady] = useState(false)
   const [view, setView] = useState(() => {
     const currentUser = getUser()
+    if (currentUser?.office_n === SUPER_ADMIN_OFFICE && currentUser?.role === 'Super Admin' && !currentUser?.institute_id) return 'institutes'
     if (currentUser?.office_n === 31) return 'transport'
+    if (currentUser?.office_n === 35) return 'frontdesk_dashboard'
     if (currentUser?.office_n === 23) return 'overview'
     return 'overview'
   })
   const [sideOpen, setSideOpen] = useState(false)
+  const [workspaceSearch, setWorkspaceSearch] = useState('')
   const [notifs, setNotifs] = useState<any>({ notifications: [], unread: 0 })
   const [approvalCount, setApprovalCount] = useState(0)
   const [showNotif, setShowNotif] = useState(false)
@@ -328,7 +345,9 @@ export default function App({ onLogout }: { onLogout: () => void }) {
       const nextUser = r.user
       setUser(nextUser)
       if (nextUser?.office_n === 31) setView('transport')
+      else if (nextUser?.office_n === 35) setView('frontdesk_dashboard')
       else if (nextUser?.office_n === 23) setView('finance')
+      else if (nextUser?.office_n === SUPER_ADMIN_OFFICE && nextUser?.role === 'Super Admin' && !nextUser?.institute_id) setView('institutes')
       else setView('overview')
 
       if ([10, 17].includes(nextUser?.office_n) && window.location.hash && window.location.hash !== '#overview') {
@@ -367,6 +386,7 @@ export default function App({ onLogout }: { onLogout: () => void }) {
     // HR module. It has its own route so that the list/profile experience is
     // retained when opened from the dashboard KPI or the Principal sidebar.
     const virtualModule =
+      ([5, 6, 10, 17, 28, 43].includes(Number(user?.office_n)) && view === 'student_sections') ||
       (user?.office_n === 4 && ['faculty_staff', 'curriculum', 'courses_subjects'].includes(view))
       // The Dean shell has role-specific destinations that intentionally reuse
       // the governed academic workspace.  They are valid routes even though
@@ -375,8 +395,10 @@ export default function App({ onLogout }: { onLogout: () => void }) {
       || ([10, 17].includes(user?.office_n) && view === 'source_allocation')
       || (user?.office_n === 10 && view === 'rollover')
       || (user?.office_n === 10 && view === 'hod_course_offerings')
+      || ((user?.office_n === 10 || (user?.role === 'Super Admin' && user?.institute_id)) && view === 'monthly_timetable')
       || (user?.office_n === 10 && view === 'hod_timetable_review')
       || (user?.office_n === 5 && view === 'vp_academic_approvals')
+      || (user?.office_n === SUPER_ADMIN_OFFICE && user?.role === 'Super Admin' && !user?.institute_id && view === 'institutes')
       || ([10, 17, 41].includes(user?.office_n) && view === 'program_proposals')
       || ([5, 6, 10, 17].includes(user?.office_n) && view === 'timetable_changes')
       || (user?.office_n === 7 && view.startsWith('administration_'))
@@ -385,6 +407,7 @@ export default function App({ onLogout }: { onLogout: () => void }) {
       || (user?.persona === 'faculty' && FACULTY_NAV.some(([, , key]) => key === view))
       || (user?.persona && !['student', 'parent', 'faculty'].includes(user.persona) && view === 'my_payroll')
       || (user?.office_n === 23 && ['finance_fees', 'finance_payments', 'finance_students', 'finance_payroll'].includes(view))
+      || (user?.office_n === SUPER_ADMIN_OFFICE && user?.role === 'Super Admin' && user?.institute_id && ['finance_payroll', 'campus_facilities', 'admin_marks', 'admin_reports'].includes(view))
       || (user?.persona === 'student' && ['assignments', 'course_materials'].includes(view))
       || view.startsWith('director_') || view.startsWith('manager_') || view.startsWith('coordinator_')
     // Finance is a student self-service destination even though students do
@@ -404,13 +427,60 @@ export default function App({ onLogout }: { onLogout: () => void }) {
       const next = await api.switchRole(role)
       saveSession(next.token, next.user)
       setUser(next.user)
-      setView(next.user?.office_n === 31 ? 'transport' : next.user?.office_n === 23 ? 'finance' : 'overview')
+      setView(next.user?.office_n === 31 ? 'transport' : next.user?.office_n === 35 ? 'frontdesk_dashboard' : next.user?.office_n === 23 ? 'finance' : 'overview')
       loadWs()
     } catch (error) {
       // Keep the current session if the switch fails.
     }
     setSwitching(false)
     setShowRoles(false)
+  }
+
+  async function openInstituteWorkspace(institute: any) {
+    if (!institute?.id || user?.role !== 'Super Admin' || user?.institute_id) return
+    try {
+      const platformToken = localStorage.getItem('icms_token')
+      const next = await api.openInstituteWorkspace(institute.id)
+      if (platformToken) localStorage.setItem('icms_platform_token', platformToken)
+      // Persist the selected institute before loading workspace data. This
+      // also clears cached platform responses, which otherwise make the UI
+      // believe the Super Admin is still outside the institute.
+      const selectedUser = { ...user, institute_id: next.institute.id, institute_name: next.institute.name }
+      saveSession(next.token, selectedUser)
+      setUser(selectedUser)
+      setView('overview')
+      loadWs()
+      loadNotifs()
+    } catch {
+      // The screen will retain the management session if the institute could
+      // not be opened (for example, if setup is not complete).
+    }
+  }
+
+  async function switchInstituteForAdmission(instituteId: string) {
+    const next = await api.switchInstituteWorkspace(instituteId)
+    const selectedUser = { ...user, institute_id: next.institute.id, institute_name: next.institute.name }
+    saveSession(next.token, selectedUser)
+    setUser(selectedUser)
+    loadWs()
+    loadNotifs()
+  }
+
+  async function returnToInstituteManagement() {
+    const platformToken = localStorage.getItem('icms_platform_token')
+    if (!platformToken || !user?.institute_id) return
+    try {
+      localStorage.setItem('icms_token', platformToken)
+      const identity = await api.me()
+      localStorage.removeItem('icms_platform_token')
+      saveSession(platformToken, identity.user)
+      setUser(identity.user)
+      setView('institutes')
+      loadWs()
+      loadNotifs()
+    } catch {
+      // Keep the active institute session when the stored platform session has expired.
+    }
   }
 
   function doLogout() {
@@ -441,8 +511,20 @@ export default function App({ onLogout }: { onLogout: () => void }) {
         }
         return { ...module, actions: module.actions || {}, ...displayMeta(user, module) }
       })
+      if (user?.office_n === SUPER_ADMIN_OFFICE && user?.role === 'Super Admin' && !user?.institute_id) {
+        return modules.filter((module: any) => ['campus_groups', 'institutes', 'institute_departments', 'institute_add_employee', 'institute_employees'].includes(module.key))
+      }
+      if (user?.office_n === SUPER_ADMIN_OFFICE && user?.role === 'Super Admin' && user?.institute_id && !modules.some((module: any) => module.key === 'campus_facilities')) {
+        modules.push({ key: 'campus_facilities', label: 'Buildings & Rooms', group: 'Campus Management', enabled: true, actions: {} })
+      }
+      if (user?.office_n === SUPER_ADMIN_OFFICE && user?.role === 'Super Admin' && user?.institute_id && !modules.some((module: any) => module.key === 'finance_payroll')) {
+        modules.push({ key: 'finance_payroll', label: 'Salary payments', group: 'Finance & Operations', enabled: true, actions: {} })
+      }
       if (user?.persona === 'student' && !modules.some((module: any) => module.key === 'finance')) {
         modules.push({ key: 'finance', label: 'Fees & Payments', group: 'Student Services', enabled: true })
+      }
+      if (user?.office_n === SUPER_ADMIN_OFFICE && user?.role === 'Super Admin' && !user?.institute_id && !modules.some((module: any) => module.key === 'institutes')) {
+        modules.unshift({ key: 'institutes', label: 'Institutes & Employees', group: 'Institute Management', enabled: true, actions: {} })
       }
       if (user?.persona === 'student' && !modules.some((module: any) => module.key === 'course_registrations')) {
         modules.push({ key: 'course_registrations', label: 'Course Registration', group: 'Academics', enabled: true })
@@ -457,6 +539,9 @@ export default function App({ onLogout }: { onLogout: () => void }) {
       if ([10, 17, 41].includes(Number(user?.office_n)) && !modules.some((module: any) => module.key === 'program_proposals')) {
         modules.push({ key: 'program_proposals', label: 'Programme Proposals', group: 'Academics', enabled: true })
       }
+      if ([5, 6, 10, 17, 43].includes(Number(user?.office_n)) || (user?.role === 'Super Admin' && user?.institute_id)) {
+        if (!modules.some((module: any) => module.key === 'student_sections')) modules.push({ key: 'student_sections', label: 'Student Sections', group: 'Academics', enabled: true })
+      }
       if ([10, 17].includes(Number(user?.office_n)) && !modules.some((module: any) => module.key === 'source_allocation')) {
         modules.push({ key: 'source_allocation', label: 'Faculty Allocation', group: 'Academics', enabled: true })
       }
@@ -464,6 +549,15 @@ export default function App({ onLogout }: { onLogout: () => void }) {
       // exclusively with the Academic Coordinator.
       if (Number(user?.office_n) === 10 && !modules.some((module: any) => module.key === 'hod_course_offerings')) {
         modules.push({ key: 'hod_course_offerings', label: 'Course Offerings', group: 'Academics', enabled: true })
+      }
+      if (user?.role === 'Super Admin' && user?.institute_id && !modules.some((module: any) => module.key === 'admin_reports')) {
+        modules.push({key:'admin_reports',label:'Reports & Downloads',group:'Institute Management',enabled:true})
+      }
+      if (user?.role === 'Super Admin' && user?.institute_id && !modules.some((module: any) => module.key === 'admin_marks')) {
+        modules.push({key:'admin_marks',label:'Marks Entry',group:'Academics',enabled:true})
+      }
+      if ((Number(user?.office_n) === 10 || (user?.role === 'Super Admin' && user?.institute_id)) && !modules.some((module: any) => module.key === 'monthly_timetable')) {
+        modules.push({ key: 'monthly_timetable', label: 'Monthly Timetable', group: 'Academics', enabled: true })
       }
       if (Number(user?.office_n) === 10 && !modules.some((module: any) => module.key === 'hod_timetable_review')) {
         modules.push({ key: 'hod_timetable_review', label: 'Sections & Timetable', group: 'Academics', enabled: true })
@@ -520,10 +614,11 @@ export default function App({ onLogout }: { onLogout: () => void }) {
     ? displayModules.filter((module: any) => !['Academics', 'Reference', 'Authority', 'Workspace'].includes(module.group))
     : displayModules
   const groups: Record<string, any[]> = {}
-  sidebarModules.forEach((module: any) => {
+  sidebarModules.filter((module: any) => !(user.role === 'Super Admin' && (['attendance', 'examinations', 'rollover', 'research', 'assignments', 'assessments', 'marks_entry', 'course_materials', 'mentoring', 'hostel', 'directory', 'matrices', 'digital_id', 'accountant_report', 'procurement', 'assets', 'leave', 'payroll', 'workflows'].includes(module.key) || String(module.key || '').startsWith('frontdesk_') || ['reference', 'reports'].includes(String(module.group || '').toLowerCase()))))
+    .filter((module: any) => !(user.role === 'Super Admin' && user.institute_id && workspaceSearch.trim()) || `${module.label} ${module.group}`.toLowerCase().includes(workspaceSearch.trim().toLowerCase())).forEach((module: any) => {
     ;(groups[module.group] = groups[module.group] || []).push(module)
   })
-  const order = chairmanShell ? CHAIRMAN_GROUP_ORDER : GROUP_ORDER
+  const order = ['Institute Management', ...(chairmanShell ? CHAIRMAN_GROUP_ORDER : GROUP_ORDER)]
   const groupKeys = [...order.filter(key => groups[key]), ...Object.keys(groups).filter(key => !order.includes(key))]
   const coordinatorGroups = COORDINATOR_NAV.reduce((out: Record<string, any[]>, [group, label, key]) => {
     ;(out[group] = out[group] || []).push({ group, label, key, enabled: true })
@@ -611,6 +706,10 @@ export default function App({ onLogout }: { onLogout: () => void }) {
           </div>
         </div>
 
+        {user.role === 'Super Admin' && user.institute_id && <button className="nav-item" type="button" onClick={returnToInstituteManagement}>← Change institute</button>}
+
+        {user.role === 'Super Admin' && user.institute_id && <div style={{ padding: '8px 14px' }}><input className="inp" aria-label="Search institute workspace" placeholder="Search departments and tools" value={workspaceSearch} onChange={event => setWorkspaceSearch(event.target.value)} /></div>}
+
         <nav className="side-nav">
           {(coordinatorShell ? coordinatorGroupKeys : deanAcademicsShell ? deanGroupKeys : deanAdministrationShell ? deanAdministrationGroupKeys : principalShell ? Object.keys(principalGroups) : facultyShell ? Object.keys(facultyGroups) : admissionsOperationsShell ? activeAdmissionsGroupKeys : groupKeys).map(group => (
             <div key={group}>
@@ -651,6 +750,7 @@ export default function App({ onLogout }: { onLogout: () => void }) {
             </button>
             <div className="crumb">
               {user.office}
+              {user.institute_name && !campusHeader && <span> · {user.institute_name}</span>}
               {campusHeader && <b> / {campusHeader}</b>}
               <b> / {current?.label}</b>
             </div>
@@ -725,6 +825,7 @@ export default function App({ onLogout }: { onLogout: () => void }) {
                         <div>
                           <div className="nt">{notif.title}</div>
                           <div className="nb">{notif.body}</div>
+                          {Number(user.office_n) === 10 && notif.title === 'Course offering requires HOD input' && <button className="btn btn-sm btn-out" type="button" onClick={() => { setShowNotif(false); go('hod_course_offerings'); api.readNotification(notif.id).then(loadNotifs).catch(() => {}) }}>Open course offerings</button>}
                           <div className="na">{new Date(notif.at).toLocaleString()}</div>
                         </div>
                       </div>
@@ -753,8 +854,9 @@ export default function App({ onLogout }: { onLogout: () => void }) {
             if (showRoles) setShowRoles(false)
           }}
         >
+          <ExcelImportPanel key={`${view}:${user.institute_id || ''}`} view={view} onComplete={() => setExcelRevision(previous => previous + 1)} />
           <Suspense fallback={<div className="center-load"><div className="spinner" /></div>}>
-            <ModuleView view={view} module={current} user={user} onChange={loadNotifs} go={setView} />
+            <ModuleView key={excelRevision} view={view} module={current} user={user} onChange={loadNotifs} go={setView} onOpenInstitute={openInstituteWorkspace} onSwitchInstitute={switchInstituteForAdmission} />
           </Suspense>
         </div>
       </div>
@@ -762,7 +864,7 @@ export default function App({ onLogout }: { onLogout: () => void }) {
   )
 }
 
-function ModuleView({ view, module, user, onChange, go }: any) {
+function ModuleView({ view, module, user, onChange, go, onOpenInstitute, onSwitchInstitute }: any) {
   const caps = module?.actions || {}
   if (user.office_n === 35) return <FrontDeskWorkspace view={view} />
   if (view.startsWith('director_')) {
@@ -772,6 +874,13 @@ function ModuleView({ view, module, user, onChange, go }: any) {
     if (ADMISSION_MANAGER_TAB[view]) return <Admissions caps={caps} initialTab={ADMISSION_MANAGER_TAB[view]} sidebarNavigation />
   }
   switch (view) {
+    case 'campus_groups':
+      return <CampusColleges />
+    case 'institutes':
+    case 'institute_departments':
+    case 'institute_add_employee':
+    case 'institute_employees':
+      return user.office_n === SUPER_ADMIN_OFFICE && user.role === 'Super Admin' && !user.institute_id ? <Institutes section={view} onOpenWorkspace={onOpenInstitute} /> : <div className="empty">Institute management is available only to Super Admin.</div>
     case 'decision_inbox':
       return [6, 10, 17].includes(Number(user.office_n)) ? <DecisionInbox user={user} /> : <div className="empty">Academic approval inbox access is available only to authorized academic roles.</div>
     case 'dean_departments':
@@ -788,7 +897,7 @@ function ModuleView({ view, module, user, onChange, go }: any) {
       if (user.office_n === 17) return <AcademicCoordinatorCenter onNavigate={go} />
       if (user.office_n === 15 && user.active_role === 'Director of Admissions') return <DirectorAdmissionsDashboard user={user} go={go} />
       if (user.persona === 'student') return <StudentHome user={user} go={go} />
-      if (user.office_n === 12) return <AssociateProfessorHome go={go} />
+      if (user.office_n === 12) return <FacultyHome user={user} go={go} />
       if (user.persona === 'faculty') return <FacultyHome user={user} go={go} />
       if (user.persona === 'parent') return <ParentHome user={user} />
       return <Overview user={user} go={go} />
@@ -805,6 +914,8 @@ function ModuleView({ view, module, user, onChange, go }: any) {
       return user.office_n === 3 ? <LeadershipTeam /> : <div className="empty">Leadership Team is not available for this role.</div>
     case 'campus_overview':
       return user.office_n === 3 ? <CampusOverview /> : <div className="empty">Campus Overview is not available for this role.</div>
+    case 'campus_facilities':
+      return (user.office_n === 3 || (user.office_n === SUPER_ADMIN_OFFICE && user.role === 'Super Admin' && user.institute_id)) ? <CampusFacilities /> : <div className="empty">Buildings &amp; Rooms is not available for this role.</div>
     case 'infrastructure':
       return user.office_n === 3 ? <InfrastructureOverview /> : <div className="empty">Infrastructure is not available for this role.</div>
     case 'risk_issues':
@@ -813,9 +924,9 @@ function ModuleView({ view, module, user, onChange, go }: any) {
       if (user.persona === 'faculty') return <FacultySchedule user={user} go={go} />
       return <MySchedule user={user} go={go} />
     case 'messages':
-      return <FacultyCommunication mode="messages" />
+      return <FacultyCommunication mode="messages" user={user} />
     case 'announcements':
-      return <AcademicNotices />
+      return <FacultyCommunication mode="announcements" user={user} />
     case 'academic_calendar':
       return <AcademicCalendar user={user} caps={caps} />
     case 'rollover':
@@ -843,7 +954,7 @@ function ModuleView({ view, module, user, onChange, go }: any) {
       if ([6, 17].includes(user.office_n)) return <DeanAcademicWorkspaces />
       if (user.persona === 'faculty') return <FacultyCourses go={go} />
       if (user.persona === 'student') return <StudentCoursesView />
-      return <Academics caps={caps} go={go} />
+      return <Academics caps={caps} go={go} user={user} />
     case 'source_allocation':
       return <DeanAcademicWorkspaces initialTab="allocation" sourceMode={user.office_n === 17} />
     case 'dean_academic_operations':
@@ -873,12 +984,16 @@ function ModuleView({ view, module, user, onChange, go }: any) {
       return <FacultyCourseOfferings />
     case 'courses_subjects':
       return <CoursesSubjects />
+    case 'student_sections':
+      return [5, 6, 10, 17, 28, 43].includes(Number(user.office_n)) ? <StudentSections user={user} go={go} /> : <div className="empty">Student sections are not available for this role.</div>
     case 'coordinator_course_offerings':
-      return <AcademicCoordinatorOfferings />
+      return <AcademicCoordinatorOfferings user={user} />
     case 'hod_course_offerings':
       return user.office_n === 10
-        ? <Academics caps={caps} go={go} initialTab="offerings" offeringWorkspace />
+        ? <Academics caps={caps} go={go} user={user} initialTab="offerings" offeringWorkspace />
         : <div className="empty">This HOD workspace is not available for this role.</div>
+    case 'monthly_timetable':
+      return (user.office_n === 10 || (user.role === 'Super Admin' && user.institute_id)) ? <MonthlyTimetable /> : <div className="empty">HOD or institute Super Admin access required.</div>
     case 'hod_timetable_review':
       return user.office_n === 10
         ? <HodTimetableReview />
@@ -894,7 +1009,7 @@ function ModuleView({ view, module, user, onChange, go }: any) {
     case 'coordinator_conflicts':
       return <AcademicCoordinatorConflicts onNavigate={go} />
     case 'coordinator_notices':
-      return [6, 17].includes(Number(user.office_n)) ? <AcademicCoordinatorNotices /> : <Academics caps={caps} />
+      return [6, 17].includes(Number(user.office_n)) ? <AcademicCoordinatorNotices /> : <Academics caps={caps} user={user} />
     case 'coordinator_approvals':
       return user.office_n === 17 ? <DecisionInbox user={user} /> : <div className="empty">Coordinator approvals are not available for this role.</div>
     case 'coordinator_requests':
@@ -921,6 +1036,10 @@ function ModuleView({ view, module, user, onChange, go }: any) {
       if (user.persona === 'faculty') return <FacultyAssignments />
       if (user.persona === 'student') return <StudentAssignments />
       return <div className="empty">Assignments are not available for this role.</div>
+    case 'admin_reports':
+      return user.role === 'Super Admin' && user.institute_id ? <AdminReports /> : <div className="empty">Open an institute as Super Admin.</div>
+    case 'admin_marks':
+      return user.role === 'Super Admin' && user.institute_id ? <FacultyMarks adminMode /> : <div className="empty">Open an institute as Super Admin.</div>
     case 'marks_entry':
       return user.persona === 'faculty' ? <FacultyMarks /> : <Examinations caps={caps} />
     case 'course_materials':
@@ -929,7 +1048,7 @@ function ModuleView({ view, module, user, onChange, go }: any) {
       if (user.persona === 'student') return <StudentScoresView />
       return <Examinations caps={caps} />
     case 'admissions':
-      return <Admissions caps={caps} />
+      return <Admissions caps={caps} onSwitchInstitute={onSwitchInstitute} />
     case 'finance_fees':
       return <Finance caps={caps} user={user} onOpenApprovals={() => go('approvals')} initialTab="fees" />
     case 'finance_payments':
@@ -937,6 +1056,7 @@ function ModuleView({ view, module, user, onChange, go }: any) {
     case 'finance_students':
       return <Finance caps={caps} user={user} onOpenApprovals={() => go('approvals')} initialTab="students" />
     case 'finance_payroll':
+      if (user.office_n === SUPER_ADMIN_OFFICE && user.role === 'Super Admin' && user.institute_id) return <PayrollPanel />
       return <Finance caps={caps} user={user} onOpenApprovals={() => go('approvals')} initialTab="payroll" />
     case 'finance':
       if (user.persona === 'student') return <StudentFeesView />
@@ -950,7 +1070,7 @@ function ModuleView({ view, module, user, onChange, go }: any) {
       if (user.persona === 'student') return <StudentLibraryView />
       return <Library caps={caps} />
     case 'hr':
-      if (user.office_n === 24) return <SpecialistQueue title="HR Staffing Requests" />
+      if (user.office_n === 24) return <HR caps={caps} user={user} />
       if (user.persona === 'faculty') return <FacultyPayroll />
       return <HR caps={caps} user={user} />
     case 'payroll':
@@ -1015,11 +1135,11 @@ function ModuleView({ view, module, user, onChange, go }: any) {
     case 'admin':
       return <AdminPanel caps={caps} />
     case 'approvals':
-      return user.office_n === 1
+      return <>{[4, 5, 10].includes(user.office_n) && <FacultyLeaveReviews onChange={onChange} />}{user.office_n === 1
         ? <ChairmanApprovals user={user} onChange={onChange} />
         : user.office_n === 4
           ? <PrincipalApprovals user={user} onChange={onChange} />
-        : <Workflows user={user} onChange={onChange} />
+        : <Workflows user={user} onChange={onChange} />}</>
     case 'campus_head_approvals':
       return user.office_n === 3
         ? <CampusHeadApprovals user={user} onChange={onChange} />
@@ -1248,7 +1368,7 @@ function NavGlyph({ moduleKey, label }: { moduleKey: string, label?: string }) {
     overview: HiOutlineHome, calendar: HiOutlineCalendarDays, academic_calendar: HiOutlineCalendarDays,
     campus_profile: HiOutlineBuildingOffice2, branch_operational_plan: HiOutlineClipboardDocumentList,
     departments_programs: HiOutlineAcademicCap, leadership_team: HiOutlineUserGroup,
-    campus_overview: HiOutlinePresentationChartLine, infrastructure: HiOutlineWrenchScrewdriver,
+    campus_overview: HiOutlinePresentationChartLine, infrastructure: HiOutlineWrenchScrewdriver, campus_facilities: HiOutlineWrenchScrewdriver,
     risk_issues: HiOutlineExclamationTriangle, campus_head_approvals: HiOutlineCheckBadge,
     my_requests: HiOutlineInbox, policy_repository: HiOutlineFolder,
     governance: HiOutlineBuildingLibrary, approvals: HiOutlineCheckBadge, delegation: HiOutlineUsers,

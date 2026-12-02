@@ -1,0 +1,36 @@
+PHASE A IMPLEMENTATION STATUS — 2026-11-28
+
+Implemented:
+1. Source-linked inventory and coverage generator; 680 routes, 43 offices, 271 role entries, 27 approval processes. Static discovery is explicitly not runtime verification.
+2. Academic deletion checks all declared inbound foreign keys plus supported polymorphic workflow references; tenant-scoped lookup; delete and audit commit together; rollback verified. Historical references prevent deletion.
+3. Authentication compares persisted office/scope with token authority. Transfers and HOD changes invalidate old tokens. Platform Super Admin institute scope remains supported.
+4. Central audit writer shared by identity/domain APIs; PostgreSQL transaction advisory lock and SQLite immediate transaction serialize concurrent chain appends. Rollback does not advance chain.
+5. Disposable test environment established before application imports; actual seeded database URL passed to child API; one API URL used across test modules; startup fixtures are not reseeded in the test API.
+6. HOD seed profile is separate from professor profile. Shared student login is preserved while individual roll-number aliases remain usable. Portal fallback lookup is tenant-filtered.
+7. Workflow list prefetch retains attendance-correction student context without per-row lookup.
+8. Connector preferences persist in institute database and are audited atomically. Unimplemented catalogue sync returns 501 and UI disables it. This does not implement external provider adapters.
+9. Department authority scopes are repaired transactionally before assigning employees from legacy department records; PostgreSQL foreign-key failure addressed.
+10. Current institute browser navigation/selectors repaired; test fixtures use actual login identities and supported policy, preserve enrollment uniqueness, and restore temporary enrollment status.
+
+Migration:
+0075_integration_state creates integration_states. No existing data is removed. Backward application rollback can leave this additive table in place; avoid dropping saved preferences.
+
+Verification evidence:
+tenant-tests-current.log: 63 passed, no failures/errors.
+postgres-deletion-tests.log: 9 passed.
+postgres-audit-tests.log: 2 passed.
+Frontend production build passed; RBAC contract passed.
+Institute browser test passed for institute creation and Principal/Campus Head/HR login.
+Market browser CRUD test passed all eight scenarios.
+backend-tests-complete.log: 136 passed and 88 subtests passed, no failures/errors/skips. Final full run includes corrected assignment fixture and scoped portal resolution.
+assignment-verified.log: 2 passed in focused assignment regression.
+postgres-provisioning-verified.log: 15 passed, no failures/errors; fresh disposable PostgreSQL management DB. Earlier run exposed legacy department scope foreign-key violation, now fixed and verified.
+
+Remaining work / no completion claim:
+Current regression suites pass. Restart disposable browser API before browser-testing newly added connector routes/schema. Expand object-level authorization beyond inspected helpers; verify JWT validation, files, rate limiting, dependencies and every role. Complete per-workflow manual mapping rather than treating generated source presence as verified. Review financial transaction boundaries, actor policy, migrations, backup/restore and remaining concurrency cases. Real connector adapters, service-per-institute database extraction, mobile/LMS/exam depth and remaining phases B-K are not complete. Production readiness is not established.
+
+Scope safety:
+Existing uncommitted work retained. Tests use disposable SQLite and a separate icms-phase-a-postgres container on port 55439; existing ICMS containers/database on port 5433 were not used for mutations. Provider integrations were not used for real payments or messages.
+
+Next phase gate:
+Finish Phase A remaining verification, then continue institute configuration/readiness and organization workflows in Phase B. Preserve architecture-audit.txt migration plan; do not split databases in a big-bang rewrite.

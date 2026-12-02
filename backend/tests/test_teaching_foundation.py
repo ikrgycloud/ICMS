@@ -13,6 +13,7 @@ from database import SessionLocal, TENANT
 from models import User
 import domain_models as D
 from teaching import class_session_for_timetable, faculty_owns_section
+from authority import decode_token
 
 
 class TeachingFoundationTests(unittest.TestCase):
@@ -22,7 +23,8 @@ class TeachingFoundationTests(unittest.TestCase):
         cls.professor_token = cls._login("professor")
         cls.hod_token = cls._login("hod")
         cls.lecturer_token = cls._login("lecturer")
-        user = cls.db.query(User).filter(User.username == "professor").first()
+        # The supported professor demo login resolves to Aarav's named account.
+        user = cls.db.get(User, decode_token(cls.professor_token)['sub'])
         cls.professor = cls.db.query(D.StaffMember).filter(D.StaffMember.user_id == user.id).first()
         cls.allocation = (cls.db.query(D.TeachingAllocation)
                           .filter(D.TeachingAllocation.faculty_id == cls.professor.id,
@@ -271,7 +273,7 @@ class TeachingFoundationTests(unittest.TestCase):
         self.assertEqual(status, 200, payload)
         outsider = self.db.query(D.Student).filter(~D.Student.id.in_([row.student_id for row in self.roster])).first()
         status, _ = self._request("POST", "/api/attendance/mark", self.professor_token, self._attendance_body([outsider.id]))
-        self.assertEqual(status, 422)
+        self.assertEqual(status, 403)
         status, payload = self._request("POST", "/api/attendance/mark", self.professor_token, self._attendance_body())
         self.assertEqual(status, 200, payload)
         status, payload = self._request("POST", f"/api/faculty/class-sessions/{self.session_id}/finalize-attendance", self.professor_token)

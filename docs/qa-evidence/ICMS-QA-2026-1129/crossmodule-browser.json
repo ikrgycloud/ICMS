@@ -1,0 +1,71 @@
+[
+  {
+    "feature": "Library required title/author validation",
+    "result": "PASS",
+    "evidence": "Native form validation prevents empty creation"
+  },
+  {
+    "feature": "Library book creation",
+    "result": "PASS",
+    "evidence": {
+      "status": 201,
+      "record": {
+        "id": "a7222d127a25"
+      }
+    }
+  },
+  {
+    "feature": "Library search and initial copy count",
+    "result": "PASS",
+    "evidence": "QA book returned with 2 / 2 copies"
+  },
+  {
+    "feature": "Library book persistence after refresh",
+    "result": "PASS",
+    "evidence": "QA book fetched again after reload"
+  },
+  {
+    "feature": "Library issue to existing test student",
+    "result": "PASS",
+    "evidence": {
+      "status": 200
+    }
+  },
+  {
+    "feature": "Library return",
+    "result": "PASS",
+    "evidence": {
+      "status": 200
+    }
+  },
+  {
+    "feature": "Library return restores copy balance",
+    "result": "PASS",
+    "evidence": "2 / 2 copies restored"
+  },
+  {
+    "feature": "Faculty dashboard course KPI matches source",
+    "result": "PASS",
+    "evidence": {
+      "courses": 2,
+      "sections": 2
+    }
+  },
+  {
+    "feature": "Faculty assigned-course details",
+    "result": "PASS",
+    "evidence": "Modal rows agree with source sections"
+  },
+  {
+    "feature": "Faculty timetable PDF download",
+    "result": "PASS",
+    "evidence": {
+      "filename": "faculty-timetable-2026-11-23.pdf"
+    }
+  },
+  {
+    "feature": "Faculty mobile schedule overflow",
+    "result": "PASS",
+    "evidence": "390px viewport"
+  }
+]

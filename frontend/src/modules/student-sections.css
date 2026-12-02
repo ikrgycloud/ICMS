@@ -1,0 +1,10 @@
+.student-section-layout { display:grid; grid-template-columns:270px minmax(0,1fr); gap:20px; align-items:start }
+.student-section-layout main { min-width:0; display:grid; gap:20px }
+.student-section-layout aside { max-height:80vh; overflow:auto }
+.student-section-layout td small { display:block; margin-top:5px; color:var(--muted,#697386) }
+.student-section-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center }
+.student-section-choices { display:grid; gap:10px; max-height:360px; overflow:auto }
+.student-section-choices label { display:flex; align-items:flex-start; gap:10px; padding:10px; border:1px solid var(--border,#ddd); border-radius:8px; cursor:pointer }
+.student-section-choices input { margin-top:4px }
+.student-section-choices small { display:block; color:var(--muted,#697386) }
+@media(max-width:900px) { .student-section-layout { grid-template-columns:1fr } .student-section-layout aside { max-height:240px } }

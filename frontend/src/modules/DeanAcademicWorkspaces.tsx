@@ -40,6 +40,16 @@ export default function DeanAcademicWorkspaces({
     [refreshing, setRefreshing] = useState(false),
     [density, setDensity] = useState<"comfortable" | "compact">("comfortable"),
     [query, setQuery] = useState("");
+  const [facultyQuery, setFacultyQuery] = useState("");
+  async function loadAllFaculty() {
+    const first = await api.facultyStaff("", "", "", 1);
+    const remaining = await Promise.all(
+      Array.from({ length: Math.max(0, first.total_pages - 1) }, (_, index) =>
+        api.facultyStaff("", "", "", index + 2),
+      ),
+    );
+    return { staff: [first, ...remaining].flatMap(page => page.staff || page.faculty || []) };
+  }
   async function load() {
     setRefreshing(true);
     setError("");
@@ -69,7 +79,7 @@ export default function DeanAcademicWorkspaces({
         api.qualityReviews(),
         api.correctiveActions(),
         api.sections(),
-        api.facultyStaff("", "", "", 1),
+        loadAllFaculty(),
         api.committees(),
         api.attainment(),
         api.nextSemesterPlans(),
@@ -88,7 +98,7 @@ export default function DeanAcademicWorkspaces({
         reviews,
         actions,
         sections: sections.sections || [],
-        staff: staff.staff || staff.faculty || [],
+        staff: staff.staff || [],
         committees: committees.committees || [],
         attainment,
         plans: plans.plans || [],
@@ -376,6 +386,7 @@ export default function DeanAcademicWorkspaces({
     );
   };
   const open = (kind: string) => {
+    setFacultyQuery("");
     const firstSectionId = data.sections[0]?.id || "";
     const eligibleFaculty = allocationFacultyFor(firstSectionId);
     setRiskReviewContext(null);
@@ -954,6 +965,9 @@ export default function DeanAcademicWorkspaces({
                   ))}
                 </select>
               </Field>
+              <Field label="Search faculty">
+                <input className="inp" type="search" aria-label="Search faculty" placeholder="Search name, employee ID, or designation" value={facultyQuery} onChange={event => setFacultyQuery(event.target.value)} />
+              </Field>
               <Field label="Faculty">
                 <select
                   className="select"
@@ -962,9 +976,10 @@ export default function DeanAcademicWorkspaces({
                     setForm({ ...form, faculty_person_id: e.target.value })
                   }
                 >
-                  {allocationFacultyFor(form.section_id).map((x: any) => (
+                  <option value="">Select faculty member</option>
+                  {allocationFacultyFor(form.section_id).filter((x: any) => x.id === form.faculty_person_id || [x.name, x.employee_id, x.designation].some(value => String(value || "").toLowerCase().includes(facultyQuery.trim().toLowerCase()))).map((x: any) => (
                     <option key={x.id} value={x.id}>
-                      {x.name}
+                      {x.name} ? {x.designation}
                     </option>
                   ))}
                 </select>

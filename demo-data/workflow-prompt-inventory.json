@@ -1,0 +1,12 @@
+{
+  "file": "C:\\Users\\etaka\\Music\\ICMS\\demo-data\\ICMS_MASTER_WORKFLOW_PROMPT.txt",
+  "bytes": 533387,
+  "lines": 20654,
+  "offices": 43,
+  "internal_role_entries": 271,
+  "static_endpoints": 680,
+  "direct_BaseModel_schemas": 214,
+  "persistent_models": 239,
+  "declared_approval_processes": 27,
+  "verification": "All 16 requirement sections, 12 appendices and all 27 declared approval keys are present. Static source inventory; runtime completeness requires verification."
+}

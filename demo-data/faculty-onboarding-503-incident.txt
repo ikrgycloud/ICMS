@@ -1,0 +1,16 @@
+Local faculty onboarding 503 — 2026-11-28
+
+Observed route: POST http://localhost:8081/api/institutes/faculty-onboarding.
+Backend logs showed PostgreSQL ForeignKeyViolation: authority_memberships.org_scope_id referenced a missing org_scopes record for the selected department.
+
+Root cause: local Docker application images were stale. The running backend lacked department_authority_scope(), faculty_offer.py and the cryptography dependency, despite corrected workspace source and passing disposable PostgreSQL tests.
+
+Resolution: rebuilt local backend, worker and frontend images and recreated those three application services without removing database containers or persistent volumes. Verified the new backend contains department_authority_scope(), faculty_offer.py and cryptography. On employee creation, the authority scope is created/flushed transactionally before membership insertion. No manual edits to faculty records or real onboarding submissions were used to verify the deployment.
+
+Frontend correction: faculty-onboarding responses now preserve backend-provided service-error details instead of always replacing them with a generic reconnection message. Mutation requests are not automatically replayed.
+
+Relevant existing regression evidence:
+demo-data/phase-a/postgres-provisioning-verified.log — 15 PostgreSQL institute tests passed, including legacy-department faculty creation.
+demo-data/faculty-bank-validation-test.log — full faculty onboarding/offer/mail/course-assignment regression passed with bank normalization and invalid-input rejection.
+
+Reopening an already-open browser tab requires a hard refresh to load the rebuilt bundle. Re-enter the initial password if a browser reload cleared it. Verify no successful duplicate account exists before manually resubmitting any previously uncertain operation. The logged failures here occurred inside the institute transaction and rolled back employee provisioning; employee-ID sequence gaps can remain by design.

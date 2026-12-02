@@ -1,0 +1,12 @@
+[
+  {
+    "office": 25,
+    "role": "HR Executive",
+    "username": "demo-hr-executive",
+    "screens": [
+      "Home",
+      "Human Resources"
+    ],
+    "issues": []
+  }
+]

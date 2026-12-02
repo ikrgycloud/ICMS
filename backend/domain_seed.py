@@ -2908,12 +2908,16 @@ def _bind_portal_accounts(s):
         dep = s.query(D.Department).filter(D.Department.code == "CSE").first()
         if dep:
             hod_login.scope_ref = dep.id
-            candidate = (s.query(D.StaffMember)
-                         .filter(D.StaffMember.dept_id == dep.id)
-                         .order_by(D.StaffMember.date_joined).first())
-            if candidate:
-                candidate.user_id = hod_login.id
-                dep.hod_person_id = candidate.id
+            # Do not borrow a teaching profile: the named professor seed later
+            # reclaims it, leaving the HOD without a staff binding or inbox.
+            candidate = s.query(D.StaffMember).filter(D.StaffMember.user_id == hod_login.id).first()
+            if not candidate:
+                candidate = D.StaffMember(id='staff_demo_hod_cse', tenant_id=TENANT,
+                    emp_id='DEMO-HOD-CSE', name='CSE Department Head', dept_id=dep.id,
+                    designation='HOD', office_n=10, user_id=hod_login.id, status='active')
+                s.add(candidate)
+            candidate.office_n = 10
+            dep.hod_person_id = candidate.id
 
     # Academic Coordinator is a governed academic actor, not a global bypass.
     # Bind the seeded login to an otherwise unassigned CSE staff profile so the
@@ -4211,7 +4215,9 @@ def _seed_student_portal_accounts(s):
             continue
 
         linked_user = users_by_id.get(student.user_id) if student.user_id else None
+        shared_user_id = None
         if linked_user and (linked_user.username or "").strip().lower() == "student":
+            shared_user_id = linked_user.id
             linked_user = None
         username_matches = users_by_username.get(username, [])
         user = linked_user if linked_user and (linked_user.username or "").strip().lower() == username else None
@@ -4269,7 +4275,7 @@ def _seed_student_portal_accounts(s):
 
         # A legacy linked login may carry a placeholder username. Every
         # individual student account must resolve by that student's roll no.
-        assignments.append((student, user, username))
+        assignments.append((student, user, username, shared_user_id))
 
     for duplicate in duplicate_users_to_remove.values():
         s.query(UserRole).filter(UserRole.user_id == duplicate.id).delete(synchronize_session=False)
@@ -4277,9 +4283,9 @@ def _seed_student_portal_accounts(s):
     if duplicate_users_to_remove:
         s.flush()
 
-    for student, user, username in assignments:
+    for student, user, username, shared_user_id in assignments:
         user.username = username
-        student.user_id = user.id
+        student.user_id = shared_user_id or user.id
         user.scope_ref = student.id
         if student_role:
             link_id = f"ur_student_{student.id}"

@@ -1199,6 +1199,14 @@ export function StudentAttendanceView() {
 
   useEffect(() => {
     load()
+    let active = true
+    const refresh = () => {
+      if (document.hidden) return
+      api.studentAttendance().then(next => { if (active) { setData(next); setError('') } }).catch(err => { if (active) setError(err.message || 'Attendance could not be refreshed') })
+    }
+    const timer = window.setInterval(refresh, 30000)
+    window.addEventListener('focus', refresh)
+    return () => { active = false; window.clearInterval(timer); window.removeEventListener('focus', refresh) }
   }, [])
 
   const minimumAttendance = Number(data?.policy?.minimum_attendance_pct || 75)

@@ -8,22 +8,57 @@ const LEVEL_COLORS: Record<number, string> = {
 }
 
 const DEMO_USERNAMES: Record<number, string> = {
-  1: 'chairman', 2: 'vice_chairman', 3: 'campus_head', 4: 'principal',
-  5: 'vice_principal', 6: 'dean_academics', 7: 'dean_administration',
-  8: 'dean_student_affairs', 9: 'dean_rd_iqac', 10: 'hod', 11: 'professor',
-  12: 'associate_professor', 13: 'assistant_professor', 14: 'lecturer',
-  15: 'admissions', 16: 'exam_controller', 17: 'academic_coordinator',
-  18: 'placement', 19: 'librarian', 20: 'grievance', 21: 'discipline',
-  22: 'finance_manager', 23: 'accounts', 24: 'hr_manager', 25: 'hr_executive',
-  26: 'admin_manager', 27: 'it_manager', 28: 'system_admin', 29: 'maintenance',
-  30: 'hostel_warden', 31: 'transport', 32: 'purchase', 33: 'store',
-  34: 'security', 35: 'front_office', 36: 'student', 37: 'parent',
-  38: 'alumni', 39: 'external_auditor', 40: 'governing_body',
+  1: "demo-chairman",
+  2: "demo-vice-chairman",
+  3: "demo-campus-head",
+  4: "demo-principal",
+  5: "demo-vice-principal",
+  6: "demo-dean-academics",
+  7: "demo-dean-administration",
+  8: "demo-dean-student-affairs",
+  9: "demo-dean-rd-iqac",
+  10: "demo-hod",
+  11: "demo-professor",
+  12: "demo-associate-professor",
+  13: "demo-assistant-professor",
+  14: "demo-lecturer",
+  15: "demo-admissions",
+  16: "demo-exam-controller",
+  17: "demo-academic-coordinator",
+  18: "demo-placement",
+  19: "demo-librarian",
+  20: "demo-grievance",
+  21: "demo-discipline",
+  22: "demo-finance-manager",
+  23: "demo-accounts",
+  24: "demo-hr-manager",
+  25: "demo-hr-executive",
+  26: "demo-admin-manager",
+  27: "demo-it-manager",
+  28: "demo-system-admin",
+  29: "demo-maintenance",
+  30: "demo-hostel-warden",
+  31: "demo-transport",
+  32: "demo-purchase",
+  33: "demo-store",
+  34: "demo-security",
+  35: "demo-front-office",
+  36: "demo-student-0001",
+  37: "demo-parent",
+  38: "demo-alumni",
+  39: "demo-external-auditor",
+  40: "demo-governing-body",
+  41: "demo-program-coordinator",
+  42: "demo-academic-office",
+  43: "demo-timetable-coordinator",
 }
+const DEMO_PASSWORD = 'Demo@2026!'
+const DEMO_INSTITUTE = 'INST482721F8DA'
 
 export default function Login({ onDone, onBack }: { onDone: (u: any) => void; onBack: () => void }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [instituteCode, setInstituteCode] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const [offices, setOffices] = useState<any[]>([])
@@ -38,7 +73,7 @@ export default function Login({ onDone, onBack }: { onDone: (u: any) => void; on
     if (!username || !password) { setErr('Enter a username and password'); return }
     setBusy(true); setErr('')
     try {
-      const r = await api.login(username, password)
+      const r = await api.login(username, password, instituteCode.trim())
       saveSession(r.token, r.user)
       onDone(r.user)
     } catch (e: any) {
@@ -48,10 +83,10 @@ export default function Login({ onDone, onBack }: { onDone: (u: any) => void; on
   }
 
   function pick(n: number) {
-    setUsername(DEMO_USERNAMES[n]); setPassword('demo123'); setErr('')
+    setUsername(DEMO_USERNAMES[n]); setPassword(DEMO_PASSWORD); setInstituteCode(DEMO_INSTITUTE); setErr('')
   }
 
-  const shown = offices.filter(o => filter === 0 || o.level === filter)
+  const shown = offices.filter(o => DEMO_USERNAMES[o.n] && (filter === 0 || o.level === filter))
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     submit()
@@ -92,14 +127,18 @@ export default function Login({ onDone, onBack }: { onDone: (u: any) => void; on
 
           <form onSubmit={handleSubmit}>
             <div className="auth-field">
-              <label>Username</label>
+              <label>Employee ID or username</label>
               <input value={username} onChange={e => setUsername(e.target.value)}
-                placeholder="e.g. student" autoComplete="username" />
+                placeholder="e.g. demo-student-0001" autoComplete="username" />
             </div>
             <div className="auth-field">
               <label>Password</label>
               <input type="password" value={password} onChange={e => setPassword(e.target.value)}
                 placeholder="••••••••" autoComplete="current-password" />
+            </div>
+            <div className="auth-field">
+              <label>Institute code (if needed for your account)</label>
+              <input value={instituteCode} onChange={e => setInstituteCode(e.target.value)} placeholder="Enter your institute code" />
             </div>
             <button className="auth-submit" type="submit" disabled={busy}>
               {busy ? 'Signing in…' : 'Sign in →'}
@@ -108,12 +147,9 @@ export default function Login({ onDone, onBack }: { onDone: (u: any) => void; on
 
           <div className="auth-demo-head">
             <span className="t">Demo accounts · {offices.length || 40} offices</span>
-            <span className="p">password: demo123</span>
+            <span className="p">password: {DEMO_PASSWORD}</span>
           </div>
-          <button className="auth-acct" style={{ width: '100%', marginBottom: 10 }} onClick={() => { setUsername('applicant_demo'); setPassword('demo123'); setErr('') }}>
-            <span className="idx" style={{ background: '#12855b' }}>A</span>
-            <div style={{ minWidth: 0 }}><div className="u">applicant_demo</div><div className="r">Applicant Portal · pre-enrollment application</div></div>
-          </button>
+          <p className="sub">1,600 students and linked role workflows ? Institute {DEMO_INSTITUTE}</p>
           <div className="auth-lvlfilter">
             <button className={`auth-lvl ${filter === 0 ? 'on' : ''}`} onClick={() => setFilter(0)}>All</button>
             {[1, 2, 3, 4, 5, 6, 7, 8].map(l => (

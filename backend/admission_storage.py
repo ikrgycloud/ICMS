@@ -10,6 +10,7 @@ from urllib.parse import urlparse
 import boto3
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
+from tenancy_context import database_id
 
 
 class AdmissionDocumentStorage:
@@ -36,7 +37,8 @@ class AdmissionDocumentStorage:
 
     def put(self, application_id, filename, content, mime_type, object_id):
         suffix = Path(filename).suffix[:12]
-        object_key = f"admissions/{application_id}/{object_id}{suffix}"
+        partition = f"{database_id.get()}/" if database_id.get() else ""
+        object_key = f"admissions/{partition}{application_id}/{object_id}{suffix}"
         if self.uses_s3:
             try:
                 self._s3().put_object(
@@ -50,7 +52,7 @@ class AdmissionDocumentStorage:
                 raise RuntimeError("Could not store the document in S3") from exc
             return f"s3://{self.bucket}/{object_key}"
 
-        directory = self.local_root / application_id
+        directory = self.local_root / partition / application_id
         directory.mkdir(parents=True, exist_ok=True)
         target = directory / f"{object_id}{suffix}"
         target.write_bytes(content)
@@ -59,6 +61,8 @@ class AdmissionDocumentStorage:
     def read(self, storage_key):
         if storage_key.startswith("s3://"):
             parsed = urlparse(storage_key)
+            if database_id.get() and (parsed.netloc != self.bucket or not parsed.path.lstrip("/").startswith(f"admissions/{database_id.get()}/")):
+                raise FileNotFoundError("Document is unavailable")
             if not parsed.netloc or not parsed.path.lstrip("/"):
                 raise FileNotFoundError("Invalid S3 document key")
             try:
@@ -69,6 +73,8 @@ class AdmissionDocumentStorage:
 
         root = Path(__file__).resolve().parent
         target = (root / storage_key).resolve()
+        if database_id.get() and (self.local_root / database_id.get()).resolve() not in target.parents:
+            raise FileNotFoundError("Document is unavailable")
         if root not in target.parents or not target.is_file():
             raise FileNotFoundError("Document is unavailable")
         return target.read_bytes(), None

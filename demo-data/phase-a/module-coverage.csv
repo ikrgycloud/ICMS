@@ -1,0 +1,94 @@
+module,classification,route_count,frontend_candidates,test_candidates,offices
+academic-calendar,Implemented but unverified,13,,,
+academic-governance,Implemented but unverified,38,,,
+academic-rollover,Implemented but unverified,9,,,
+academic_calendar,Implemented but unverified,0,frontend/src/modules/AcademicCalendar.tsx,,6; 10; 17; 41; 42; 43
+academics,Implemented but unverified,126,frontend/src/modules/Academics.tsx; frontend/src/modules/DeanAcademicsDashboard.tsx,backend/tests/test_academic_scope_policy.py,3; 4; 5; 6; 10; 11; 12; 13; 14; 17; 36; 42; 43
+accountant_report,Implemented but unverified,0,frontend/src/modules/AccountantReport.tsx,,23
+admin,Implemented but unverified,2,frontend/src/modules/AdminPanel.tsx; frontend/src/modules/DeanAdministration.tsx,backend/tenant_tests/test_admissions_merit_superadmin.py; backend/tenant_tests/test_admissions_superadmin_access.py; backend/tests/test_administration_domain.py,27; 28
+administration,Implemented but unverified,9,frontend/src/modules/DeanAdministration.tsx,backend/tests/test_administration_domain.py,
+administrative-evidence,Implemented but unverified,4,,,
+administrative-plans,Implemented but unverified,8,,,
+administrative-requirements,Implemented but unverified,29,,,
+admissions,Implemented but unverified,77,frontend/src/modules/Admissions.tsx; frontend/src/modules/DirectorAdmissionsDashboard.tsx,backend/tenant_tests/test_admissions_eligibility_resume.py; backend/tenant_tests/test_admissions_merit_superadmin.py; backend/tenant_tests/test_admissions_superadmin_access.py,4; 15
+analytics,Implemented but unverified,0,frontend/src/modules/Analytics.tsx,,1; 2; 3; 4; 9; 18; 22; 24; 38; 39; 40
+announcements,Partially implemented,0,,,11; 12; 13; 14
+approval-history,Implemented but unverified,1,,,
+approvals,Implemented but unverified,2,frontend/src/modules/ChairmanApprovals.tsx; frontend/src/modules/VicePrincipalAcademicApprovals.tsx,frontend/tests/principal-hod-approvals.cjs,1; 2; 3; 4; 5; 6; 7; 8; 9; 10; 15; 16; 17; 22; 23; 24; 25; 26; 27; 28; 29; 30; 31; 32; 40; 41; 42; 43
+assessments,Implemented but unverified,0,frontend/src/personas/FacultyAssessments.tsx,,11; 12; 13; 14
+assets,Implemented but unverified,1,frontend/src/modules/Assets.tsx,,4; 7; 26; 27; 28; 29; 33; 34
+assignments,Partially implemented,0,,backend/tests/test_assignment_submission.py,11; 12; 13; 14
+attendance,Implemented but unverified,9,frontend/src/modules/Attendance.tsx; frontend/src/personas/FacultyAttendance.tsx; frontend/src/personas/FacultyAttendanceCorrections.tsx,backend/tests/test_attendance_corrections.py,4; 5; 10; 11; 12; 13; 14; 17; 36
+audit,Implemented but unverified,2,frontend/src/views/Audit.tsx,backend/tenant_tests/test_audit_concurrency.py; frontend/tests/market-audit-e2e.cjs; frontend/tests/role-navigation-live-audit.cjs; frontend/tests/workflow-demo-role-audit.cjs,39
+auth,Implemented but unverified,2,,backend/tenant_tests/test_authority_revocation.py,
+authz,Implemented but unverified,2,,,
+bop,Implemented but unverified,5,,,
+calendar,Implemented but unverified,4,frontend/src/modules/AcademicCalendar.tsx; frontend/src/modules/Calendar.tsx,,
+campus,Implemented but unverified,1,frontend/src/modules/CampusHeadPortal.tsx; frontend/src/modules/ViceChairmanCampusReports.tsx,,
+campus-leadership,Implemented but unverified,1,,,
+campus-reports,Implemented but unverified,5,,,
+catalog,Implemented but unverified,1,,,
+compliance-requirements,Implemented but unverified,2,,,
+course_materials,Implemented but unverified,0,frontend/src/personas/CourseMaterials.tsx,,11; 12; 13; 14
+curriculum,Implemented but unverified,6,frontend/src/modules/AcademicCoordinatorCurriculumExecution.tsx; frontend/src/modules/Curriculum.tsx,frontend/tests/curriculum-conflict-feedback.cjs,36; 41
+dashboard,Implemented but unverified,1,frontend/src/modules/DeanAcademicsDashboard.tsx; frontend/src/modules/DirectorAdmissionsDashboard.tsx; frontend/src/modules/PrincipalDashboard.tsx; frontend/src/views/Dashboard.tsx,,
+delegation,Implemented but unverified,0,frontend/src/modules/ChairmanDelegation.tsx; frontend/src/views/Delegations.tsx,,
+delegations,Implemented but unverified,5,frontend/src/views/Delegations.tsx,,
+digital_id,Implemented but unverified,0,frontend/src/personas/FacultyDigitalId.tsx,,11; 12; 13; 14
+directory,Implemented but unverified,3,frontend/src/views/Directory.tsx,,
+discipline,Implemented but unverified,1,,,
+escalations,Implemented but unverified,3,,,
+examinations,Implemented but unverified,0,frontend/src/modules/Examinations.tsx; frontend/src/modules/PrincipalExaminations.tsx; frontend/src/personas/FacultyExaminations.tsx,backend/tests/test_student_examinations.py,4; 5; 6; 10; 11; 12; 13; 14; 16; 36
+exams,Implemented but unverified,14,,,
+faculty,Implemented but unverified,26,frontend/src/modules/FacultyLeaveReviews.tsx; frontend/src/modules/FacultyStaff.tsx; frontend/src/personas/FacultyAssessments.tsx; frontend/src/personas/FacultyAttendance.tsx; frontend/src/personas/FacultyAttendanceCorrections.tsx; frontend/src/personas/FacultyCommunication.tsx; frontend/src/personas/FacultyConditionalViews.tsx; frontend/src/personas/FacultyCourseOfferings.tsx; frontend/src/personas/FacultyCourses.tsx; frontend/src/personas/FacultyDigitalId.tsx; frontend/src/personas/FacultyExaminations.tsx; frontend/src/personas/FacultyHome.tsx; frontend/src/personas/FacultyLeave.tsx; frontend/src/personas/FacultyMarks.tsx; frontend/src/personas/FacultyMentoring.tsx; frontend/src/personas/FacultyPayroll.tsx; frontend/src/personas/FacultyProfile.tsx; frontend/src/personas/FacultySchedule.tsx; frontend/src/personas/FacultySections.tsx; frontend/src/personas/FacultyStudents.tsx,backend/tests/test_faculty_leave.py,
+faculty-staff,Implemented but unverified,2,,,
+fee-structures,Implemented but unverified,8,,,
+fees,Implemented but unverified,6,,backend/tests/test_fee_setup.py,
+finance,Implemented but unverified,27,frontend/src/modules/Finance.tsx,,1; 2; 3; 4; 7; 22; 23; 36; 37; 39; 40
+frontdesk,Implemented but unverified,24,frontend/src/frontdesk/FrontDeskWorkspace.tsx,,
+frontdesk_appointments,Partially implemented,0,,,35
+frontdesk_calls,Partially implemented,0,,,35
+frontdesk_dashboard,Partially implemented,0,,,35
+frontdesk_delegations,Partially implemented,0,,,35
+frontdesk_directory,Partially implemented,0,,,35
+frontdesk_helpdesk,Partially implemented,0,,,35
+frontdesk_verify,Partially implemented,0,,,35
+frontdesk_visitors,Partially implemented,0,,,35
+governance,Implemented but unverified,2,frontend/src/modules/CommitteeGovernance.tsx; frontend/src/modules/Governance.tsx,backend/tests/test_dean_governance_contract.py; backend/tests/test_phase2_5_governance_completion.py,1; 2; 40
+grievance,Implemented but unverified,3,frontend/src/modules/Grievance.tsx,,4; 8; 20; 21; 36
+health,Implemented but unverified,1,,,
+hostel,Implemented but unverified,2,frontend/src/modules/Hostel.tsx,,4; 8; 30; 36
+hr,Implemented but unverified,3,frontend/src/modules/HR.tsx,,1; 3; 4; 7; 10; 23; 24; 25; 26; 40
+institutes,Implemented but unverified,21,frontend/src/modules/Institutes.tsx,backend/tenant_tests/test_institutes.py,
+integrations,Implemented but unverified,3,frontend/src/modules/Integrations.tsx,backend/tenant_tests/test_integration_state.py,1; 27; 28
+jobs,Implemented but unverified,2,,,
+leave,Implemented but unverified,0,frontend/src/modules/FacultyLeaveReviews.tsx; frontend/src/personas/FacultyLeave.tsx,backend/tests/test_faculty_leave.py; frontend/tests/workflow-demo-leave-e2e.cjs,11; 12; 13; 14
+library,Implemented but unverified,5,frontend/src/modules/Library.tsx,,19; 36
+marks_entry,Partially implemented,0,,,11; 12; 13; 14
+matrices,Implemented but unverified,3,frontend/src/views/Matrices.tsx,,
+me,Implemented but unverified,1,frontend/src/modules/AcademicCoordinatorCurriculumExecution.tsx; frontend/src/modules/AcademicCoordinatorTimetable.tsx; frontend/src/modules/DeanDepartments.tsx; frontend/src/modules/HodTimetableReview.tsx; frontend/src/modules/Placements.tsx; frontend/src/modules/PrincipalRecruitment.tsx; frontend/src/modules/Procurement.tsx; frontend/src/modules/TimetableChanges.tsx; frontend/src/personas/AssignmentViews.tsx; frontend/src/personas/AssociateProfessorHome.tsx; frontend/src/personas/FacultyAssessments.tsx; frontend/src/personas/FacultyHome.tsx; frontend/src/personas/FacultyMentoring.tsx; frontend/src/personas/ParentHome.tsx; frontend/src/personas/StudentHome.tsx,backend/tenant_tests/test_admissions_eligibility_resume.py; backend/tenant_tests/test_admissions_merit_superadmin.py; backend/tenant_tests/test_department_head_resolution.py; backend/tenant_tests/test_placement_eligibility.py; backend/tests/test_assignment_submission.py; backend/tests/test_mentoring_cases.py; frontend/tests/institute-management-e2e.cjs,
+mentoring,Implemented but unverified,0,frontend/src/personas/FacultyMentoring.tsx,backend/tests/test_mentoring_cases.py,11; 12; 13
+messages,Implemented but unverified,3,,,11; 12; 13; 14
+my_schedule,Implemented but unverified,0,frontend/src/modules/MySchedule.tsx,,4; 11; 12; 13; 14
+notifications,Implemented but unverified,2,,,
+overview,Implemented but unverified,4,frontend/src/modules/ChairmanOverview.tsx; frontend/src/modules/Overview.tsx; frontend/src/modules/PrincipalOverview.tsx,,
+payroll,Implemented but unverified,0,frontend/src/modules/PayrollPanel.tsx; frontend/src/personas/FacultyPayroll.tsx,backend/tenant_tests/test_payroll_registration.py; frontend/tests/payroll-live-click.cjs; frontend/tests/payroll-workflow-ui.cjs,11; 12; 13; 14
+placements,Implemented but unverified,2,frontend/src/modules/Placements.tsx,,18; 36; 38
+portal,Implemented but unverified,73,frontend/src/admissions/ApplicantPortal.tsx; frontend/src/modules/CampusHeadPortal.tsx,,
+principal,Implemented but unverified,3,frontend/src/modules/PrincipalAtRisk.tsx; frontend/src/modules/PrincipalCompliance.tsx; frontend/src/modules/PrincipalDashboard.tsx; frontend/src/modules/PrincipalExaminationOversight.tsx; frontend/src/modules/PrincipalExaminations.tsx; frontend/src/modules/PrincipalOverview.tsx; frontend/src/modules/PrincipalRecruitment.tsx; frontend/src/modules/VicePrincipalAcademicApprovals.tsx; frontend/src/views/PrincipalWorkflowViews.tsx,backend/tests/test_principal_handoffs.py; frontend/tests/principal-hod-approvals.cjs,
+procurement,Implemented but unverified,1,frontend/src/modules/Procurement.tsx,,4; 7; 26; 32; 33
+program_proposals,Partially implemented,0,,,41
+programs,Implemented but unverified,5,frontend/src/modules/DeanPrograms.tsx,,
+research,Implemented but unverified,1,frontend/src/modules/Research.tsx,,6; 9; 11; 12
+risks,Implemented but unverified,13,,,
+rollover,Implemented but unverified,0,frontend/src/modules/AcademicRollover.tsx,,4; 6; 17; 22
+scores,Partially implemented,0,,,36
+sms,Implemented but unverified,1,,backend/tests/test_sms_adapter.py,
+specialist,Implemented but unverified,7,frontend/src/modules/SpecialistQueue.tsx,frontend/tests/specialist-navigation-e2e.cjs,
+stats,Implemented but unverified,1,,,
+student,Implemented but unverified,2,frontend/src/modules/Students.tsx; frontend/src/modules/StudentSections.tsx; frontend/src/personas/FacultyStudents.tsx; frontend/src/personas/StudentHome.tsx; frontend/src/personas/StudentRegistration.tsx; frontend/src/personas/StudentViews.tsx,backend/tests/test_student_examinations.py; backend/tests/test_student_sections.py; backend/tests/test_student_seed_accounts.py; frontend/tests/student-section-flow.cjs,
+students,Implemented but unverified,4,frontend/src/modules/Students.tsx; frontend/src/modules/StudentSections.tsx; frontend/src/personas/FacultyStudents.tsx,backend/tests/test_student_sections.py; backend/tests/test_student_seed_accounts.py,4; 5; 6; 8; 10; 15; 16; 18; 20; 21; 22; 23; 30; 31; 36; 37
+transport,Implemented but unverified,25,frontend/src/modules/Transport.tsx,,4; 31; 36
+vice-chairman,Implemented but unverified,2,,,
+workflows,Implemented but unverified,5,frontend/src/views/Workflows.tsx,backend/tests/test_workflow_stage_access.py,
+workspace,Implemented but unverified,1,frontend/src/frontdesk/FrontDeskWorkspace.tsx; frontend/src/modules/DeanAcademicWorkspaces.tsx,,
