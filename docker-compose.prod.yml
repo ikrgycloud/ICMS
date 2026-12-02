@@ -63,10 +63,12 @@ services:
       DB_POOL_TIMEOUT_SECONDS: ${DB_POOL_TIMEOUT_SECONDS:-10}
       DB_POOL_RECYCLE_SECONDS: ${DB_POOL_RECYCLE_SECONDS:-1800}
       SLOW_REQUEST_MS: ${SLOW_REQUEST_MS:-1000}
-      DEMO_DATA_ENABLED: "false"
+      # Production defaults to no demo rows, but allow an explicit
+      # DEMO_DATA_ENABLED=true in the private .env for a demo deployment.
+      DEMO_DATA_ENABLED: ${DEMO_DATA_ENABLED:-false}
       # Production data must be provisioned through approved migrations and
       # imports, never through development/demo seed routines on container start.
-      PROVISION_PAYROLL_DATA: "false"
+      PROVISION_PAYROLL_DATA: ${PROVISION_PAYROLL_DATA:-false}
 
     depends_on:
       db:
