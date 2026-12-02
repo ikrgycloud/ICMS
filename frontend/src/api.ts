@@ -63,17 +63,19 @@ async function requestJson(path: string, opts: RequestInit = {}) {
   // reconnects. Mutating actions are intentionally never replayed.
   const retryable = method === 'GET' || method === 'HEAD'
   let res: Response | undefined
-  for (let attempt = 0; attempt < (retryable ? 3 : 1); attempt += 1) {
+  // A production container can take 30–60 seconds for its first migration
+  // pass. Keep harmless GETs alive while nginx returns 502 during that window.
+  for (let attempt = 0; attempt < (retryable ? 8 : 1); attempt += 1) {
     const headers: any = { 'Content-Type': 'application/json', ...(opts.headers || {}) }
     const t = tok()
     if (t) headers['Authorization'] = `Bearer ${t}`
     try {
       res = await fetch(`${BASE}${path}`, { ...opts, headers })
-      if (![502, 503, 504].includes(res.status) || attempt === 2) break
+      if (![502, 503, 504].includes(res.status) || attempt === 7) break
     } catch {
-      if (attempt === 2) break
+      if (attempt === 7) break
     }
-    await delay(250 * (attempt + 1))
+    await delay(Math.min(1000 * (attempt + 1), 5000))
   }
   if (!res) throw serviceUnavailableError(503)
   if (res.status === 401) {

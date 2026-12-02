@@ -168,6 +168,10 @@ def _startup():
             # for several minutes.  During that time nginx had no usable
             # upstream and returned 502 for every /api request.
             if demo_data_enabled():
+                # Apply ordered schema migrations before seed calls
+                # Base.metadata.create_all(). In particular, student_sections
+                # references campus_building_rooms created by v0076.
+                ensure_versioned_migrations()
                 print("seed:", seed(), flush=True)
                 _seed_domain_after_startup()
             else:

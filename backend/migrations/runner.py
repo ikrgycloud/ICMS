@@ -179,12 +179,15 @@ MIGRATIONS.append(v0072_outbound_email)
 from migrations import v0073_faculty_registration
 MIGRATIONS.append(v0073_faculty_registration)
 from migrations import v0074_student_sections
-MIGRATIONS.append(v0074_student_sections)
 from migrations import v0075_integration_state
 MIGRATIONS.append(v0075_integration_state)
 
 from migrations import v0076_campus_facilities
 MIGRATIONS.append(v0076_campus_facilities)
+
+# Campus rooms must exist before student_sections adds its room_id foreign key.
+# Keep this ordering explicit for fresh production databases.
+MIGRATIONS.append(v0074_student_sections)
 
 from migrations import v0077_section_registered_rooms
 MIGRATIONS.append(v0077_section_registered_rooms)
